@@ -79,7 +79,8 @@ class AgentService : Service() {
         if (!modelsPresent()) { status("Voice models missing. See README to add them."); return }
         vad = SileroVad(assets, "vad/silero_vad.onnx")
         asr = SherpaStreamingAsr(assets, "asr")
-        tts = PiperTts(assets, "tts", "en_US-amy-low.onnx")
+        val espeak = withContext(Dispatchers.IO) { copyAssetDir("tts/espeak-ng-data") }
+        tts = PiperTts(assets, "tts", "en_US-amy-low.onnx", espeak.absolutePath)
         val ctxProvider = object : ContextProvider {
             override suspend fun current() = ContextReranker.Context(
                 entities = apps.labels().associateWith { 0.5f } + contacts.names(200).associateWith { 0.7f },
@@ -87,6 +88,27 @@ class AgentService : Service() {
         }
         loop = VoiceLoop(vad!!, asr!!, reranker, tts!!, ctxProvider, control, scope).also { it.start() }
         status("Listening")
+    }
+
+    /** Copies an asset folder to internal storage once per app version and returns its path. */
+    private fun copyAssetDir(path: String): java.io.File {
+        val dest = java.io.File(filesDir, path)
+        val marker = java.io.File(dest, ".copied-v${packageManager.getPackageInfo(packageName, 0).longVersionCode}")
+        if (marker.exists()) return dest
+        dest.deleteRecursively()
+        fun copy(src: String, out: java.io.File) {
+            val children = assets.list(src).orEmpty()
+            if (children.isEmpty()) {
+                out.parentFile?.mkdirs()
+                assets.open(src).use { input -> out.outputStream().use { input.copyTo(it) } }
+            } else {
+                out.mkdirs()
+                for (c in children) copy("$src/$c", java.io.File(out, c))
+            }
+        }
+        copy(path, dest)
+        marker.createNewFile()
+        return dest
     }
 
     private fun modelsPresent(): Boolean {

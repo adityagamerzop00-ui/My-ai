@@ -12,13 +12,14 @@ import java.util.concurrent.atomic.AtomicInteger
  * Piper (VITS) voice via sherpa-onnx OfflineTts, e.g. vits-piper-en_US-amy-low (~60 MB, ~16 kHz).
  * Speaks sentence by sentence so the first audio starts fast, and stops instantly on barge-in.
  */
-class PiperTts(assets: AssetManager, modelDir: String, onnxName: String, private val speed: Float = 1.0f) {
+/** [espeakDataDir] must be a real filesystem path (copy espeak-ng-data out of assets first); model and tokens load from assets. */
+class PiperTts(assets: AssetManager, modelDir: String, onnxName: String, espeakDataDir: String, private val speed: Float = 1.0f) {
     private val tts = OfflineTts(assets, OfflineTtsConfig(
         model = OfflineTtsModelConfig(
             vits = OfflineTtsVitsModelConfig(
                 model = "$modelDir/$onnxName",
                 tokens = "$modelDir/tokens.txt",
-                dataDir = "$modelDir/espeak-ng-data"),
+                dataDir = espeakDataDir),
             numThreads = 2, provider = "cpu")))
     private val sampleRate = tts.sampleRate()
     private val worker = Executors.newSingleThreadExecutor()

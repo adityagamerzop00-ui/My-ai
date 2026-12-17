@@ -40,8 +40,9 @@ class SherpaStreamingAsr(assets: AssetManager, modelDir: String) : StreamingAsr 
     override fun begin(hotwords: List<String>) {
         stream?.release()
         // sherpa expects hotwords as newline-separated text; ASR tokens are upper-case for the en zipformer models.
-        stream = if (hotwords.isEmpty()) recognizer.createStream()
-                 else recognizer.createStream(hotwords.joinToString("\n") { it.uppercase() })
+        // Hotword biasing needs the model's bpe.vocab, which the 20M mobile model doesn't ship;
+        // contact and app names are matched by ContextReranker after decoding instead.
+        stream = recognizer.createStream()
     }
 
     override fun feed(frame: FloatArray): String {

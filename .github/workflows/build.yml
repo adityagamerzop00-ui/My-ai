@@ -31,6 +31,33 @@ jobs:
           curl -fsSL -o app/libs/sherpa-onnx.aar \
             "https://github.com/k2-fsa/sherpa-onnx/releases/download/v${SHERPA_VERSION}/sherpa-onnx-${SHERPA_VERSION}.aar"
 
+      - name: Cache voice models
+        id: models
+        uses: actions/cache@v4
+        with:
+          path: app/src/main/assets
+          key: models-vad-zipformer20m-amy-int8-v1
+
+      - name: Download voice models
+        if: steps.models.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          B=https://github.com/k2-fsa/sherpa-onnx/releases/download
+          A=app/src/main/assets
+          mkdir -p $A/vad $A/asr $A/tts /tmp/m
+          curl -fsSL -o $A/vad/silero_vad.onnx $B/asr-models/silero_vad.onnx
+          curl -fsSL $B/asr-models/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17-mobile.tar.bz2 | tar xj -C /tmp/m
+          Z=/tmp/m/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17-mobile
+          cp $Z/encoder-epoch-99-avg-1.int8.onnx $A/asr/encoder.int8.onnx
+          cp $Z/decoder-epoch-99-avg-1.onnx      $A/asr/decoder.onnx
+          cp $Z/joiner-epoch-99-avg-1.int8.onnx  $A/asr/joiner.int8.onnx
+          cp $Z/tokens.txt                       $A/asr/tokens.txt
+          curl -fsSL $B/tts-models/vits-piper-en_US-amy-low-int8.tar.bz2 | tar xj -C /tmp/m
+          P=/tmp/m/vits-piper-en_US-amy-low-int8
+          cp $P/en_US-amy-low.onnx $P/tokens.txt $A/tts/
+          cp -r $P/espeak-ng-data $A/tts/
+          du -sh $A/*
+
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 

@@ -93,7 +93,7 @@ class AgentService : Service() {
     /** Copies an asset folder to internal storage once per app version and returns its path. */
     private fun copyAssetDir(path: String): java.io.File {
         val dest = java.io.File(filesDir, path)
-        val marker = java.io.File(dest, ".copied-v${packageManager.getPackageInfo(packageName, 0).longVersionCode}")
+        val marker = java.io.File(dest, ".copied-v${androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0))}")
         if (marker.exists()) return dest
         dest.deleteRecursively()
         fun copy(src: String, out: java.io.File) {

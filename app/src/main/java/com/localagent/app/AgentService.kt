@@ -36,7 +36,7 @@ import java.util.Locale
 class AgentService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var loop: VoiceLoop? = null
-    private var vad: SileroVad? = null; private var asr: StreamingAsr? = null; private var tts: PiperTts? = null
+    private var vad: SileroVad? = null; private var asr: StreamingAsr? = null; private var tts: PiperTts? = null; private var hindi: WhisperHindi? = null
     @Volatile private var homeCity: String? = null
     private var llmRef: LlmEngine? = null
 
@@ -97,15 +97,19 @@ class AgentService : Service() {
         val settings = SettingsStore.get(this)
         vad = SileroVad(assets, "vad/silero_vad.onnx")
         asr = SherpaStreamingAsr(assets, "asr")
+        hindi = withContext(Dispatchers.IO) { WhisperHindi(assets, "asr/whisper") }
         val espeak = withContext(Dispatchers.IO) { copyAssetDir("tts/espeak-ng-data") }
-        tts = PiperTts(assets, "tts", "en_US-amy-low.onnx", espeak.absolutePath, settings.current.ttsSpeed)
+        tts = PiperTts(assets, mapOf(
+            SpeechLanguage.ENGLISH to PiperVoice("tts", "en_US-amy-low.onnx"),
+            SpeechLanguage.HINDI to PiperVoice("tts/hi", "hi_IN-priyamvada-medium.onnx")),
+            espeak.absolutePath, settings.current.ttsSpeed)
         val ctxProvider = object : ContextProvider {
             override suspend fun current() = ContextReranker.Context(
                 entities = apps.labels().associateWith { 0.5f } + contacts.names(200).associateWith { 0.7f },
                 foregroundApp = AgentAccessibilityService.foreground.value.ifEmpty { null })
         }
         val detector = SpeechDetector(vad!!, settings = { settings.current })
-        val l = VoiceLoop(detector, asr!!, reranker, tts!!, ctxProvider, control, settings = { settings.current }, scope = scope)
+        val l = VoiceLoop(detector, asr!!, hindi!!, reranker, tts!!, ctxProvider, control, settings = { settings.current }, scope = scope)
         loop = l
         VoiceStatus.loop = l
         // Mirror the loop into the UI and apply setting changes live.
@@ -152,11 +156,12 @@ class AgentService : Service() {
 
     private fun modelsPresent(): Boolean {
         fun has(dir: String, file: String) = assets.list(dir)?.contains(file) == true
-        return has("vad", "silero_vad.onnx") && has("asr", "encoder.int8.onnx") && has("tts", "en_US-amy-low.onnx")
+        return has("vad", "silero_vad.onnx") && has("asr", "encoder.int8.onnx") && has("tts", "en_US-amy-low.onnx") && has("tts/hi", "hi_IN-priyamvada-medium.onnx") &&
+            has("asr/whisper", "tiny-encoder.int8.onnx")
     }
 
     override fun onDestroy() {
-        llmRef?.unload(); loop?.stop(); tts?.release(); asr?.release(); vad?.close(); scope.cancel()
+        llmRef?.unload(); loop?.stop(); tts?.release(); hindi?.release(); asr?.release(); vad?.close(); scope.cancel()
         VoiceStatus.reset()
         super.onDestroy()
     }

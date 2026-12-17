@@ -40,7 +40,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: app/src/main/assets
-          key: models-vad-zipformer20m-amy-int8-v1
+          key: models-vad-zipformer20m-whispertiny-amy-priyamvada-int8-v3
 
       - name: Download voice models
         if: steps.models.outputs.cache-hit != 'true'
@@ -56,10 +56,18 @@ jobs:
           cp $Z/decoder-epoch-99-avg-1.onnx      $A/asr/decoder.onnx
           cp $Z/joiner-epoch-99-avg-1.int8.onnx  $A/asr/joiner.int8.onnx
           cp $Z/tokens.txt                       $A/asr/tokens.txt
+          curl -fsSL $B/asr-models/sherpa-onnx-whisper-tiny.tar.bz2 | tar xj -C /tmp/m
+          W=/tmp/m/sherpa-onnx-whisper-tiny
+          mkdir -p $A/asr/whisper
+          cp $W/tiny-encoder.int8.onnx $W/tiny-decoder.int8.onnx $W/tiny-tokens.txt $A/asr/whisper/
           curl -fsSL $B/tts-models/vits-piper-en_US-amy-low-int8.tar.bz2 | tar xj -C /tmp/m
           P=/tmp/m/vits-piper-en_US-amy-low-int8
           cp $P/en_US-amy-low.onnx $P/tokens.txt $A/tts/
           cp -r $P/espeak-ng-data $A/tts/
+          curl -fsSL $B/tts-models/vits-piper-hi_IN-priyamvada-medium-int8.tar.bz2 | tar xj -C /tmp/m
+          H=/tmp/m/vits-piper-hi_IN-priyamvada-medium-int8
+          mkdir -p $A/tts/hi
+          cp $H/hi_IN-priyamvada-medium.onnx $H/tokens.txt $A/tts/hi/
           du -sh $A/*
 
       - name: Make Gradle wrapper executable

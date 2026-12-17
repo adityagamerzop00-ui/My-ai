@@ -2,6 +2,8 @@ package com.localagent.intent
 
 import com.localagent.voice.ContextReranker
 import com.localagent.voice.IntentSink
+import com.localagent.voice.Phrases
+import com.localagent.voice.SpeechLanguage
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 
@@ -29,8 +31,10 @@ class ControlPlane(
     private val grammar = GrammarBuilder.build()
     private var awaitingConfirm: Action? = null
     private var pendingClarify: String? = null
+    private var lang = SpeechLanguage.ENGLISH                // language of the current turn; replies use it
 
-    override suspend fun handle(candidates: List<ContextReranker.Candidate>): String? {
+    override suspend fun handle(candidates: List<ContextReranker.Candidate>, language: SpeechLanguage): String? {
+        lang = language
         val t0 = System.currentTimeMillis()
         val texts = candidates.map { it.text }.take(3)
         if (texts.isEmpty()) return null
@@ -40,7 +44,7 @@ class ControlPlane(
             awaitingConfirm = null
             return when (yesNo(texts[0])) {
                 true -> execute(pending, Decision(pending, texts[0], Decision.Source.CONFIRMATION, ms(t0)))
-                false -> "Okay, cancelled."
+                false -> Phrases.cancelled(lang)
                 null -> route(texts, t0)          // they moved on: treat it as a new command
             }
         }
@@ -57,10 +61,10 @@ class ControlPlane(
         }
         // 3. Model path.
         if (!llm.isLoaded) llm.load()
-        val ctx = context().copy(transcripts = texts, pendingClarify = pendingClarify)
+        val ctx = context().copy(transcripts = texts, pendingClarify = pendingClarify, hindi = lang == SpeechLanguage.HINDI)
         val out = withTimeoutOrNull(llmTimeoutMs) { llm.complete(prompts.build(ctx), grammar) }
-            ?: return "Sorry, that took too long. Say it again?"
-        val raw = validator.parse(out) ?: return "Sorry, I didn't get that."
+            ?: return Phrases.tooSlow(lang)
+        val raw = validator.parse(out) ?: return Phrases.didntGet(lang)
         val transcript = texts.getOrElse(raw.pick) { texts[0] }
         return decide(validator.toAction(raw), transcript, Decision.Source.LLM, t0)
     }
@@ -71,7 +75,7 @@ class ControlPlane(
         return when (action) {
             is Action.Reply -> { log(d); action.text }
             is Action.Clarify -> { log(d); pendingClarify = action.question; action.question }
-            is Action.Unsupported -> { log(d); "I can't do that yet." }
+            is Action.Unsupported -> { log(d); Phrases.cantYet(lang) }
             else -> if (action.risk == Risk.CONFIRM) { log(d); awaitingConfirm = action; confirmPrompt(action) }
                     else execute(action, d)
         }
@@ -80,28 +84,28 @@ class ControlPlane(
     private suspend fun execute(action: Action, d: Decision): String? {
         log(d)
         val outcome = executor.run(d, Planner.plan(action))
-        return outcome.say ?: if (outcome.ok) doneLine(action) else "That didn't work."
+        return outcome.say?.let { Phrases.localize(lang, it) } ?: if (outcome.ok) doneLine(action) else Phrases.failed(lang)
     }
 
     private fun confirmPrompt(a: Action) = when (a) {
-        is Action.Call -> "Call ${a.contactName}?"
-        is Action.SendMessage -> "Send ${a.contactName}: \"${a.text}\"?"
-        else -> "Should I go ahead?"
+        is Action.Call -> Phrases.call(lang, a.contactName)
+        is Action.SendMessage -> Phrases.send(lang, a.contactName, a.text)
+        else -> Phrases.goAhead(lang)
     }
 
     private fun doneLine(a: Action): String? = when (a) {
-        is Action.SetAlarm -> "Alarm set for %d:%02d.".format(a.hour, a.minute)
-        is Action.SetTimer -> "Timer started."
-        is Action.ToggleSetting -> "${a.setting.name.lowercase().replaceFirstChar { it.uppercase() }} ${if (a.on) "on" else "off"}."
-        is Action.SendMessage -> "Sent."
+        is Action.SetAlarm -> Phrases.alarm(lang, a.hour, a.minute)
+        is Action.SetTimer -> Phrases.timer(lang)
+        is Action.ToggleSetting -> Phrases.toggled(lang, a.setting.name, a.on)
+        is Action.SendMessage -> Phrases.sent(lang)
         else -> null           // opening an app or starting navigation speaks for itself
     }
 
     private fun yesNo(t: String): Boolean? {
-        val w = t.lowercase().trim().trimEnd('.', '!')
+        val w = t.lowercase().trim().trimEnd('.', '!', '।')
         return when {
-            w in YES || w.startsWith("yes") || w.startsWith("haan") -> true
-            w in NO || w.startsWith("no ") || w.startsWith("nahi") -> false
+            w in YES || w.startsWith("yes") || w.startsWith("haan") || w.startsWith("हाँ") || w.startsWith("हां") -> true
+            w in NO || w.startsWith("no ") || w.startsWith("nahi") || w.startsWith("नहीं") || w.startsWith("नही") -> false
             else -> null
         }
     }
@@ -109,8 +113,10 @@ class ControlPlane(
     private fun ms(t0: Long) = System.currentTimeMillis() - t0
 
     companion object {
-        private val YES = setOf("yes", "yeah", "yep", "sure", "ok", "okay", "do it", "send it", "go ahead", "haan", "ha", "theek hai", "kar do")
-        private val NO = setOf("no", "nope", "cancel", "stop", "don't", "nahi", "mat karo", "rehne do")
+        private val YES = setOf("yes", "yeah", "yep", "sure", "ok", "okay", "do it", "send it", "go ahead", "haan", "ha", "theek hai", "kar do",
+            "हाँ", "हां", "हा", "ठीक है", "कर दो", "भेज दो", "हाँ जी")
+        private val NO = setOf("no", "nope", "cancel", "stop", "don't", "nahi", "mat karo", "rehne do",
+            "नहीं", "नही", "मत करो", "रहने दो", "कैंसल")
     }
 }
 

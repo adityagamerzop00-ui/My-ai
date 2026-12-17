@@ -35,4 +35,13 @@ class VoiceSettingsTest {
     }
     @Test fun defaultsAreValid() = assertEquals(VoiceSettings(), VoiceSettings().sanitized())
     @Test fun customWordNormalized() = assertEquals("buddy boy", VoiceSettings(wakeWord = "Buddy  Boy!").sanitized().wakeWord)
+
+    @Test fun hindiWakeWithCommand() =
+        org.junit.Assert.assertEquals(WakeWord.Match.Command("यूट्यूब खोलो"), WakeWord.match("फ्राइडे, यूट्यूब खोलो।", "friday"))
+
+    @Test fun hindiWakeOnly() =
+        org.junit.Assert.assertEquals(WakeWord.Match.WakeOnly, WakeWord.match("अरे फ्राइडे", "friday"))
+
+    @Test fun hindiWithoutWakeWord() =
+        org.junit.Assert.assertEquals(WakeWord.Match.None, WakeWord.match("आज मौसम कैसा है", "friday"))
 }

@@ -5,7 +5,7 @@ A private voice assistant for 4–6 GB RAM phones. Everything personal stays on 
 | Module | Package | What it does |
 |---|---|---|
 | A | `data` | Room database: preferences, habit graph, tasks and steps, screen observations, recovery logs, egress log |
-| B | `voice` | Silero VAD → streaming ASR → context re-ranker → Piper TTS, with barge-in (sherpa-onnx) |
+| B | `voice` | Silero VAD → streaming ASR + Whisper Hindi check → context re-ranker → Piper TTS (English and Hindi voices), with barge-in (sherpa-onnx) |
 | C | `intent` | Control plane: rule fast path + grammar-constrained LLM → validated typed actions |
 | D | `exec` | Intent / accessibility / device adapters on their own threads, visual verification, self-healing recovery |
 | E | `research` | PII scrubbing and egress policy before any web lookup (Wikipedia, DuckDuckGo, Open-Meteo, Frankfurter) |
@@ -18,7 +18,11 @@ Locally: download `sherpa-onnx-2.0.4.aar` from the sherpa-onnx releases into `ap
 ## Models (CI downloads them into `app/src/main/assets/`; for local builds run the same commands from the workflow)
 - `vad/silero_vad.onnx`
 - `asr/encoder.int8.onnx`, `asr/decoder.onnx`, `asr/joiner.int8.onnx`, `asr/tokens.txt` (sherpa-onnx-streaming-zipformer-en-20M mobile, int8 encoder)
-- `tts/en_US-amy-low.onnx`, `tts/tokens.txt`, `tts/espeak-ng-data/` (vits-piper-en_US-amy-low int8)
+- `tts/en_US-amy-low.onnx`, `tts/tokens.txt`, `tts/espeak-ng-data/` (vits-piper-en_US-amy-low int8, English voice)
+- `asr/whisper/tiny-encoder.int8.onnx`, `asr/whisper/tiny-decoder.int8.onnx`, `asr/whisper/tiny-tokens.txt` (sherpa-onnx-whisper-tiny, multilingual: detects Hindi vs English and transcribes Hindi)
+- `tts/hi/hi_IN-priyamvada-medium.onnx`, `tts/hi/tokens.txt` (vits-piper-hi_IN-priyamvada-medium int8, Hindi voice, about 19 MB)
+
+Friday has one fixed native voice per language: Amy for English, Priyamvada for Hindi. Speak Hindi and Friday replies in Hindi with the Hindi voice; speak English and it replies in English. There is no voice switch and no fallback voice.
 
 Without them the app installs and the service starts, but the voice loop stays off. On first start the app copies `espeak-ng-data` to internal storage (about 18 MB).
 

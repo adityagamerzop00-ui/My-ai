@@ -9,10 +9,10 @@ object WakeWord {
     val PRESETS = listOf("friday", "jarvis", "tommy")
 
     private val ALIASES = mapOf(
-        "friday" to setOf("friday", "fryday", "fri day", "fry day", "frieday"),
-        "jarvis" to setOf("jarvis", "jervis", "jarvas", "jarves", "jar vis"),
-        "tommy" to setOf("tommy", "tomy", "tommie"))
-    private val FILLERS = setOf("hey", "hi", "ok", "okay", "yo", "hello", "oh", "o")
+        "friday" to setOf("friday", "fryday", "fri day", "fry day", "frieday", "फ्राइडे", "फ्राईडे", "फ्रायडे", "फ्राइडेय", "फ्राइ डे"),
+        "jarvis" to setOf("jarvis", "jervis", "jarvas", "jarves", "jar vis", "जार्विस", "जारविस", "जर्विस"),
+        "tommy" to setOf("tommy", "tomy", "tommie", "टॉमी", "टोमी", "टामी"))
+    private val FILLERS = setOf("hey", "hi", "ok", "okay", "yo", "hello", "oh", "o", "हे", "हाय", "ओके", "अरे", "हेलो")
 
     sealed interface Match {
         /** Wake word plus a command; [command] is the rest of the utterance. */
@@ -22,11 +22,11 @@ object WakeWord {
         object None : Match
     }
 
-    /** Lower-case letters, digits and single spaces only. */
-    fun normalize(s: String) = s.lowercase().replace(Regex("[^a-z0-9 ]"), " ").replace(Regex("\\s+"), " ").trim()
+    /** Lower-case letters, digits, Devanagari (Hindi transcripts) and single spaces only. */
+    fun normalize(s: String) = s.lowercase().replace(Regex("[^a-z0-9\u0900-\u0963\u0966-\u097F ]"), " ").replace(Regex("\\s+"), " ").trim()
 
     /** A usable custom wake word: one or two words, 3-20 letters in total. */
-    fun isValid(word: String): Boolean { val n = normalize(word); return n.replace(" ", "").length in 3..20 && n.split(' ').size <= 2 && n.none { it.isDigit() } }
+    fun isValid(word: String): Boolean { val n = normalize(word).replace(Regex("[^a-z0-9 ]"), "").trim(); return n.replace(" ", "").length in 3..20 && n.split(' ').size <= 2 && n.none { it.isDigit() } }
 
     fun match(transcript: String, wakeWord: String): Match {
         val target = normalize(wakeWord)
@@ -40,7 +40,9 @@ object WakeWord {
         // Try spans of 1..(target words + 1), so "fry day" and "jar vis" are caught too.
         for (len in 1..minOf(targetLen + 1, words.size - start)) {
             val span = words.subList(start, start + len).joinToString(" ")
-            if (span in aliases || ratio(span.replace(" ", ""), target.replace(" ", "")) >= 0.75f) {
+            val compact = span.replace(" ", "")
+            if (span in aliases || ratio(compact, target.replace(" ", "")) >= 0.75f ||
+                aliases.any { it.any { c -> c in '\u0900'..'\u097F' } && ratio(compact, it.replace(" ", "")) >= 0.75f }) {
                 val rest = words.subList(start + len, words.size).joinToString(" ")
                 return if (rest.isBlank()) Match.WakeOnly else Match.Command(rest)
             }

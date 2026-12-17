@@ -25,7 +25,8 @@ class PromptBuilder(tools: List<ToolSpec> = Tools.ALL) {
         val foregroundApp: String? = null,
         val timeOfDay: String? = null,
         val pendingClarify: String? = null,      // the question we asked last turn, if any
-        val prefs: Map<String, String> = emptyMap() // e.g. "music_app" -> "spotify", from Module A
+        val prefs: Map<String, String> = emptyMap(), // e.g. "music_app" -> "spotify", from Module A
+        val hindi: Boolean = false                 // the user spoke Hindi: reply/clarify text in Hindi
     )
 
     fun build(c: Ctx): String = buildString {
@@ -35,6 +36,8 @@ class PromptBuilder(tools: List<ToolSpec> = Tools.ALL) {
         if (c.timeOfDay != null) appendLine("Time: ${c.timeOfDay}")
         if (c.prefs.isNotEmpty()) appendLine("Prefs: " + c.prefs.entries.joinToString("; ") { "${it.key}=${it.value}" })
         if (c.pendingClarify != null) appendLine("You asked: ${c.pendingClarify}")
+        // Kept out of the static part so the cached system prompt is reused for both languages.
+        if (c.hindi) appendLine("The user spoke Hindi. Write any reply or clarify text in Hindi, in Devanagari script. Keep app and contact names as in the context.")
         c.transcripts.forEachIndexed { i, t -> appendLine("$i: $t") }
         append("<|im_end|>\n<|im_start|>assistant\n")
     }

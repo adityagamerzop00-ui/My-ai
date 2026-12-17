@@ -1,4 +1,4 @@
 <resources>
-    <string name="app_name">My AI</string>
-    <string name="a11y_description">Lets My AI read the current screen and tap buttons to carry out the voice commands you give it, and check that each step worked. Screen contents stay on your phone.</string>
+    <string name="app_name">Friday</string>
+    <string name="a11y_description">Lets Friday read the current screen and tap buttons to carry out the voice commands you give it, and check that each step worked. Screen contents stay on your phone.</string>
 </resources>

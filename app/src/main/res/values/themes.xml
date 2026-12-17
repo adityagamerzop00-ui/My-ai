@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.Friday" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/friday_obsidian</item>
+        <item name="android:statusBarColor">@color/friday_obsidian</item>
+        <item name="android:navigationBarColor">@color/friday_obsidian_deep</item>
+        <item name="android:colorAccent">@color/friday_cobalt</item>
+    </style>
+    <color name="friday_obsidian">#FF0B0D17</color>
+    <color name="friday_obsidian_deep">#FF05060B</color>
+    <color name="friday_cobalt">#FF2E5BFF</color>
+</resources>

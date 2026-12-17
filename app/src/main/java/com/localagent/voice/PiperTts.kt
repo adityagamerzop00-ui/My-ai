@@ -13,7 +13,9 @@ import java.util.concurrent.atomic.AtomicInteger
  * Speaks sentence by sentence so the first audio starts fast, and stops instantly on barge-in.
  */
 /** [espeakDataDir] must be a real filesystem path (copy espeak-ng-data out of assets first); model and tokens load from assets. */
-class PiperTts(assets: AssetManager, modelDir: String, onnxName: String, espeakDataDir: String, private val speed: Float = 1.0f) {
+class PiperTts(assets: AssetManager, modelDir: String, onnxName: String, espeakDataDir: String, speed: Float = 1.0f) {
+    /** Speaking rate, applied from the next sentence on (changed live from Settings). */
+    @Volatile var speed: Float = speed
     private val tts = OfflineTts(assets, OfflineTtsConfig(
         model = OfflineTtsModelConfig(
             vits = OfflineTtsVitsModelConfig(

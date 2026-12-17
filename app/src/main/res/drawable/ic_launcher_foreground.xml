@@ -1,0 +1,31 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Outer glow -->
+    <path android:pathData="M54,20a34,34 0 1,0 0.01,0z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="54" android:centerY="54" android:gradientRadius="34">
+                <item android:offset="0.70" android:color="#996C4DFF"/>
+                <item android:offset="1.0" android:color="#006C4DFF"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Orb body -->
+    <path android:pathData="M54,27a27,27 0 1,0 0.01,0z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="45" android:centerY="43" android:gradientRadius="42">
+                <item android:offset="0.0" android:color="#FF7FA2FF"/>
+                <item android:offset="0.45" android:color="#FF2E5BFF"/>
+                <item android:offset="1.0" android:color="#FF4B1FA8"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- 1px specular glass rim -->
+    <path android:strokeColor="#66FFFFFF" android:strokeWidth="0.7" android:fillColor="#00000000"
+        android:pathData="M54,27.4a26.6,26.6 0 1,0 0.01,0z"/>
+    <!-- Capsule eyes -->
+    <path android:fillColor="#F2FFFFFF" android:pathData="M45.8,49.7a2.2,2.2 0 0 1 4.4,0v6.6a2.2,2.2 0 0 1 -4.4,0z"/>
+    <path android:fillColor="#F2FFFFFF" android:pathData="M57.8,49.7a2.2,2.2 0 0 1 4.4,0v6.6a2.2,2.2 0 0 1 -4.4,0z"/>
+    <!-- Spark accent -->
+    <path android:fillColor="#FFB9A6FF" android:pathData="M72,29L73.6,33.4L78,35L73.6,36.6L72,41L70.4,36.6L66,35L70.4,33.4z"/>
+</vector>

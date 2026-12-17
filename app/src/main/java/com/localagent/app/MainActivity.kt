@@ -2,59 +2,184 @@ package com.localagent.app
 
 import android.Manifest
 import android.app.Activity
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.Gravity
-import android.widget.Button
+import android.view.HapticFeedbackConstants
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ImageButton
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
+import com.localagent.R
+import com.localagent.exec.AgentAccessibilityService
 import com.localagent.intent.LlamaEngine
+import com.localagent.settings.SettingsStore
+import com.localagent.ui.GrainDrawable
+import com.localagent.ui.OrbView
+import com.localagent.ui.Palette
+import com.localagent.ui.Ui
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 
-/** Minimal setup screen: grant permissions, enable accessibility, start the assistant. */
+/** Friday's home screen: the orb (tap to wake or sleep), what it's doing, and the setup checklist. */
 class MainActivity : Activity() {
+    private lateinit var store: SettingsStore
+    private lateinit var ui: Ui
+    private lateinit var orb: OrbView
+    private lateinit var statusText: TextView
+    private lateinit var partialText: TextView
+    private lateinit var messageText: TextView
+    private lateinit var permState: TextView
+    private lateinit var a11yState: TextView
+    private lateinit var brainState: TextView
+    private lateinit var startButton: TextView
+    private var paletteId = ""
+    private var scope: CoroutineScope? = null
+    @Volatile private var downloading = false
+    private var lastMode = VoiceStatus.Mode.OFF
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val pad = (24 * resources.displayMetrics.density).toInt()
-        setContentView(LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(pad, pad, pad, pad)
-            addView(TextView(this@MainActivity).apply { text = "My AI"; textSize = 28f })
-            addView(TextView(this@MainActivity).apply { text = "On-device assistant. Nothing personal leaves the phone."; setPadding(0, pad / 2, 0, pad) })
-            addView(Button(this@MainActivity).apply { text = "1. Grant permissions"; setOnClickListener { askPermissions() } })
-            addView(Button(this@MainActivity).apply { text = "2. Enable accessibility"; setOnClickListener {
-                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) } })
-            addView(Button(this@MainActivity).apply { text = "3. Download AI brain (${ModelStore.QWEN_1_5B.label})"
-                setOnClickListener { downloadModel() } })
-            addView(TextView(this@MainActivity).also { modelStatus = it }.apply { setPadding(0, 0, 0, pad / 2) })
-            addView(Button(this@MainActivity).apply { text = "4. Start assistant"; setOnClickListener { start() } })
-            addView(Button(this@MainActivity).apply { text = "Stop"; setOnClickListener {
-                stopService(Intent(this@MainActivity, AgentService::class.java)) } })
+        store = SettingsStore.get(this)
+        paletteId = store.current.palette
+        val p = Palette.of(paletteId)
+        ui = Ui(this, p)
+        window.statusBarColor = p.bgTop
+        window.navigationBarColor = p.bgBottom
+
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(ui.px(20), ui.px(12), ui.px(20), ui.px(28))
+        }
+
+        // Top bar: name + settings.
+        column.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            addView(ui.text(getString(R.string.app_name), 26f, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(ImageButton(this@MainActivity).apply {
+                setImageResource(R.drawable.ic_settings); setColorFilter(p.textDim)
+                background = null; contentDescription = "Settings"
+                setPadding(ui.px(10), ui.px(10), ui.px(10), ui.px(10))
+                setOnClickListener { startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) }
+            })
+        })
+
+        orb = OrbView(this).apply {
+            palette = p
+            contentDescription = "Friday. Tap to wake or sleep."
+            setOnClickListener { toggleAssistant() }
+        }
+        column.addView(orb, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.px(300)))
+
+        statusText = ui.text("", 20f, bold = true, center = true)
+        partialText = ui.text("", 15f, dim = true, center = true).apply { setPadding(0, ui.px(6), 0, 0); minLines = 2 }
+        messageText = ui.text("", 13f, dim = true, center = true)
+        column.addView(statusText); column.addView(partialText); column.addView(messageText)
+
+        // Setup checklist.
+        val card = ui.card()
+        card.addView(ui.sectionTitle("Setup"))
+        ui.stepRow("Microphone & contacts") { askPermissions() }.also { (row, s) -> card.addView(row); permState = s }
+        card.addView(ui.divider())
+        ui.stepRow("Screen control (accessibility)") { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }.also { (row, s) -> card.addView(row); a11yState = s }
+        card.addView(ui.divider())
+        ui.stepRow("AI brain · ${ModelStore.QWEN_1_5B.label}") { downloadModel() }.also { (row, s) -> card.addView(row); brainState = s }
+        startButton = ui.pill("Wake Friday") { toggleAssistant() }
+        card.addView(startButton)
+        column.addView(card)
+
+        column.addView(ui.text("Everything runs on this phone. Nothing personal leaves it.", 12f, dim = true, center = true)
+            .apply { setPadding(0, ui.px(18), 0, 0) })
+
+        setContentView(FrameLayout(this).apply {
+            background = GrainDrawable(p)
+            addView(ScrollView(this@MainActivity).apply { isFillViewport = true; addView(column) })
         })
     }
 
-    private lateinit var modelStatus: TextView
-    @Volatile private var downloading = false
+    override fun onStart() {
+        super.onStart()
+        if (store.current.palette != paletteId) { recreate(); return }   // palette changed in Settings
+        refreshSetup()
+        val s = MainScope().also { scope = it }
+        s.launch { combine(VoiceStatus.mode, store.flow) { m, st -> m to st }.collect { (m, st) -> render(m, st.wakeWordEnabled, st.wakeWord, st.haptics) } }
+        s.launch { VoiceStatus.partial.collect { partialText.text = if (it.isBlank()) "" else "“$it”" } }
+        s.launch { VoiceStatus.message.collect { messageText.text = it } }
+        s.launch { VoiceStatus.meter.collect { orb.setLevel(it.levelDb, it.noiseDb) } }
+    }
 
-    override fun onResume() { super.onResume(); refreshModelStatus() }
+    override fun onStop() { scope?.cancel(); scope = null; super.onStop() }
 
-    private fun refreshModelStatus() {
-        modelStatus.text = when {
-            !LlamaEngine.cpuSupported() -> "This phone's CPU is too old for the language model. Simple commands still work."
-            ModelStore.isReady(this) -> "AI brain ready. Restart the assistant to use it."
-            else -> "Not downloaded yet. Use Wi-Fi."
+    override fun onResume() { super.onResume(); refreshSetup() }
+
+    private fun render(mode: VoiceStatus.Mode, wakeOn: Boolean, wakeWord: String, haptics: Boolean) {
+        val name = wakeWord.replaceFirstChar { it.uppercase() }
+        orb.state = when (mode) {
+            VoiceStatus.Mode.OFF, VoiceStatus.Mode.ERROR -> OrbView.State.OFF
+            VoiceStatus.Mode.STARTING, VoiceStatus.Mode.IDLE -> OrbView.State.IDLE
+            VoiceStatus.Mode.LISTENING -> OrbView.State.LISTENING
+            VoiceStatus.Mode.THINKING -> OrbView.State.THINKING
+            VoiceStatus.Mode.SPEAKING -> OrbView.State.ACTING
         }
+        statusText.text = when (mode) {
+            VoiceStatus.Mode.OFF -> if (setupDone()) "Tap the orb to wake me" else "Finish setup to wake me"
+            VoiceStatus.Mode.STARTING -> "Waking up…"
+            VoiceStatus.Mode.IDLE -> if (wakeOn) "Say “$name, open YouTube”" else "I'm listening"
+            VoiceStatus.Mode.LISTENING -> "Listening…"
+            VoiceStatus.Mode.THINKING -> "On it…"
+            VoiceStatus.Mode.SPEAKING -> "Speaking…"
+            VoiceStatus.Mode.ERROR -> "Something went wrong"
+        }
+        val running = mode != VoiceStatus.Mode.OFF && mode != VoiceStatus.Mode.ERROR
+        startButton.text = if (running) "Put Friday to sleep" else "Wake Friday"
+        if (haptics && mode != lastMode && (mode == VoiceStatus.Mode.LISTENING || mode == VoiceStatus.Mode.SPEAKING))
+            orb.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+        lastMode = mode
+    }
+
+    private fun micGranted() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    private fun a11yEnabled(): Boolean {
+        val enabled = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
+        val cn = ComponentName(this, AgentAccessibilityService::class.java)
+        return enabled.split(':').any { it.equals(cn.flattenToString(), true) || it.equals(cn.flattenToShortString(), true) }
+    }
+
+    private fun setupDone() = micGranted()
+
+    private fun refreshSetup() {
+        if (!::permState.isInitialized) return
+        permState.text = if (micGranted()) "✓ Done" else "Grant ›"
+        a11yState.text = if (a11yEnabled()) "✓ On" else "Turn on ›"
+        if (!downloading) brainState.text = when {
+            !LlamaEngine.cpuSupported() -> "Not supported"
+            ModelStore.isReady(this) -> "✓ Ready"
+            else -> "Download ›"
+        }
+        if (VoiceStatus.mode.value == VoiceStatus.Mode.OFF) render(VoiceStatus.Mode.OFF, store.current.wakeWordEnabled, store.current.wakeWord, false)
     }
 
     private fun downloadModel() {
-        if (downloading || ModelStore.isReady(this)) { refreshModelStatus(); return }
+        if (!LlamaEngine.cpuSupported()) { messageText.text = "This phone's CPU is too old for the AI brain. Simple commands still work."; return }
+        if (downloading || ModelStore.isReady(this)) { refreshSetup(); return }
         downloading = true
+        messageText.text = "Downloading on Wi-Fi is best. Keep the app open."
         Thread {
-            val msg = runCatching { ModelStore.download(this) { pct -> runOnUiThread { modelStatus.text = "Downloading… $pct%" } } }
-                .exceptionOrNull()?.message
+            val err = runCatching { ModelStore.download(this) { pct -> runOnUiThread { brainState.text = "$pct%" } } }.exceptionOrNull()?.message
             downloading = false
-            runOnUiThread { if (msg != null) modelStatus.text = msg else refreshModelStatus() }
+            runOnUiThread {
+                messageText.text = err ?: if (VoiceStatus.mode.value != VoiceStatus.Mode.OFF) "AI brain ready. Put Friday to sleep and wake it again to use it." else "AI brain ready."
+                refreshSetup()
+            }
         }.start()
     }
 
@@ -64,8 +189,16 @@ class MainActivity : Activity() {
         requestPermissions(perms.toTypedArray(), 1)
     }
 
-    private fun start() {
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { askPermissions(); return }
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        refreshSetup()
+    }
+
+    private fun toggleAssistant() {
+        val running = VoiceStatus.mode.value != VoiceStatus.Mode.OFF && VoiceStatus.mode.value != VoiceStatus.Mode.ERROR
+        if (running) { stopService(Intent(this, AgentService::class.java)); VoiceStatus.reset(); return }
+        if (!micGranted()) { askPermissions(); return }
+        VoiceStatus.message.value = ""
         // Android 14+: a microphone foreground service must be started while the app is visible, i.e. from here.
         startForegroundService(Intent(this, AgentService::class.java))
     }

@@ -1,4 +1,4 @@
-# My AI: on-device Android agent
+# Friday: on-device Android agent
 
 A private voice assistant for 4–6 GB RAM phones. Everything personal stays on the device.
 
@@ -25,3 +25,10 @@ Without them the app installs and the service starts, but the voice loop stays o
 ## Status
 - Language model: llama.cpp (pinned tag in the workflow) built with the NDK for arm64 (armv8.2-a+dotprod), via `LlamaEngine` + `app/src/main/cpp/llama_jni.cpp`. The app downloads Qwen2.5-1.5B-Instruct Q4_K_M (1.1 GB, Apache-2.0) on the setup screen. Until it's downloaded, or on CPUs without dotprod, `StubLlmEngine` is used and only rule-based commands work.
 - The release build is signed with the debug key so it installs directly. Use your own keystore before publishing.
+
+
+## Friday 0.2.0: voice tuning and settings
+- Speech detection adapts to the room's noise automatically (Settings › Listening shows the measured noise and the current speech bar).
+- Wake word: say "Friday, open YouTube". Change it to Jarvis, Tommy or your own word in Settings, or turn it off.
+- Every setting is saved instantly and applied without restarting.
+- See CHANGELOG.md for details. Release builds are still signed with the debug key; sign with your own keystore before publishing to a store.

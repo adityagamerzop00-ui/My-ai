@@ -20,7 +20,10 @@ import com.localagent.exec.AgentAccessibilityService
 import com.localagent.intent.*
 import com.localagent.research.PiiScrubber
 import com.localagent.research.ResearchService
+import com.localagent.settings.SettingsStore
 import com.localagent.voice.*
+import android.app.PendingIntent
+import com.localagent.R
 import kotlinx.coroutines.*
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -45,7 +48,10 @@ class AgentService : Service() {
         }
         ServiceCompat.startForeground(this, NOTIF_ID, notification("Starting…"),
             if (Build.VERSION.SDK_INT >= 30) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0)
-        if (loop == null) scope.launch { runCatching { build() }.onFailure { status("Couldn't start: ${it.message}") } }
+        if (loop == null) {
+            VoiceStatus.mode.value = VoiceStatus.Mode.STARTING
+            scope.launch { runCatching { build() }.onFailure { fail("Couldn't start: ${it.message}") } }
+        }
         return START_STICKY
     }
 
@@ -83,22 +89,44 @@ class AgentService : Service() {
         if (llm is LlamaEngine) scope.launch {
             // Load weights and cache the system prompt now, so the first command doesn't wait on it.
             runCatching { llm.warmUp(PromptBuilder().build(PromptBuilder.Ctx(transcripts = listOf("hello")))) }
-                .onFailure { status("Language model failed to load: ${it.message}") }
+                .onFailure { VoiceStatus.message.value = "Language model failed to load: ${it.message}"; status(VoiceStatus.message.value) }
         }
         llmRef = llm
 
-        if (!modelsPresent()) { status("Voice models missing. See README to add them."); return }
+        if (!modelsPresent()) { fail("Voice models missing. See README to add them."); return }
+        val settings = SettingsStore.get(this)
         vad = SileroVad(assets, "vad/silero_vad.onnx")
         asr = SherpaStreamingAsr(assets, "asr")
         val espeak = withContext(Dispatchers.IO) { copyAssetDir("tts/espeak-ng-data") }
-        tts = PiperTts(assets, "tts", "en_US-amy-low.onnx", espeak.absolutePath)
+        tts = PiperTts(assets, "tts", "en_US-amy-low.onnx", espeak.absolutePath, settings.current.ttsSpeed)
         val ctxProvider = object : ContextProvider {
             override suspend fun current() = ContextReranker.Context(
                 entities = apps.labels().associateWith { 0.5f } + contacts.names(200).associateWith { 0.7f },
                 foregroundApp = AgentAccessibilityService.foreground.value.ifEmpty { null })
         }
-        loop = VoiceLoop(vad!!, asr!!, reranker, tts!!, ctxProvider, control, scope).also { it.start() }
-        status(if (llm is LlamaEngine) "Listening" else "Listening (simple commands only, no language model)")
+        val detector = SpeechDetector(vad!!, settings = { settings.current })
+        val l = VoiceLoop(detector, asr!!, reranker, tts!!, ctxProvider, control, settings = { settings.current }, scope = scope)
+        loop = l
+        VoiceStatus.loop = l
+        // Mirror the loop into the UI and apply setting changes live.
+        scope.launch { l.state.collect { VoiceStatus.mode.value = VoiceStatus.from(it) } }
+        scope.launch { l.partial.collect { VoiceStatus.partial.value = it } }
+        scope.launch { l.meter.collect { VoiceStatus.meter.value = it } }
+        scope.launch { settings.flow.collect { s -> tts?.speed = s.ttsSpeed; status(readyText(llm is LlamaEngine)) } }
+        l.start()
+        if (llm !is LlamaEngine) VoiceStatus.message.value = "Simple commands only until the AI brain is downloaded."
+    }
+
+    private fun readyText(hasLlm: Boolean): String {
+        val s = SettingsStore.get(this).current
+        val how = if (s.wakeWordEnabled) "Say \"${s.wakeWord.replaceFirstChar { it.uppercase() }}\" to start" else "Listening"
+        return if (hasLlm) how else "$how (simple commands only)"
+    }
+
+    private fun fail(text: String) {
+        VoiceStatus.mode.value = VoiceStatus.Mode.ERROR
+        VoiceStatus.message.value = text
+        status(text)
     }
 
     /** Copies an asset folder to internal storage once per app version and returns its path. */
@@ -129,6 +157,7 @@ class AgentService : Service() {
 
     override fun onDestroy() {
         llmRef?.unload(); loop?.stop(); tts?.release(); asr?.release(); vad?.close(); scope.cancel()
+        VoiceStatus.reset()
         super.onDestroy()
     }
 
@@ -137,9 +166,12 @@ class AgentService : Service() {
     private fun notification(text: String): Notification {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, "Assistant", NotificationManager.IMPORTANCE_LOW))
+        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return NotificationCompat.Builder(this, CHANNEL)
-            .setContentTitle("My AI").setContentText(text)
-            .setSmallIcon(android.R.drawable.ic_btn_speak_now).setOngoing(true).build()
+            .setContentTitle(getString(R.string.app_name)).setContentText(text)
+            .setSmallIcon(R.drawable.ic_stat_friday).setContentIntent(open)
+            .setOngoing(true).setOnlyAlertOnce(true).build()
     }
 
     private companion object { const val NOTIF_ID = 1; const val CHANNEL = "agent" }

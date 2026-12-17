@@ -1,0 +1,54 @@
+package com.localagent.intent
+
+/**
+ * Fast path: deterministic patterns for the commands people say most. Handles them in ~1 ms
+ * without waking the LLM. Returns raw tool args (same shape as the LLM output) or null.
+ * English + common Hinglish phrasing.
+ */
+class RuleRouter {
+    data class Hit(val tool: String, val args: Map<String, Any>)
+
+    private val number = mapOf("one" to 1, "two" to 2, "three" to 3, "four" to 4, "five" to 5, "six" to 6, "seven" to 7,
+        "eight" to 8, "nine" to 9, "ten" to 10, "fifteen" to 15, "twenty" to 20, "thirty" to 30, "forty" to 40,
+        "fifty" to 50, "sixty" to 60, "a" to 1, "an" to 1, "ek" to 1, "do" to 2, "teen" to 3, "paanch" to 5, "das" to 10)
+
+    private data class Rule(val re: Regex, val build: (MatchResult) -> Hit?)
+
+    private val rules = listOf(
+        Rule(Regex("^(?:open|launch|start|kholo|khol do) (?:the )?(.+?)(?: app)?$")) { Hit("open_app", mapOf("app" to it.groupValues[1])) },
+        Rule(Regex("^(.+?) (?:kholo|khol do|open karo)$")) { Hit("open_app", mapOf("app" to it.groupValues[1])) },
+        Rule(Regex("^(?:call|phone|dial) (.+)$")) { Hit("call", mapOf("contact" to it.groupValues[1])) },
+        Rule(Regex("^(.+?) ko call (?:karo|kar do|lagao)$")) { Hit("call", mapOf("contact" to it.groupValues[1])) },
+        Rule(Regex("^(?:set (?:a )?)?timer (?:for )?(\\S+) (second|minute|hour)s?$")) { m ->
+            val n = toInt(m.groupValues[1]) ?: return@Rule null
+            val mult = when (m.groupValues[2]) { "second" -> 1; "minute" -> 60; else -> 3600 }
+            Hit("set_timer", mapOf("seconds" to n * mult))
+        },
+        Rule(Regex("^(?:set (?:an )?)?alarm (?:for |at )?(\\d{1,2})(?::(\\d{2}))? ?(am|pm|a\\.m\\.|p\\.m\\.)?$")) { m ->
+            var h = m.groupValues[1].toInt(); val min = m.groupValues[2].ifEmpty { "0" }.toInt()
+            val ap = m.groupValues[3]
+            if (h > 23 || min > 59) return@Rule null
+            if (ap.startsWith("p") && h < 12) h += 12
+            if (ap.startsWith("a") && h == 12) h = 0
+            Hit("set_alarm", mapOf("hour" to h, "minute" to min))
+        },
+        Rule(Regex("^(?:turn |switch )?(on|off) (?:the )?(wifi|wi-fi|bluetooth|flashlight|torch|dnd|do not disturb|airplane mode)$")) { m ->
+            setting(m.groupValues[2])?.let { Hit("toggle_setting", mapOf("setting" to it, "on" to (m.groupValues[1] == "on"))) }
+        },
+        Rule(Regex("^(?:turn |switch )?(?:the )?(wifi|wi-fi|bluetooth|flashlight|torch|dnd|do not disturb|airplane mode) (on|off)$")) { m ->
+            setting(m.groupValues[1])?.let { Hit("toggle_setting", mapOf("setting" to it, "on" to (m.groupValues[2] == "on"))) }
+        },
+    )
+
+    fun route(text: String): Hit? {
+        val t = text.lowercase().trim().trimEnd('.', '!', '?').replace(Regex("^(?:please |hey |ok |okay )+"), "")
+        for (r in rules) r.re.matchEntire(t)?.let { m -> r.build(m)?.let { return it } }
+        return null
+    }
+
+    private fun toInt(s: String) = s.toIntOrNull() ?: number[s]
+    private fun setting(s: String) = when (s) {
+        "wifi", "wi-fi" -> "wifi"; "bluetooth" -> "bluetooth"; "flashlight", "torch" -> "flashlight"
+        "dnd", "do not disturb" -> "dnd"; "airplane mode" -> "airplane"; else -> null
+    }
+}

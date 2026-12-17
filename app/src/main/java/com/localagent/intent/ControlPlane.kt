@@ -1,0 +1,121 @@
+package com.localagent.intent
+
+import com.localagent.voice.ContextReranker
+import com.localagent.voice.IntentSink
+import kotlinx.coroutines.withTimeoutOrNull
+import org.json.JSONObject
+
+/**
+ * Module C entry point. Plugs into Module B as its IntentSink.
+ *
+ *  candidates ─► confirmation pending? ─► rule fast path ─► LLM (grammar-constrained) ─► validate/resolve
+ *             ─► policy gate (CONFIRM risk asks first) ─► planner ─► executor (Module D) ─► spoken reply
+ */
+class ControlPlane(
+    private val llm: LlmEngine,
+    private val validator: Validator,
+    private val executor: Executor,
+    private val context: suspend () -> PromptBuilder.Ctx,   // foreground app, time, prefs (Module A)
+    private val log: suspend (Decision) -> Unit = {},
+    private val llmTimeoutMs: Long = 6000
+) : IntentSink {
+
+    /** Module D implements this: runs steps with verification and returns a short outcome. */
+    interface Executor { suspend fun run(decision: Decision, steps: List<Step>): Outcome }
+    data class Outcome(val ok: Boolean, val say: String? = null)
+
+    private val rules = RuleRouter()
+    private val prompts = PromptBuilder()
+    private val grammar = GrammarBuilder.build()
+    private var awaitingConfirm: Action? = null
+    private var pendingClarify: String? = null
+
+    override suspend fun handle(candidates: List<ContextReranker.Candidate>): String? {
+        val t0 = System.currentTimeMillis()
+        val texts = candidates.map { it.text }.take(3)
+        if (texts.isEmpty()) return null
+
+        // 1. A yes/no for a risky action we asked about.
+        awaitingConfirm?.let { pending ->
+            awaitingConfirm = null
+            return when (yesNo(texts[0])) {
+                true -> execute(pending, Decision(pending, texts[0], Decision.Source.CONFIRMATION, ms(t0)))
+                false -> "Okay, cancelled."
+                null -> route(texts, t0)          // they moved on: treat it as a new command
+            }
+        }
+        return route(texts, t0)
+    }
+
+    private suspend fun route(texts: List<String>, t0: Long): String? {
+        // 2. Fast path, only when there's no open clarification (that needs the model's context).
+        if (pendingClarify == null) {
+            for (t in texts) rules.route(t)?.let { hit ->
+                val action = validator.toAction(Validator.Raw(0, hit.tool, hit.args))
+                return decide(action, t, Decision.Source.RULE, t0)
+            }
+        }
+        // 3. Model path.
+        if (!llm.isLoaded) llm.load()
+        val ctx = context().copy(transcripts = texts, pendingClarify = pendingClarify)
+        val out = withTimeoutOrNull(llmTimeoutMs) { llm.complete(prompts.build(ctx), grammar) }
+            ?: return "Sorry, that took too long. Say it again?"
+        val raw = validator.parse(out) ?: return "Sorry, I didn't get that."
+        val transcript = texts.getOrElse(raw.pick) { texts[0] }
+        return decide(validator.toAction(raw), transcript, Decision.Source.LLM, t0)
+    }
+
+    private suspend fun decide(action: Action, transcript: String, src: Decision.Source, t0: Long): String? {
+        val d = Decision(action, transcript, src, ms(t0))
+        pendingClarify = null
+        return when (action) {
+            is Action.Reply -> { log(d); action.text }
+            is Action.Clarify -> { log(d); pendingClarify = action.question; action.question }
+            is Action.Unsupported -> { log(d); "I can't do that yet." }
+            else -> if (action.risk == Risk.CONFIRM) { log(d); awaitingConfirm = action; confirmPrompt(action) }
+                    else execute(action, d)
+        }
+    }
+
+    private suspend fun execute(action: Action, d: Decision): String? {
+        log(d)
+        val outcome = executor.run(d, Planner.plan(action))
+        return outcome.say ?: if (outcome.ok) doneLine(action) else "That didn't work."
+    }
+
+    private fun confirmPrompt(a: Action) = when (a) {
+        is Action.Call -> "Call ${a.contactName}?"
+        is Action.SendMessage -> "Send ${a.contactName}: \"${a.text}\"?"
+        else -> "Should I go ahead?"
+    }
+
+    private fun doneLine(a: Action): String? = when (a) {
+        is Action.SetAlarm -> "Alarm set for %d:%02d.".format(a.hour, a.minute)
+        is Action.SetTimer -> "Timer started."
+        is Action.ToggleSetting -> "${a.setting.name.lowercase().replaceFirstChar { it.uppercase() }} ${if (a.on) "on" else "off"}."
+        is Action.SendMessage -> "Sent."
+        else -> null           // opening an app or starting navigation speaks for itself
+    }
+
+    private fun yesNo(t: String): Boolean? {
+        val w = t.lowercase().trim().trimEnd('.', '!')
+        return when {
+            w in YES || w.startsWith("yes") || w.startsWith("haan") -> true
+            w in NO || w.startsWith("no ") || w.startsWith("nahi") -> false
+            else -> null
+        }
+    }
+
+    private fun ms(t0: Long) = System.currentTimeMillis() - t0
+
+    companion object {
+        private val YES = setOf("yes", "yeah", "yep", "sure", "ok", "okay", "do it", "send it", "go ahead", "haan", "ha", "theek hai", "kar do")
+        private val NO = setOf("no", "nope", "cancel", "stop", "don't", "nahi", "mat karo", "rehne do")
+    }
+}
+
+/** Serialises a decision for Module A's TaskRecord.params. */
+fun Action.toParamsJson(): String = JSONObject().apply {
+    put("type", this@toParamsJson::class.simpleName)
+    put("value", this@toParamsJson.toString())
+}.toString()

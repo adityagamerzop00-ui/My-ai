@@ -1,0 +1,113 @@
+package com.localagent.app
+
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.Service
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import com.localagent.data.db.AgentDatabase
+import com.localagent.data.entity.TriggerType
+import com.localagent.data.repo.AgentRepository
+import com.localagent.exec.ActionExecutor
+import com.localagent.exec.AgentAccessibilityService
+import com.localagent.intent.*
+import com.localagent.research.PiiScrubber
+import com.localagent.research.ResearchService
+import com.localagent.voice.*
+import kotlinx.coroutines.*
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/**
+ * The background service that wires the five modules together:
+ * A (Room) <- B (voice) -> C (control plane) -> D (executor) -> E (research)
+ */
+class AgentService : Service() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var loop: VoiceLoop? = null
+    private var vad: SileroVad? = null; private var asr: StreamingAsr? = null; private var tts: PiperTts? = null
+    @Volatile private var homeCity: String? = null
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            stopSelf(); return START_NOT_STICKY
+        }
+        ServiceCompat.startForeground(this, NOTIF_ID, notification("Starting…"),
+            if (Build.VERSION.SDK_INT >= 30) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0)
+        if (loop == null) scope.launch { runCatching { build() }.onFailure { status("Couldn't start: ${it.message}") } }
+        return START_STICKY
+    }
+
+    private suspend fun build() {
+        val repo = AgentRepository(AgentDatabase.get(this))
+        homeCity = repo.pref("global", "home_city")
+
+        val reranker = ContextReranker()
+        val apps = PackageAppResolver(packageManager, reranker::similarity).also { it.reindex() }
+        val contacts = AndroidContactResolver(this)
+        val habits = object : HabitResolver {
+            override suspend fun resolve(spoken: String) =
+                repo.habitsFor(TriggerType.MANUAL).firstOrNull { it.name.equals(spoken, true) }?.let { it.id to it.name }
+        }
+
+        val research = ResearchService(repo,
+            personalTerms = { contacts.names().associateWith { PiiScrubber.Kind.PERSON } },
+            homeCity = { homeCity })
+        val executor = ActionExecutor(this, repo, research::research, runHabit = { false })
+        executor.reconcileAfterRestart()
+
+        val control = ControlPlane(
+            llm = StubLlmEngine(),
+            validator = Validator(apps, contacts, habits, prefs = { key -> repo.pref("global", key) }),
+            executor = executor,
+            context = {
+                PromptBuilder.Ctx(transcripts = emptyList(),
+                    foregroundApp = AgentAccessibilityService.foreground.value.ifEmpty { null },
+                    timeOfDay = SimpleDateFormat("HH:mm", Locale.US).format(Date()))
+            })
+
+        if (!modelsPresent()) { status("Voice models missing. See README to add them."); return }
+        vad = SileroVad(assets, "vad/silero_vad.onnx")
+        asr = SherpaStreamingAsr(assets, "asr")
+        tts = PiperTts(assets, "tts", "en_US-amy-low.onnx")
+        val ctxProvider = object : ContextProvider {
+            override suspend fun current() = ContextReranker.Context(
+                entities = apps.labels().associateWith { 0.5f } + contacts.names(200).associateWith { 0.7f },
+                foregroundApp = AgentAccessibilityService.foreground.value.ifEmpty { null })
+        }
+        loop = VoiceLoop(vad!!, asr!!, reranker, tts!!, ctxProvider, control, scope).also { it.start() }
+        status("Listening")
+    }
+
+    private fun modelsPresent(): Boolean {
+        fun has(dir: String, file: String) = assets.list(dir)?.contains(file) == true
+        return has("vad", "silero_vad.onnx") && has("asr", "encoder.int8.onnx") && has("tts", "en_US-amy-low.onnx")
+    }
+
+    override fun onDestroy() {
+        loop?.stop(); tts?.release(); asr?.release(); vad?.close(); scope.cancel()
+        super.onDestroy()
+    }
+
+    private fun status(text: String) = getSystemService(NotificationManager::class.java).notify(NOTIF_ID, notification(text))
+
+    private fun notification(text: String): Notification {
+        val nm = getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Assistant", NotificationManager.IMPORTANCE_LOW))
+        return NotificationCompat.Builder(this, CHANNEL)
+            .setContentTitle("My AI").setContentText(text)
+            .setSmallIcon(android.R.drawable.ic_btn_speak_now).setOngoing(true).build()
+    }
+
+    private companion object { const val NOTIF_ID = 1; const val CHANNEL = "agent" }
+}

@@ -1,0 +1,51 @@
+package com.localagent.intent
+
+/** Typed argument definitions. One registry drives the prompt, the grammar and the parser, so they never drift apart. */
+sealed interface ParamType {
+    object Str : ParamType
+    data class IntRange(val min: Int, val max: Int) : ParamType
+    object Bool : ParamType
+    data class Enum(val values: List<String>) : ParamType
+}
+
+data class Param(val name: String, val type: ParamType, val required: Boolean = true, val hint: String = "")
+
+data class ToolSpec(val name: String, val description: String, val params: List<Param>, val example: String)
+
+object Tools {
+    val ALL: List<ToolSpec> = listOf(
+        ToolSpec("open_app", "Open an installed app", listOf(Param("app", ParamType.Str, hint = "app name")),
+            """{"tool":"open_app","args":{"app":"spotify"}}"""),
+        ToolSpec("search_media", "Play or search songs, videos, podcasts", listOf(
+            Param("query", ParamType.Str),
+            Param("type", ParamType.Enum(MediaType.values().map { it.name.lowercase() })),
+            Param("app", ParamType.Str, required = false)),
+            """{"tool":"search_media","args":{"query":"lofi beats","type":"music","app":"youtube music"}}"""),
+        ToolSpec("call", "Phone call a contact", listOf(Param("contact", ParamType.Str)),
+            """{"tool":"call","args":{"contact":"mom"}}"""),
+        ToolSpec("send_message", "Send a text/WhatsApp message", listOf(
+            Param("contact", ParamType.Str), Param("text", ParamType.Str), Param("app", ParamType.Str, required = false)),
+            """{"tool":"send_message","args":{"contact":"rahul","text":"running late","app":"whatsapp"}}"""),
+        ToolSpec("set_alarm", "Set an alarm at a clock time (24h)", listOf(
+            Param("hour", ParamType.IntRange(0, 23)), Param("minute", ParamType.IntRange(0, 59)), Param("label", ParamType.Str, required = false)),
+            """{"tool":"set_alarm","args":{"hour":6,"minute":30}}"""),
+        ToolSpec("set_timer", "Start a countdown timer", listOf(
+            Param("seconds", ParamType.IntRange(1, 86_400)), Param("label", ParamType.Str, required = false)),
+            """{"tool":"set_timer","args":{"seconds":300}}"""),
+        ToolSpec("toggle_setting", "Turn a phone setting on or off", listOf(
+            Param("setting", ParamType.Enum(Setting.values().map { it.name.lowercase() })), Param("on", ParamType.Bool)),
+            """{"tool":"toggle_setting","args":{"setting":"flashlight","on":true}}"""),
+        ToolSpec("navigate", "Directions to a place", listOf(
+            Param("destination", ParamType.Str), Param("mode", ParamType.Enum(TravelMode.values().map { it.name.lowercase() }), required = false)),
+            """{"tool":"navigate","args":{"destination":"railway station","mode":"drive"}}"""),
+        ToolSpec("web_search", "Look up public information online", listOf(Param("query", ParamType.Str)),
+            """{"tool":"web_search","args":{"query":"weather tomorrow"}}"""),
+        ToolSpec("run_routine", "Run one of the user's saved routines", listOf(Param("name", ParamType.Str)),
+            """{"tool":"run_routine","args":{"name":"morning"}}"""),
+        ToolSpec("reply", "Answer in words when no device action is needed", listOf(Param("text", ParamType.Str)),
+            """{"tool":"reply","args":{"text":"It's 4:30."}}"""),
+        ToolSpec("clarify", "Ask one short question when a required detail is missing", listOf(Param("question", ParamType.Str)),
+            """{"tool":"clarify","args":{"question":"Who should I message?"}}"""),
+    )
+    val byName = ALL.associateBy { it.name }
+}

@@ -61,10 +61,16 @@ class MainActivity : Activity() {
             setPadding(ui.px(20), ui.px(12), ui.px(20), ui.px(28))
         }
 
-        // Top bar: name + settings.
+        // Top bar: name + logs + settings.
         column.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             addView(ui.text(getString(R.string.app_name), 26f, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(TextView(this@MainActivity).apply {
+                text = "Logs"; textSize = 14f; setTextColor(p.textDim)
+                contentDescription = "Logs"
+                setPadding(ui.px(10), ui.px(10), ui.px(10), ui.px(10))
+                setOnClickListener { startActivity(Intent(this@MainActivity, LogsActivity::class.java)) }
+            })
             addView(ImageButton(this@MainActivity).apply {
                 setImageResource(R.drawable.ic_settings); setColorFilter(p.textDim)
                 background = null; contentDescription = "Settings"
@@ -97,7 +103,7 @@ class MainActivity : Activity() {
         card.addView(startButton)
         column.addView(card)
 
-        column.addView(ui.text("Everything runs on this phone. Nothing personal leaves it.", 12f, dim = true, center = true)
+        column.addView(ui.text("Commands run on this phone. Speech is turned into text by your phone's speech service.", 12f, dim = true, center = true)
             .apply { setPadding(0, ui.px(18), 0, 0) })
 
         setContentView(FrameLayout(this).apply {

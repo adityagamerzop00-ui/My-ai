@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.speech.SpeechRecognizer
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.localagent.data.db.AgentDatabase
@@ -18,6 +19,7 @@ import com.localagent.data.repo.AgentRepository
 import com.localagent.exec.ActionExecutor
 import com.localagent.exec.AgentAccessibilityService
 import com.localagent.intent.*
+import com.localagent.log.FridayLog
 import com.localagent.research.PiiScrubber
 import com.localagent.research.ResearchService
 import com.localagent.settings.SettingsStore
@@ -31,16 +33,18 @@ import java.util.Locale
 
 /**
  * The background service that wires the five modules together:
- * A (Room) <- B (voice) -> C (control plane) -> D (executor) -> E (research)
+ * A (Room) <- B (voice: Google STT + Piper TTS) -> C (control plane) -> D (executor) -> E (research)
  */
 class AgentService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private var loop: VoiceLoop? = null
-    private var vad: SileroVad? = null; private var asr: StreamingAsr? = null; private var tts: PiperTts? = null; private var hindi: WhisperHindi? = null
+    private var loop: VoiceEngine? = null
+    private var tts: PiperTts? = null
     @Volatile private var homeCity: String? = null
     private var llmRef: LlmEngine? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() { super.onCreate(); FridayLog.init(this) }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -56,6 +60,7 @@ class AgentService : Service() {
     }
 
     private suspend fun build() {
+        FridayLog.i("APP", "service build, version ${packageManager.getPackageInfo(packageName, 0).versionName}, SDK ${Build.VERSION.SDK_INT}")
         val repo = AgentRepository(AgentDatabase.get(this))
         homeCity = repo.pref("global", "home_city")
 
@@ -94,10 +99,11 @@ class AgentService : Service() {
         llmRef = llm
 
         if (!modelsPresent()) { fail("Voice models missing. See README to add them."); return }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            FridayLog.e("APP", "no speech recognition service on this phone")
+            fail("No speech recognizer found. Install or enable the Google app (speech services)."); return
+        }
         val settings = SettingsStore.get(this)
-        vad = SileroVad(assets, "vad/silero_vad.onnx")
-        asr = SherpaStreamingAsr(assets, "asr")
-        hindi = withContext(Dispatchers.IO) { WhisperHindi(assets, "asr/whisper") }
         val espeak = withContext(Dispatchers.IO) { copyAssetDir("tts/espeak-ng-data") }
         tts = PiperTts(assets, mapOf(
             SpeechLanguage.ENGLISH to PiperVoice("tts", "en_US-amy-low.onnx"),
@@ -108,8 +114,7 @@ class AgentService : Service() {
                 entities = apps.labels().associateWith { 0.5f } + contacts.names(200).associateWith { 0.7f },
                 foregroundApp = AgentAccessibilityService.foreground.value.ifEmpty { null })
         }
-        val detector = SpeechDetector(vad!!, settings = { settings.current })
-        val l = VoiceLoop(detector, asr!!, hindi!!, reranker, tts!!, ctxProvider, control, settings = { settings.current }, scope = scope)
+        val l = GoogleVoiceLoop(this, reranker, tts!!, ctxProvider, control, settings = { settings.current }, scope = scope)
         loop = l
         VoiceStatus.loop = l
         // Mirror the loop into the UI and apply setting changes live.
@@ -118,6 +123,7 @@ class AgentService : Service() {
         scope.launch { l.meter.collect { VoiceStatus.meter.value = it } }
         scope.launch { settings.flow.collect { s -> tts?.speed = s.ttsSpeed; status(readyText(llm is LlamaEngine)) } }
         l.start()
+        FridayLog.i("APP", "voice engine started (llm=${if (llm is LlamaEngine) "llama" else "stub"})")
         if (llm !is LlamaEngine) VoiceStatus.message.value = "Simple commands only until the AI brain is downloaded."
     }
 
@@ -128,6 +134,7 @@ class AgentService : Service() {
     }
 
     private fun fail(text: String) {
+        FridayLog.e("APP", text)
         VoiceStatus.mode.value = VoiceStatus.Mode.ERROR
         VoiceStatus.message.value = text
         status(text)
@@ -156,12 +163,13 @@ class AgentService : Service() {
 
     private fun modelsPresent(): Boolean {
         fun has(dir: String, file: String) = assets.list(dir)?.contains(file) == true
-        return has("vad", "silero_vad.onnx") && has("asr", "encoder.int8.onnx") && has("tts", "en_US-amy-low.onnx") && has("tts/hi", "hi_IN-priyamvada-medium.onnx") &&
-            has("asr/whisper", "tiny-encoder.int8.onnx")
+        return has("tts", "en_US-amy-low.onnx") && has("tts", "tokens.txt") &&
+            has("tts/hi", "hi_IN-priyamvada-medium.onnx") && has("tts/hi", "tokens.txt")
     }
 
     override fun onDestroy() {
-        llmRef?.unload(); loop?.stop(); tts?.release(); hindi?.release(); asr?.release(); vad?.close(); scope.cancel()
+        FridayLog.i("APP", "service stopped")
+        llmRef?.unload(); loop?.stop(); tts?.release(); scope.cancel()
         VoiceStatus.reset()
         super.onDestroy()
     }

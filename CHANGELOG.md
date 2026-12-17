@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 — Google speech recognition and logs
+**Speech recognition**
+- Speech-to-text now uses Android's default recognizer (Google), language hi-IN. On Android 14+ it also enables automatic language detection and switching between en-IN and hi-IN, so mixed Hindi and English is understood; if the recognizer rejects that (language not supported/unavailable), Friday falls back to plain hi-IN.
+- Partial results show live; up to 3 alternatives are kept and the wake word is checked on all of them.
+- Listening pauses while Friday is thinking or speaking and restarts after each result. Errors back off (0.5 s up to 5 s) and the recognizer is recreated after a client error or 3 errors in a row.
+- Removed from the app: Silero VAD, the zipformer streaming model and Whisper Tiny (about 130 MB smaller APK). Voices are unchanged: Amy (English) and Priyamvada (Hindi).
+- Barge-in (talking over a reply) is not available with the system recognizer.
+
+**Logs**
+- New end-to-end log: logcat tag `Friday`, a rolling file (`files/logs/friday.log`), and a Logs screen (button on the home screen) with Copy, Share and Clear.
+- Each turn logs mic, STT alternatives, wake word, rule hits, LLM time and raw output, parsed result, decision, each step and verification, outcome, and TTS, with millisecond timings.
+
 ## 0.3.0 — Hindi
 **Hindi and English, each in its own native voice**
 - Two fixed Piper voices, never switched: Amy (en_US, low) for English and Priyamvada (hi_IN, medium) for Hindi. No voice picker, no fallback voice.

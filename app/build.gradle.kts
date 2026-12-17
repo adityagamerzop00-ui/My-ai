@@ -12,8 +12,8 @@ android {
         applicationId = "com.localagent"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
         // arm64 only: the language model needs a 64-bit phone anyway.
         ndk { abiFilters += listOf("arm64-v8a") }
         externalNativeBuild { cmake { arguments += listOf("-DCMAKE_BUILD_TYPE=Release") } }
@@ -51,7 +51,7 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    // sherpa-onnx (VAD, streaming ASR, Piper TTS). Downloaded by CI; see README for local builds.
+    // sherpa-onnx (Piper TTS; the legacy on-device VAD/ASR classes also compile against it). Downloaded by CI; see README for local builds.
     implementation(files("libs/sherpa-onnx.aar"))
 
     testImplementation("junit:junit:4.13.2")

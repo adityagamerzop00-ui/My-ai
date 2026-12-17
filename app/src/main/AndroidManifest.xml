@@ -15,6 +15,10 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- Android 11+: lets SpeechRecognizer find the system speech service (Google). -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
     </queries>
 
     <application
@@ -32,6 +36,9 @@
         </activity>
 
         <activity android:name=".app.SettingsActivity" android:exported="false"
+            android:parentActivityName=".app.MainActivity" />
+
+        <activity android:name=".app.LogsActivity" android:exported="false"
             android:parentActivityName=".app.MainActivity" />
 
         <service

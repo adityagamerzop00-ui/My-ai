@@ -16,6 +16,7 @@ interface IntentSink {
 interface ContextProvider { suspend fun current(): ContextReranker.Context }
 
 /**
+ * Legacy fully on-device engine (not used since 0.4.0, see [GoogleVoiceLoop]).
  * Mic -> adaptive VAD ([SpeechDetector]) -> streaming ASR (+ Whisper Hindi check) -> wake word -> re-ranker
  * -> intent sink -> Piper TTS in the language the user spoke, with barge-in. All audio work runs on one dispatcher thread, so there is no locking around the ASR stream.
  */
@@ -30,15 +31,10 @@ class VoiceLoop(
     private val settings: () -> VoiceSettings,
     private val scope: CoroutineScope,
     private val clock: () -> Long = System::currentTimeMillis
-) {
-    enum class State { IDLE, LISTENING, THINKING, SPEAKING }
-
-    /** Live levels for the UI (orb ripples, settings meter). */
-    data class Meter(val levelDb: Float, val noiseDb: Float, val threshold: Float, val calibrated: Boolean)
-
-    private val _state = MutableStateFlow(State.IDLE); val state: StateFlow<State> = _state
-    private val _partial = MutableStateFlow(""); val partial: StateFlow<String> = _partial
-    private val _meter = MutableStateFlow(Meter(NoiseFloorEstimator.SILENCE_DB, -60f, 0.5f, false)); val meter: StateFlow<Meter> = _meter
+) : VoiceEngine {
+    private val _state = MutableStateFlow(VoiceEngine.State.IDLE); override val state: StateFlow<VoiceEngine.State> = _state
+    private val _partial = MutableStateFlow(""); override val partial: StateFlow<String> = _partial
+    private val _meter = MutableStateFlow(VoiceEngine.Meter(NoiseFloorEstimator.SILENCE_DB, -60f, 0.5f, false)); override val meter: StateFlow<VoiceEngine.Meter> = _meter
 
     private val frames = Channel<FloatArray>(capacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -52,20 +48,20 @@ class VoiceLoop(
     private var frameCount = 0
     private val utterance = ArrayList<FloatArray>()           // this turn's audio, for the Hindi check
 
-    fun start() {
+    override fun start() {
         scope.launch(audioDispatcher) { for (f in frames) onFrame(f) }
         mic.start()
     }
 
-    fun stop() { mic.stop(); tts.interrupt(); thinkJob?.cancel(); frames.close(); _state.value = State.IDLE }
+    override fun stop() { mic.stop(); tts.interrupt(); thinkJob?.cancel(); frames.close(); _state.value = VoiceEngine.State.IDLE }
 
     /** Forget the learned noise floor and re-measure the room (from Settings). */
-    fun recalibrate() { recalibrateRequested = true }
+    override fun recalibrate() { recalibrateRequested = true }
 
     private suspend fun onFrame(f: FloatArray) {
         if (recalibrateRequested) { recalibrateRequested = false; detector.recalibrate() }
         when (_state.value) {
-            State.SPEAKING, State.THINKING -> {
+            VoiceEngine.State.SPEAKING, VoiceEngine.State.THINKING -> {
                 // Barge-in: the user talks over the reply (or over the wait). Cut TTS and start a new turn.
                 remember(f)
                 if (detector.bargeIn(f)) {
@@ -74,17 +70,17 @@ class VoiceLoop(
                     detector.reset(); beginUtterance()
                 }
             }
-            State.IDLE -> {
+            VoiceEngine.State.IDLE -> {
                 remember(f)
                 if (detector.accept(f) == SpeechDetector.Event.Start) beginUtterance()
             }
-            State.LISTENING -> {
+            VoiceEngine.State.LISTENING -> {
                 if (utterance.size < MAX_FRAMES) utterance.add(f)
                 _partial.value = asr.feed(f)
                 if (detector.accept(f) == SpeechDetector.Event.End) endUtterance()
             }
         }
-        if (++frameCount % 3 == 0) _meter.value = Meter(detector.levelDb, detector.noise.noiseDb, detector.threshold, detector.noise.calibrated)
+        if (++frameCount % 3 == 0) _meter.value = VoiceEngine.Meter(detector.levelDb, detector.noise.noiseDb, detector.threshold, detector.noise.calibrated)
     }
 
     private fun remember(f: FloatArray) { preRoll.addLast(f); while (preRoll.size > 10) preRoll.removeFirst() }
@@ -94,7 +90,7 @@ class VoiceLoop(
         asr.begin(hotwords = ctx.entities.entries.sortedByDescending { it.value }.take(200).map { it.key })
         utterance.clear()
         preRoll.forEach { asr.feed(it); utterance.add(it) }; preRoll.clear()
-        _state.value = State.LISTENING
+        _state.value = VoiceEngine.State.LISTENING
     }
 
     private fun openFollowUp() {
@@ -109,14 +105,14 @@ class VoiceLoop(
         val s = settings()
         val inFollowUp = clock() < followUpUntil
         // Whisper runs off the audio thread, so barge-in keeps working while it listens for Hindi.
-        _state.value = State.THINKING
+        _state.value = VoiceEngine.State.THINKING
         val ctx = cachedCtx ?: ContextReranker.Context(emptyMap())
         thinkJob = scope.launch {
             val heard = withContext(Dispatchers.Default) { runCatching { hindi.hear(audio) }.getOrDefault(HeardLanguage(SpeechLanguage.ENGLISH)) }
             if (!isActive) return@launch
             val lang = heard.language
             val english = raw.text
-            if (english.isBlank() && heard.hindiText.isBlank()) { _state.value = State.IDLE; return@launch }
+            if (english.isBlank() && heard.hindiText.isBlank()) { _state.value = VoiceEngine.State.IDLE; return@launch }
 
             var command = if (lang == SpeechLanguage.HINDI) heard.hindiText else english
             var englishCommand = english
@@ -124,7 +120,7 @@ class VoiceLoop(
                 val mEn = WakeWord.match(english, s.wakeWord)
                 val mHi = if (lang == SpeechLanguage.HINDI) WakeWord.match(heard.hindiText, s.wakeWord) else WakeWord.Match.None
                 val woke = mEn != WakeWord.Match.None || mHi != WakeWord.Match.None
-                if (!woke && !inFollowUp) { _state.value = State.IDLE; return@launch }
+                if (!woke && !inFollowUp) { _state.value = VoiceEngine.State.IDLE; return@launch }
                 if (woke) {
                     if (mEn !is WakeWord.Match.Command && mHi !is WakeWord.Match.Command) { say(Phrases.yes(lang), lang); return@launch }
                     if (mEn is WakeWord.Match.Command) englishCommand = mEn.command
@@ -146,7 +142,7 @@ class VoiceLoop(
             else reranker.rerank(raw.copy(text = command), ctx)
             val reply = sink.handle(cands, lang)
             if (!isActive) return@launch
-            if (reply.isNullOrBlank()) { _state.value = State.IDLE; return@launch }
+            if (reply.isNullOrBlank()) { _state.value = VoiceEngine.State.IDLE; return@launch }
             say(reply, lang)
         }
     }
@@ -159,9 +155,9 @@ class VoiceLoop(
 
     /** Hindi replies are spoken by the Hindi voice; Devanagari text picks it on its own, [lang] keeps English-only words on it too. */
     private fun say(text: String, lang: SpeechLanguage) {
-        _state.value = State.SPEAKING
+        _state.value = VoiceEngine.State.SPEAKING
         tts.speak(text, lang) {
-            if (_state.value == State.SPEAKING) { openFollowUp(); _state.value = State.IDLE }
+            if (_state.value == VoiceEngine.State.SPEAKING) { openFollowUp(); _state.value = VoiceEngine.State.IDLE }
         }
     }
 

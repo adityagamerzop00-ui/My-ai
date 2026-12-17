@@ -7,6 +7,7 @@ import com.localagent.intent.ControlPlane
 import com.localagent.intent.Decision
 import com.localagent.intent.Step
 import com.localagent.intent.toParamsJson
+import com.localagent.log.FridayLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
@@ -46,23 +47,28 @@ class ActionExecutor(
         try {
             while (i < steps.size) {
                 when (val r = runStep(taskId, i, steps[i])) {
-                    is StepOutcome.Ok -> i++
-                    is StepOutcome.Handoff -> {          // e.g. Wi-Fi panel opened: done from our side, the user finishes it
+                    is StepOutcome.Ok -> { FridayLog.i("EXEC", "step $i ok"); i++ }
+                    is StepOutcome.Handoff -> {
+                        FridayLog.i("EXEC", "step $i handed off to user: ${r.say}")          // e.g. Wi-Fi panel opened: done from our side, the user finishes it
                         repo.finishTask(taskId, ok = true, step = i, error = r.say)
                         return ControlPlane.Outcome(true, r.say)
                     }
                     is StepOutcome.Stop -> {
+                        FridayLog.w("EXEC", "step $i stopped: ${r.say}")
                         repo.stepFailed(taskId, i); repo.finishTask(taskId, ok = false, step = i, error = r.say)
                         return ControlPlane.Outcome(false, r.say)
                     }
                 }
             }
             repo.finishTask(taskId, ok = true, step = steps.size - 1)
+            FridayLog.i("EXEC", "task done, ${steps.size} step(s)")
             ControlPlane.Outcome(true, spokenResult)
         } catch (c: CancellationException) {
+            FridayLog.w("EXEC", "task cancelled at step $i (barge-in)")
             withContext(NonCancellable) { repo.markTask(taskId, TaskStatus.CANCELLED, i, "interrupted by user") }
             throw c
         } catch (e: Exception) {
+            FridayLog.e("EXEC", "task crashed at step $i", e)
             withContext(NonCancellable) { repo.finishTask(taskId, ok = false, step = i, error = e.toString()) }
             ControlPlane.Outcome(false, "Something went wrong.")
         }
@@ -75,15 +81,20 @@ class ActionExecutor(
     }
 
     private suspend fun runStep(taskId: String, i: Int, step: Step): StepOutcome {
-        repeat(maxStepAttempts) {
+        repeat(maxStepAttempts) { attempt ->
             repo.stepStarted(taskId, i)
-            when (val res = adapterFor(step).run(step)) {
+            val tStep = System.currentTimeMillis()
+            val res = adapterFor(step).run(step)
+            FridayLog.i("EXEC", "step $i ${step.kind} attempt ${attempt + 1}: ${res.javaClass.simpleName} in ${System.currentTimeMillis() - tStep} ms ${step.payload}")
+            when (res) {
                 is AdapterResult.Handoff -> { repo.stepVerified(taskId, i); return StepOutcome.Handoff(res.say) }
                 is AdapterResult.NeedsUser -> return StepOutcome.Stop(res.say)
                 is AdapterResult.Failed -> if (!res.retryable) return StepOutcome.Stop("I couldn't do that: ${res.reason}.")
                 AdapterResult.Done -> {
                     repo.markTask(taskId, TaskStatus.VERIFYING, i)
+                    val tVerify = System.currentTimeMillis()
                     val v = verifier.await(step.expect)
+                    FridayLog.i("VERIFY", "step $i ${if (v.ok) "ok" else "mismatch"} in ${System.currentTimeMillis() - tVerify} ms (expect ${step.expect})")
                     v.screen?.let { repo.recordObservation(reader.toObservation(it, taskId, i, v.ok)) }
                     if (v.ok) { repo.stepVerified(taskId, i); return StepOutcome.Ok }
                 }
@@ -92,6 +103,7 @@ class ActionExecutor(
             repo.markTask(taskId, TaskStatus.RECOVERING, i)
             val screen = reader.read()
             val blocker = BlockerDetector.detect(screen, step.expect?.packageName)
+            FridayLog.w("RECOVER", "step $i blocker: $blocker")
             when (val verdict = recovery.recover(taskId, i, step, blocker)) {
                 RecoveryEngine.Verdict.Retry -> {
                     // The remedy may itself have completed the step (e.g. dismissing an ad reveals the target screen).

@@ -1,5 +1,6 @@
 package com.localagent.intent
 
+import com.localagent.log.FridayLog
 import com.localagent.voice.ContextReranker
 import com.localagent.voice.IntentSink
 import com.localagent.voice.Phrases
@@ -42,7 +43,9 @@ class ControlPlane(
         // 1. A yes/no for a risky action we asked about.
         awaitingConfirm?.let { pending ->
             awaitingConfirm = null
-            return when (yesNo(texts[0])) {
+            val answer = yesNo(texts[0])
+            FridayLog.i("ROUTE", "confirmation answer \"${texts[0]}\" -> ${answer ?: "new command"}")
+            return when (answer) {
                 true -> execute(pending, Decision(pending, texts[0], Decision.Source.CONFIRMATION, ms(t0)))
                 false -> Phrases.cancelled(lang)
                 null -> route(texts, t0)          // they moved on: treat it as a new command
@@ -55,22 +58,30 @@ class ControlPlane(
         // 2. Fast path, only when there's no open clarification (that needs the model's context).
         if (pendingClarify == null) {
             for (t in texts) rules.route(t)?.let { hit ->
+                FridayLog.i("RULE", "hit on \"$t\": ${hit.tool} ${hit.args}")
                 val action = validator.toAction(Validator.Raw(0, hit.tool, hit.args))
                 return decide(action, t, Decision.Source.RULE, t0)
             }
         }
         // 3. Model path.
-        if (!llm.isLoaded) llm.load()
+        FridayLog.i("RULE", "no rule matched, asking the LLM (${llm.javaClass.simpleName})")
+        val tLoad = System.currentTimeMillis()
+        if (!llm.isLoaded) { llm.load(); FridayLog.i("LLM", "loaded in ${System.currentTimeMillis() - tLoad} ms") }
         val ctx = context().copy(transcripts = texts, pendingClarify = pendingClarify, hindi = lang == SpeechLanguage.HINDI)
+        val tLlm = System.currentTimeMillis()
         val out = withTimeoutOrNull(llmTimeoutMs) { llm.complete(prompts.build(ctx), grammar) }
-            ?: return Phrases.tooSlow(lang)
-        val raw = validator.parse(out) ?: return Phrases.didntGet(lang)
+        if (out == null) { FridayLog.w("LLM", "timed out after ${System.currentTimeMillis() - tLlm} ms"); return Phrases.tooSlow(lang) }
+        FridayLog.i("LLM", "${System.currentTimeMillis() - tLlm} ms, raw: $out")
+        val raw = validator.parse(out)
+        if (raw == null) { FridayLog.w("LLM", "could not parse output"); return Phrases.didntGet(lang) }
+        FridayLog.i("LLM", "parsed: pick=${raw.pick} tool=${raw.tool} args=${raw.args}")
         val transcript = texts.getOrElse(raw.pick) { texts[0] }
         return decide(validator.toAction(raw), transcript, Decision.Source.LLM, t0)
     }
 
     private suspend fun decide(action: Action, transcript: String, src: Decision.Source, t0: Long): String? {
         val d = Decision(action, transcript, src, ms(t0))
+        FridayLog.i("DECIDE", "$src in ${d.latencyMs} ms on \"$transcript\": $action")
         pendingClarify = null
         return when (action) {
             is Action.Reply -> { log(d); action.text }
@@ -83,7 +94,11 @@ class ControlPlane(
 
     private suspend fun execute(action: Action, d: Decision): String? {
         log(d)
-        val outcome = executor.run(d, Planner.plan(action))
+        val steps = Planner.plan(action)
+        FridayLog.i("EXEC", "plan: ${steps.size} step(s) ${steps.joinToString { it.kind.name }}")
+        val tRun = System.currentTimeMillis()
+        val outcome = executor.run(d, steps)
+        FridayLog.i("EXEC", "outcome ok=${outcome.ok} in ${System.currentTimeMillis() - tRun} ms${outcome.say?.let { ", say \"$it\"" } ?: ""}")
         return outcome.say?.let { Phrases.localize(lang, it) } ?: if (outcome.ok) doneLine(action) else Phrases.failed(lang)
     }
 

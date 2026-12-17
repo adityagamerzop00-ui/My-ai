@@ -23,5 +23,5 @@ Locally: download `sherpa-onnx-2.0.4.aar` from the sherpa-onnx releases into `ap
 Without them the app installs and the service starts, but the voice loop stays off. On first start the app copies `espeak-ng-data` to internal storage (about 18 MB).
 
 ## Status
-- The LLM is a stub (`StubLlmEngine`). Rule-based commands work: open apps, call, timers, alarms, torch and settings. Free-form requests need the llama.cpp engine (Qwen2.5-1.5B Q4_K_M).
+- Language model: llama.cpp (pinned tag in the workflow) built with the NDK for arm64 (armv8.2-a+dotprod), via `LlamaEngine` + `app/src/main/cpp/llama_jni.cpp`. The app downloads Qwen2.5-1.5B-Instruct Q4_K_M (1.1 GB, Apache-2.0) on the setup screen. Until it's downloaded, or on CPUs without dotprod, `StubLlmEngine` is used and only rule-based commands work.
 - The release build is signed with the debug key so it installs directly. Use your own keystore before publishing.

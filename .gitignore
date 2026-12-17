@@ -9,3 +9,6 @@ captures/
 app/src/main/assets/vad/
 app/src/main/assets/asr/
 app/src/main/assets/tts/
+app/src/main/cpp/llama.cpp/
+.cxx/
+app/.cxx/

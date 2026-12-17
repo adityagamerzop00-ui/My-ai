@@ -11,6 +11,7 @@ import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.localagent.intent.LlamaEngine
 
 /** Minimal setup screen: grant permissions, enable accessibility, start the assistant. */
 class MainActivity : Activity() {
@@ -24,10 +25,37 @@ class MainActivity : Activity() {
             addView(Button(this@MainActivity).apply { text = "1. Grant permissions"; setOnClickListener { askPermissions() } })
             addView(Button(this@MainActivity).apply { text = "2. Enable accessibility"; setOnClickListener {
                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) } })
-            addView(Button(this@MainActivity).apply { text = "3. Start assistant"; setOnClickListener { start() } })
+            addView(Button(this@MainActivity).apply { text = "3. Download AI brain (${ModelStore.QWEN_1_5B.label})"
+                setOnClickListener { downloadModel() } })
+            addView(TextView(this@MainActivity).also { modelStatus = it }.apply { setPadding(0, 0, 0, pad / 2) })
+            addView(Button(this@MainActivity).apply { text = "4. Start assistant"; setOnClickListener { start() } })
             addView(Button(this@MainActivity).apply { text = "Stop"; setOnClickListener {
                 stopService(Intent(this@MainActivity, AgentService::class.java)) } })
         })
+    }
+
+    private lateinit var modelStatus: TextView
+    @Volatile private var downloading = false
+
+    override fun onResume() { super.onResume(); refreshModelStatus() }
+
+    private fun refreshModelStatus() {
+        modelStatus.text = when {
+            !LlamaEngine.cpuSupported() -> "This phone's CPU is too old for the language model. Simple commands still work."
+            ModelStore.isReady(this) -> "AI brain ready. Restart the assistant to use it."
+            else -> "Not downloaded yet. Use Wi-Fi."
+        }
+    }
+
+    private fun downloadModel() {
+        if (downloading || ModelStore.isReady(this)) { refreshModelStatus(); return }
+        downloading = true
+        Thread {
+            val msg = runCatching { ModelStore.download(this) { pct -> runOnUiThread { modelStatus.text = "Downloading… $pct%" } } }
+                .exceptionOrNull()?.message
+            downloading = false
+            runOnUiThread { if (msg != null) modelStatus.text = msg else refreshModelStatus() }
+        }.start()
     }
 
     private fun askPermissions() {

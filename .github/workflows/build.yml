@@ -8,11 +8,12 @@ on:
 
 env:
   SHERPA_VERSION: 2.0.4
+  LLAMA_TAG: v1.2.0
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - name: Check out code
@@ -30,6 +31,9 @@ jobs:
           mkdir -p app/libs
           curl -fsSL -o app/libs/sherpa-onnx.aar \
             "https://github.com/k2-fsa/sherpa-onnx/releases/download/v${SHERPA_VERSION}/sherpa-onnx-${SHERPA_VERSION}.aar"
+
+      - name: Fetch llama.cpp (${{ env.LLAMA_TAG }})
+        run: git clone --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp.git app/src/main/cpp/llama.cpp
 
       - name: Cache voice models
         id: models

@@ -35,6 +35,7 @@ class AgentService : Service() {
     private var loop: VoiceLoop? = null
     private var vad: SileroVad? = null; private var asr: StreamingAsr? = null; private var tts: PiperTts? = null
     @Volatile private var homeCity: String? = null
+    private var llmRef: LlmEngine? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -66,8 +67,11 @@ class AgentService : Service() {
         val executor = ActionExecutor(this, repo, research::research, runHabit = { false })
         executor.reconcileAfterRestart()
 
+        val llm: LlmEngine =
+            if (ModelStore.isReady(this) && LlamaEngine.cpuSupported()) LlamaEngine(ModelStore.file(this)) else StubLlmEngine()
         val control = ControlPlane(
-            llm = StubLlmEngine(),
+            llm = llm,
+            llmTimeoutMs = 10_000,
             validator = Validator(apps, contacts, habits, prefs = { key -> repo.pref("global", key) }),
             executor = executor,
             context = {
@@ -75,6 +79,13 @@ class AgentService : Service() {
                     foregroundApp = AgentAccessibilityService.foreground.value.ifEmpty { null },
                     timeOfDay = SimpleDateFormat("HH:mm", Locale.US).format(Date()))
             })
+
+        if (llm is LlamaEngine) scope.launch {
+            // Load weights and cache the system prompt now, so the first command doesn't wait on it.
+            runCatching { llm.warmUp(PromptBuilder().build(PromptBuilder.Ctx(transcripts = listOf("hello")))) }
+                .onFailure { status("Language model failed to load: ${it.message}") }
+        }
+        llmRef = llm
 
         if (!modelsPresent()) { status("Voice models missing. See README to add them."); return }
         vad = SileroVad(assets, "vad/silero_vad.onnx")
@@ -87,7 +98,7 @@ class AgentService : Service() {
                 foregroundApp = AgentAccessibilityService.foreground.value.ifEmpty { null })
         }
         loop = VoiceLoop(vad!!, asr!!, reranker, tts!!, ctxProvider, control, scope).also { it.start() }
-        status("Listening")
+        status(if (llm is LlamaEngine) "Listening" else "Listening (simple commands only, no language model)")
     }
 
     /** Copies an asset folder to internal storage once per app version and returns its path. */
@@ -117,7 +128,7 @@ class AgentService : Service() {
     }
 
     override fun onDestroy() {
-        loop?.stop(); tts?.release(); asr?.release(); vad?.close(); scope.cancel()
+        llmRef?.unload(); loop?.stop(); tts?.release(); asr?.release(); vad?.close(); scope.cancel()
         super.onDestroy()
     }
 

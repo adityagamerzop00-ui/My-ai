@@ -20,8 +20,9 @@ import kotlinx.coroutines.launch
 /**
  * Voice front end on Android's default speech recognizer (usually Google), mixed Hindi + English.
  *
- * Listens in hi-IN; on Android 14+ also asks for automatic en-IN/hi-IN detection and switching, and
- * drops back to plain hi-IN if the recognizer says the language is unsupported. Wake word is checked
+ * Listens in en-IN (main) with hi-IN as backup: on Android 14+ it also asks for automatic en-IN/hi-IN
+ * detection and switching; if the recognizer says that is unsupported it drops to plain en-IN, and if
+ * en-IN itself is unavailable it drops to hi-IN. Wake word is checked
  * on every alternative. The mic is paused while thinking or speaking, and listening restarts after
  * each result. Errors back off; the recognizer is recreated on ERROR_CLIENT or after 3 errors in a row.
  *
@@ -49,6 +50,7 @@ class GoogleVoiceLoop(
     @Volatile private var followUpUntil = 0L
     private var errorsInRow = 0
     private var autoDetect = Build.VERSION.SDK_INT >= 34       // turned off if the recognizer rejects it
+    private var lang = PRIMARY_LANG                              // en-IN main, hi-IN backup
     private var cachedCtx: ContextReranker.Context? = null
 
     // Timings for the log.
@@ -87,7 +89,8 @@ class GoogleVoiceLoop(
 
     private fun intent(): Intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
         putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-        putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN")
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang)
         putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
         putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
         putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
@@ -116,7 +119,7 @@ class GoogleVoiceLoop(
             FridayLog.e("MIC", "startListening failed", it)
             onError(SpeechRecognizer.ERROR_CLIENT)
         }
-        FridayLog.i("MIC", "listening (hi-IN${if (autoDetect && Build.VERSION.SDK_INT >= 34) " + auto en-IN/hi-IN" else ""})")
+        FridayLog.i("MIC", "listening ($lang${if (autoDetect && Build.VERSION.SDK_INT >= 34) " + auto en-IN/hi-IN" else ""})")
     }
 
     private fun listenSoon(delayMs: Long) { main.postDelayed({ listen() }, delayMs) }
@@ -179,7 +182,12 @@ class GoogleVoiceLoop(
             }
             ERROR_LANGUAGE_NOT_SUPPORTED, ERROR_LANGUAGE_UNAVAILABLE -> if (autoDetect) {
                 autoDetect = false
-                FridayLog.w("STT", "$name with language detection; falling back to plain hi-IN")
+                FridayLog.w("STT", "$name with language detection; falling back to plain $lang")
+                listenSoon(200)
+                return
+            } else if (lang == PRIMARY_LANG) {
+                lang = BACKUP_LANG
+                FridayLog.w("STT", "$name for $PRIMARY_LANG; falling back to $BACKUP_LANG")
                 listenSoon(200)
                 return
             }
@@ -282,6 +290,8 @@ class GoogleVoiceLoop(
 
     private companion object {
         // SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED / ERROR_LANGUAGE_UNAVAILABLE (API 31), as literals for older phones.
+        const val PRIMARY_LANG = "en-IN"
+        const val BACKUP_LANG = "hi-IN"
         const val ERROR_LANGUAGE_NOT_SUPPORTED = 12
         const val ERROR_LANGUAGE_UNAVAILABLE = 13
     }

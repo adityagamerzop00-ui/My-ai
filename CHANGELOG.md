@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 — English first
+- Speech recognition now listens in English (en-IN) as the main language, with Hindi (hi-IN) as backup: on Android 14+ it auto-detects and switches between them; if detection is unsupported it uses plain en-IN, and if en-IN is unavailable it falls back to hi-IN.
+- The MIC log line shows the active language. Logs are unchanged.
+
 ## 0.4.0 — Google speech recognition and logs
 **Speech recognition**
 - Speech-to-text now uses Android's default recognizer (Google), language hi-IN. On Android 14+ it also enables automatic language detection and switching between en-IN and hi-IN, so mixed Hindi and English is understood; if the recognizer rejects that (language not supported/unavailable), Friday falls back to plain hi-IN.

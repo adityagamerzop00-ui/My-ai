@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.5 — TTS silent while "speaking" fixed
+- Root cause: Google's speech recognizer mutes the media stream on many phones (to hide its beeps) and doesn't always unmute it, so Piper audio played into a muted stream. TTS now unmutes STREAM_MUSIC before every reply.
+- Any Piper error (model, AudioTrack, generate) is caught and logged; previously an exception before playback left Friday stuck in "speaking" with no audio.
+- Each sentence logs sample count, sample rate, peak level and time; silent output is detected.
+- If Piper produces nothing audible, the reply is spoken with the phone's own TextToSpeech (en-IN / hi-IN) instead.
+
 ## 0.4.4 — Audible TTS on the speaker
 - TTS now plays on the media stream (USAGE_MEDIA, CONTENT_TYPE_SPEECH), so it follows the media volume and goes to the loudspeaker.
 - With no wired or Bluetooth headset connected, the AudioTrack pins the built-in speaker, so it never routes to the earpiece.

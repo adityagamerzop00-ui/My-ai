@@ -45,6 +45,7 @@ class PiperTts(context: Context, assets: AssetManager, voices: Map<SpeechLanguag
     private val focus: AudioFocusRequest? = if (Build.VERSION.SDK_INT >= 26)
         AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
             .setAudioAttributes(attrs).setOnAudioFocusChangeListener { }.build() else null
+    private val fallback = SystemTts(context, attrs)
     private val worker = Executors.newSingleThreadExecutor()
     private val generation = AtomicInteger(0)          // bumping it cancels everything queued or playing
     @Volatile private var track: AudioTrack? = null
@@ -54,33 +55,47 @@ class PiperTts(context: Context, assets: AssetManager, voices: Map<SpeechLanguag
         val gen = generation.get()
         worker.execute {
             speaking = true
-            // Devanagari text always gets the Hindi voice; a Hindi turn keeps it even for a reply like "OK".
-            val lang = if (SpeechLanguage.of(text) == SpeechLanguage.HINDI) SpeechLanguage.HINDI else language ?: SpeechLanguage.ENGLISH
-            val tts = engines.getValue(lang)
-            prepareRoute()
-            val t = openTrack(tts.sampleRate())
-            var frames = 0L
+            var t: AudioTrack? = null
+            var played = false
             try {
+                // Devanagari text always gets the Hindi voice; a Hindi turn keeps it even for a reply like "OK".
+                val lang = if (SpeechLanguage.of(text) == SpeechLanguage.HINDI) SpeechLanguage.HINDI else language ?: SpeechLanguage.ENGLISH
+                val tts = engines.getValue(lang)
+                prepareRoute()
+                t = openTrack(tts.sampleRate())
+                if (t.state != AudioTrack.STATE_INITIALIZED || t.playState != AudioTrack.PLAYSTATE_PLAYING)
+                    FridayLog.w("TTS", "track state=${t.state} playState=${t.playState}")
+                var frames = 0L
                 for (sentence in splitSentences(text)) {
                     if (gen != generation.get()) break
-                    val pcm = tts.generate(sentence, 0, speed)
+                    val g0 = System.currentTimeMillis()
+                    val pcm = tts.generate(sentence, 0, speed.coerceIn(0.5f, 2f))
+                    val peak = pcm.samples.fold(0f) { m, x -> maxOf(m, kotlin.math.abs(x)) }
+                    FridayLog.i("TTS", "piper $lang ${pcm.samples.size} samples @${pcm.sampleRate} Hz, peak=${"%.3f".format(peak)}, ${System.currentTimeMillis() - g0} ms")
+                    if (pcm.samples.isEmpty() || peak < 1e-4f) { FridayLog.w("TTS", "piper produced silence for \"$sentence\""); continue }
                     if (gen != generation.get()) break
                     val n = t.write(pcm.samples, 0, pcm.samples.size, AudioTrack.WRITE_BLOCKING)
-                    if (n < 0) FridayLog.w("TTS", "AudioTrack.write error $n") else frames += n
+                    if (n < 0) FridayLog.e("TTS", "AudioTrack.write error $n") else { frames += n; played = true }
                 }
                 if (gen == generation.get()) drain(t, frames, gen)
+                FridayLog.i("TTS", "played $frames frames, head=${t.playbackHeadPosition}, muted=${audio.isStreamMute(AudioManager.STREAM_MUSIC)}")
+            } catch (e: Throwable) {
+                FridayLog.e("TTS", "piper playback failed", e)
             } finally {
-                if (gen == generation.get()) runCatching { t.stop() }
-                t.release(); track = null; speaking = false
+                t?.let { runCatching { if (gen == generation.get()) it.stop() }; it.release() }
+                track = null
                 abandonFocus()
-                if (gen == generation.get()) onDone()
             }
+            // Piper gave nothing audible: say it with the phone's own TTS so the reply is never silent.
+            if (!played && gen == generation.get()) fallback.speak(text, language) { speaking = false; onDone() }
+            else { speaking = false; if (gen == generation.get()) onDone() }
         }
     }
 
     /** Barge-in: cut audio now and drop any queued sentences. */
     fun interrupt() {
         generation.incrementAndGet()
+        fallback.stop()
         track?.run { pause(); flush() }
         speaking = false
     }
@@ -102,6 +117,11 @@ class PiperTts(context: Context, assets: AssetManager, voices: Map<SpeechLanguag
 
     /** Normal audio mode, focus held while speaking, and an audible media volume. */
     private fun prepareRoute() {
+        // Google's recognizer mutes the media stream on many phones to hide its beeps, and doesn't always restore it.
+        if (audio.isStreamMute(AudioManager.STREAM_MUSIC)) runCatching {
+            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0)
+            FridayLog.w("TTS", "media stream was muted (speech recognizer), unmuted")
+        }
         // The recognizer or another app can leave the phone in call/communication mode, which sends audio to the earpiece.
         if (audio.mode != AudioManager.MODE_NORMAL) runCatching {
             FridayLog.w("TTS", "audio mode ${audio.mode}, switching to NORMAL"); audio.mode = AudioManager.MODE_NORMAL
@@ -138,5 +158,5 @@ class PiperTts(context: Context, assets: AssetManager, voices: Map<SpeechLanguag
     private fun splitSentences(s: String) =
         s.split(Regex("(?<=[.!?;:\u0964\u0965])\\s+")).map { it.trim() }.filter { it.isNotEmpty() }
 
-    fun release() { interrupt(); worker.shutdownNow(); engines.values.forEach { it.release() } }
+    fun release() { interrupt(); fallback.release(); worker.shutdownNow(); engines.values.forEach { it.release() } }
 }

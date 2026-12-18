@@ -36,7 +36,9 @@ class GoogleVoiceLoop(
     private val sink: IntentSink,
     private val settings: () -> VoiceSettings,
     private val scope: CoroutineScope,
-    private val clock: () -> Long = System::currentTimeMillis
+    private val clock: () -> Long = System::currentTimeMillis,
+    /** Barge-in on/off (Settings); read at the start of each reply. */
+    private val bargeIn: () -> Boolean = { false }
 ) : VoiceEngine {
     private val _state = MutableStateFlow(VoiceEngine.State.IDLE); override val state: StateFlow<VoiceEngine.State> = _state
     private val _partial = MutableStateFlow(""); override val partial: StateFlow<String> = _partial
@@ -52,6 +54,9 @@ class GoogleVoiceLoop(
     private var autoDetect = Build.VERSION.SDK_INT >= 34       // turned off if the recognizer rejects it
     private var lang = PRIMARY_LANG                              // en-IN main, hi-IN backup
     private var cachedCtx: ContextReranker.Context? = null
+    private var barge: BargeInMonitor? = null
+    private var speakSeq = 0
+    @Volatile private var recognizerEndedAt = 0L
 
     // Timings for the log.
     private var tListen = 0L
@@ -69,7 +74,7 @@ class GoogleVoiceLoop(
 
     override fun stop() {
         running = false
-        thinkJob?.cancel(); tts.interrupt()
+        thinkJob?.cancel(); tts.interrupt(); barge?.stop(); barge = null
         main.removeCallbacksAndMessages(null)
         main.post { destroyRecognizer(); _state.value = VoiceEngine.State.IDLE; _partial.value = ""; FridayLog.i("MIC", "engine stop") }
     }
@@ -154,6 +159,7 @@ class GoogleVoiceLoop(
 
         override fun onResults(results: Bundle?) {
             listening = false
+            recognizerEndedAt = clock()
             errorsInRow = 0
             val alts = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty().map { it.trim() }.filter { it.isNotEmpty() }
             val conf = results?.getFloatArray(SpeechRecognizer.CONFIDENCE_SCORES)
@@ -208,10 +214,10 @@ class GoogleVoiceLoop(
         val inFollowUp = clock() < followUpUntil
         var commands = alts
         if (s.wakeWordEnabled) {
-            val matches = alts.map { WakeWord.match(it, s.wakeWord) }
+            val matches = alts.map { WakeWord.matchAny(it, s.activeWakeWords) }
             val woke = matches.indexOfFirst { it != WakeWord.Match.None }
             if (woke < 0 && !inFollowUp) {
-                FridayLog.i("WAKE", "no \"${s.wakeWord}\" in any alternative, ignored")
+                FridayLog.i("WAKE", "no wake word (${s.activeWakeWords.joinToString("/")}) in any alternative, ignored")
                 _state.value = VoiceEngine.State.IDLE; listenSoon(100); return
             }
             if (woke >= 0) {
@@ -254,19 +260,59 @@ class GoogleVoiceLoop(
         followUpUntil = if (sec > 0) clock() + sec * 1000L else 0L
     }
 
-    /** Main thread. The mic stays off until the reply has been spoken. */
+    /** Speak [text] from outside a turn (UI confirmation results, the Settings "Test voice" button). */
+    fun announce(text: String, lang: SpeechLanguage = SpeechLanguage.of(text)) {
+        main.post { if (running) say(text, lang) }
+    }
+
+    /**
+     * Main thread. The mic stays off until the reply has been spoken.
+     * If the recognizer was still running it is cancelled and playback waits [AFTER_CANCEL_MS], because on many
+     * phones the recognizer still holds (and mutes) the audio path for a moment after cancel().
+     */
     private fun say(text: String, lang: SpeechLanguage) {
+        val wasListening = listening
         if (listening) { runCatching { recognizer?.cancel() }; listening = false }
         _state.value = VoiceEngine.State.SPEAKING
+        val seq = ++speakSeq
+        val wait = if (wasListening) AFTER_CANCEL_MS else (AFTER_CANCEL_MS - (clock() - recognizerEndedAt)).coerceIn(0L, AFTER_CANCEL_MS)
+        if (wait > 0) {
+            FridayLog.i("TTS", "recognizer ${if (wasListening) "cancelled" else "just stopped"}, waiting $wait ms before playback")
+            main.postDelayed({ if (seq == speakSeq && running) speakNow(text, lang, seq) }, wait)
+        } else speakNow(text, lang, seq)
+    }
+
+    private fun speakNow(text: String, lang: SpeechLanguage, seq: Int) {
         val t0 = clock()
         FridayLog.i("TTS", "speaking ($lang): \"$text\"")
         tts.speak(text, lang) {
             main.post {
+                if (seq != speakSeq) return@post                 // superseded (barge-in or a newer reply)
+                barge?.stop(); barge = null
                 FridayLog.i("TTS", "done in ${clock() - t0} ms")
                 if (_state.value == VoiceEngine.State.SPEAKING) { openFollowUp(); _state.value = VoiceEngine.State.IDLE }
                 listen()
             }
         }
+        if (bargeIn()) {
+            barge?.stop()
+            val m = BargeInMonitor { main.post { onBargeIn(seq) } }
+            barge = m
+            // Start after the first audio so the monitor's floor includes Friday's own voice.
+            main.postDelayed({ if (seq == speakSeq && _state.value == VoiceEngine.State.SPEAKING) m.start() }, 250)
+        }
+    }
+
+    /** Main thread: the user talked over the reply. Cut it and listen. */
+    private fun onBargeIn(seq: Int) {
+        if (seq != speakSeq || _state.value != VoiceEngine.State.SPEAKING) return
+        speakSeq++
+        barge?.stop(); barge = null
+        tts.interrupt()
+        FridayLog.i("TTS", "interrupted by barge-in, listening")
+        _state.value = VoiceEngine.State.IDLE
+        openFollowUp()                                          // talking over Friday is addressed to Friday
+        listenSoon(BARGE_RESTART_MS)                            // let our AudioRecord release the mic first
     }
 
     private fun errorName(e: Int) = when (e) {
@@ -291,6 +337,8 @@ class GoogleVoiceLoop(
     private companion object {
         // SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED / ERROR_LANGUAGE_UNAVAILABLE (API 31), as literals for older phones.
         const val PRIMARY_LANG = "en-IN"
+        const val AFTER_CANCEL_MS = 200L
+        const val BARGE_RESTART_MS = 250L
         const val BACKUP_LANG = "hi-IN"
         const val ERROR_LANGUAGE_NOT_SUPPORTED = 12
         const val ERROR_LANGUAGE_UNAVAILABLE = 13

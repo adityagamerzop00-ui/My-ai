@@ -18,7 +18,7 @@ object AppCatalog {
         KnownApp("youtube", listOf("com.google.android.youtube"), listOf("yt", "you tube", "यूट्यूब")),
         KnownApp("youtube music", listOf("com.google.android.apps.youtube.music"), listOf("yt music")),
         KnownApp("chrome", listOf("com.android.chrome"), listOf("browser", "google chrome", "क्रोम")),
-        KnownApp("google", listOf("com.google.android.googlequicksearchbox"), listOf("google app", "google search")),
+        KnownApp("google", listOf("com.google.android.googlequicksearchbox"), listOf("google search")),
         KnownApp("gmail", listOf("com.google.android.gm"), listOf("mail", "email", "जीमेल")),
         KnownApp("maps", listOf("com.google.android.apps.maps"), listOf("google maps", "map", "नक्शा")),
         KnownApp("play store", listOf("com.android.vending"), listOf("playstore", "google play", "store")),

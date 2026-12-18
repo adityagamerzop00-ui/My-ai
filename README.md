@@ -5,7 +5,7 @@ A private voice assistant for 4–6 GB RAM phones. Commands are understood and c
 | Module | Package | What it does |
 |---|---|---|
 | A | `data` | Room database: preferences, habit graph, tasks and steps, screen observations, recovery logs, egress log |
-| B | `voice` | Android `SpeechRecognizer` (Google STT, mixed Hindi + English) → wake word → context re-ranker → Piper TTS (English and Hindi voices, sherpa-onnx) |
+| B | `voice` | Two engines, switchable in Settings: Google `SpeechRecognizer` (mixed Hindi + English), or on-device duplex (sherpa KWS wake word → Silero VAD → streaming zipformer + Whisper-tiny second pass → streaming Piper TTS with barge-in) |
 | C | `intent` | Control plane: rule fast path + grammar-constrained LLM → validated typed actions |
 | D | `exec` | Intent / accessibility / device adapters on their own threads, visual verification, self-healing recovery |
 | E | `research` | PII scrubbing and egress policy before any web lookup (Wikipedia, DuckDuckGo, Open-Meteo, Frankfurter) |
@@ -20,6 +20,7 @@ Locally: download `sherpa-onnx-2.0.4.aar` from the sherpa-onnx releases into `ap
 ## Models (CI downloads them into `app/src/main/assets/`; for local builds run the same commands from the workflow)
 - `tts/en_US-amy-low.onnx`, `tts/tokens.txt`, `tts/espeak-ng-data/` (vits-piper-en_US-amy-low int8, English voice)
 - `tts/hi/hi_IN-priyamvada-medium.onnx`, `tts/hi/tokens.txt` (vits-piper-hi_IN-priyamvada-medium int8, Hindi voice, about 19 MB)
+- On-device duplex engine (Module 2): `kws/` (sherpa-onnx-kws-zipformer-gigaspeech-3.3M: encoder/decoder/joiner, tokens.txt, bpe.model, keywords.txt with the presets), `asr/` (sherpa-onnx-streaming-zipformer-en-20M int8, renamed to encoder.int8.onnx / decoder.onnx / joiner.int8.onnx), `whisper/` (tiny-encoder/decoder int8 + tiny-tokens.txt), `vad/silero_vad.onnx`.
 
 Speech recognition needs no bundled model: Friday uses the phone's default speech service (the Google app). It listens in hi-IN, and on Android 14+ also asks for automatic English/Hindi detection and switching (en-IN, hi-IN), so mixed Hindi and English works.
 
@@ -40,3 +41,6 @@ Tap **Logs** on the home screen for a live view of every turn: `MIC` (listening,
 - Wake word: say "Friday, open YouTube". Change it to Jarvis, Tommy or your own word in Settings, or turn it off.
 - Every setting is saved instantly and applied without restarting.
 - See CHANGELOG.md for details. Release builds are still signed with the debug key; sign with your own keystore before publishing to a store.
+
+## Friday 0.6.0: on-device duplex voice
+Settings › Speech engine › **On-device duplex voice** keeps all audio on the phone: a keyword spotter listens for the wake word (Friday, Jarvis, Tommy or your own), Silero VAD finds the end of the command, a streaming recogniser transcribes it and Whisper tiny double-checks unsure or Hindi commands. You can talk over Friday to interrupt. Watch `LATENCY` lines in Logs for per-turn timing and barge-in speed.

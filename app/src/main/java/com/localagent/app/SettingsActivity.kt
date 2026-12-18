@@ -64,6 +64,14 @@ class SettingsActivity : Activity() {
             addView(ui.text("How long you can pause mid-sentence before Friday treats the command as finished.", 12f, dim = true))
         })
 
+        // Speech engine
+        col.addView(ui.card().apply {
+            addView(ui.sectionTitle("Speech engine"))
+            addView(toggle("On-device duplex voice", s.engine == VoiceSettings.ENGINE_ON_DEVICE) { on ->
+                store.update { it.copy(engine = if (on) VoiceSettings.ENGINE_ON_DEVICE else VoiceSettings.ENGINE_GOOGLE) } })
+            addView(ui.text("On: everything stays on the phone (wake word, speech recognition, Whisper for Hindi) and you can talk over Friday to interrupt. Off: the phone's Google speech service, which may send audio to Google.", 12f, dim = true))
+        })
+
         // Wake word
         col.addView(ui.card().apply {
             addView(ui.sectionTitle("Wake word"))

@@ -27,6 +27,7 @@ import com.localagent.voice.*
 import android.app.PendingIntent
 import com.localagent.R
 import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.withLock
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -104,10 +105,6 @@ class AgentService : Service() {
         llmRef = llm
 
         if (!modelsPresent()) { fail("Voice models missing. See README to add them."); return }
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-            FridayLog.e("APP", "no speech recognition service on this phone")
-            fail("No speech recognizer found. Install or enable the Google app (speech services)."); return
-        }
         val settings = SettingsStore.get(this)
         val espeak = withContext(Dispatchers.IO) { copyAssetDir("tts/espeak-ng-data") }
         tts = PiperTts(this, assets, mapOf(
@@ -119,17 +116,62 @@ class AgentService : Service() {
                 entities = apps.labels().associateWith { 0.5f } + contacts.names(200).associateWith { 0.7f },
                 foregroundApp = AgentAccessibilityService.foreground.value.ifEmpty { null })
         }
-        val l = GoogleVoiceLoop(this, reranker, tts!!, ctxProvider, control, settings = { settings.current }, scope = scope)
+        engineParts = EngineParts(reranker, ctxProvider, control, llm is LlamaEngine)
+        startEngine(settings.current.engine)
+        scope.launch { settings.flow.collect { s -> tts?.speed = s.ttsSpeed; status(readyText(llm is LlamaEngine)) } }
+        // Google <-> on-device switch from Settings, applied live.
+        scope.launch {
+            var last = settings.current.engine
+            settings.flow.collect { s -> if (s.engine != last) { last = s.engine; engineLock.withLock { startEngine(s.engine) } } }
+        }
+        if (llm !is LlamaEngine) VoiceStatus.message.value = "Simple commands only until the AI brain is downloaded."
+    }
+
+    private class EngineParts(val reranker: ContextReranker, val ctx: ContextProvider, val sink: IntentSink, val hasLlm: Boolean)
+    private var engineParts: EngineParts? = null
+    private val engineLock = kotlinx.coroutines.sync.Mutex()
+    private val engineJobs = ArrayList<Job>()
+    private val duplexRelease = ArrayList<() -> Unit>()
+
+    /** Builds and starts the speech engine the user picked; falls back to the other one when its models or service are missing. */
+    private fun startEngine(kind: String) {
+        val parts = engineParts ?: return
+        loop?.stop(); loop = null
+        engineJobs.forEach { it.cancel() }; engineJobs.clear()
+        duplexRelease.forEach { runCatching { it() } }; duplexRelease.clear()
+        val settings = SettingsStore.get(this)
+        val l: VoiceEngine? = if (kind == VoiceSettings.ENGINE_ON_DEVICE) (buildDuplex(parts) ?: buildGoogle(parts)) else (buildGoogle(parts) ?: buildDuplex(parts))
+        if (l == null) { fail("No speech engine: install or enable the Google app, or use a build with the on-device models."); return }
         loop = l
         VoiceStatus.loop = l
-        // Mirror the loop into the UI and apply setting changes live.
-        scope.launch { l.state.collect { VoiceStatus.mode.value = VoiceStatus.from(it) } }
-        scope.launch { l.partial.collect { VoiceStatus.partial.value = it } }
-        scope.launch { l.meter.collect { VoiceStatus.meter.value = it } }
-        scope.launch { settings.flow.collect { s -> tts?.speed = s.ttsSpeed; status(readyText(llm is LlamaEngine)) } }
+        engineJobs += scope.launch { l.state.collect { VoiceStatus.mode.value = VoiceStatus.from(it) } }
+        engineJobs += scope.launch { l.partial.collect { VoiceStatus.partial.value = it } }
+        engineJobs += scope.launch { l.meter.collect { VoiceStatus.meter.value = it } }
         l.start()
-        FridayLog.i("APP", "voice engine started (llm=${if (llm is LlamaEngine) "llama" else "stub"})")
-        if (llm !is LlamaEngine) VoiceStatus.message.value = "Simple commands only until the AI brain is downloaded."
+        status(readyText(parts.hasLlm))
+        FridayLog.i("APP", "voice engine started: ${if (l is DuplexVoiceLoop) "on-device duplex" else "google"} (requested $kind, llm=${if (parts.hasLlm) "llama" else "stub"}, wake=${settings.current.wakeWord})")
+    }
+
+    private fun buildGoogle(p: EngineParts): VoiceEngine? {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { FridayLog.e("APP", "no speech recognition service on this phone"); return null }
+        val settings = SettingsStore.get(this)
+        return GoogleVoiceLoop(this, p.reranker, tts!!, p.ctx, p.sink, settings = { settings.current }, scope = scope)
+    }
+
+    private fun buildDuplex(p: EngineParts): VoiceEngine? {
+        val list: (String) -> Array<String>? = { assets.list(it) }
+        if (!DuplexVoiceLoop.requiredPresent(list)) { FridayLog.w("APP", "on-device ASR/VAD models missing"); return null }
+        return runCatching {
+            val settings = SettingsStore.get(this)
+            val vad = SileroVad(assets, DuplexVoiceLoop.VAD_PATH).also { v -> duplexRelease += { v.close() } }
+            val detector = SpeechDetector(vad, settings = { settings.current })
+            val kws = if (KwsWakeSpotter.present(assets)) runCatching { KwsWakeSpotter(assets) }
+                .onFailure { FridayLog.e("WAKE", "kws failed to load", it) }.getOrNull()?.also { k -> duplexRelease += { k.release() } } else null
+            val asr = SherpaStreamingAsr(assets, DuplexVoiceLoop.ASR_DIR).also { a -> duplexRelease += { a.release() } }
+            val whisper = if (DuplexVoiceLoop.whisperPresent(list)) runCatching { WhisperHindi(assets, DuplexVoiceLoop.WHISPER_DIR) }
+                .onFailure { FridayLog.e("STT", "whisper failed to load", it) }.getOrNull()?.also { w -> duplexRelease += { w.release() } } else null
+            DuplexVoiceLoop(detector, vad, kws, asr, whisper, p.reranker, tts!!, p.ctx, p.sink, settings = { settings.current }, scope = scope)
+        }.onFailure { FridayLog.e("APP", "on-device engine failed", it); duplexRelease.forEach { r -> runCatching { r() } }; duplexRelease.clear() }.getOrNull()
     }
 
     private var controlRef: ControlPlane? = null
@@ -190,7 +232,7 @@ class AgentService : Service() {
 
     override fun onDestroy() {
         FridayLog.i("APP", "service stopped")
-        llmRef?.unload(); loop?.stop(); tts?.release(); scope.cancel()
+        llmRef?.unload(); loop?.stop(); duplexRelease.forEach { runCatching { it() } }; tts?.release(); scope.cancel()
         VoiceStatus.reset()
         super.onDestroy()
     }

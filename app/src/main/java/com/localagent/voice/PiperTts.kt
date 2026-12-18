@@ -51,7 +51,7 @@ class PiperTts(context: Context, assets: AssetManager, voices: Map<SpeechLanguag
     @Volatile private var track: AudioTrack? = null
     @Volatile var speaking = false; private set
 
-    fun speak(text: String, language: SpeechLanguage? = null, onDone: () -> Unit = {}) {
+    fun speak(text: String, language: SpeechLanguage? = null, onFirstAudio: () -> Unit = {}, onDone: () -> Unit = {}) {
         val gen = generation.get()
         worker.execute {
             speaking = true
@@ -66,16 +66,29 @@ class PiperTts(context: Context, assets: AssetManager, voices: Map<SpeechLanguag
                 if (t.state != AudioTrack.STATE_INITIALIZED || t.playState != AudioTrack.PLAYSTATE_PLAYING)
                     FridayLog.w("TTS", "track state=${t.state} playState=${t.playState}")
                 var frames = 0L
-                for (sentence in splitSentences(text)) {
+                // Streaming: each sentence is synthesised with a callback, and every chunk is written to the track as
+                // soon as Piper produces it, so audio starts before the sentence (or the reply) is fully generated.
+                val chunker = SentenceChunker()
+                for (sentence in chunker.push(text) + chunker.flush()) {
                     if (gen != generation.get()) break
                     val g0 = System.currentTimeMillis()
-                    val pcm = tts.generate(sentence, 0, speed.coerceIn(0.5f, 2f))
-                    val peak = pcm.samples.fold(0f) { m, x -> maxOf(m, kotlin.math.abs(x)) }
-                    FridayLog.i("TTS", "piper $lang ${pcm.samples.size} samples @${pcm.sampleRate} Hz, peak=${"%.3f".format(peak)}, ${System.currentTimeMillis() - g0} ms")
-                    if (pcm.samples.isEmpty() || peak < 1e-4f) { FridayLog.w("TTS", "piper produced silence for \"$sentence\""); continue }
-                    if (gen != generation.get()) break
-                    val n = t.write(pcm.samples, 0, pcm.samples.size, AudioTrack.WRITE_BLOCKING)
-                    if (n < 0) FridayLog.e("TTS", "AudioTrack.write error $n") else { frames += n; played = true }
+                    var peak = 0f; var count = 0
+                    val track = t
+                    tts.generateWithCallback(sentence, 0, speed.coerceIn(0.5f, 2f)) { chunk ->
+                        if (gen != generation.get()) return@generateWithCallback 0      // stop synthesis on barge-in
+                        for (x in chunk) peak = maxOf(peak, kotlin.math.abs(x))
+                        count += chunk.size
+                        if (peak >= 1e-4f) {
+                            val n = track.write(chunk, 0, chunk.size, AudioTrack.WRITE_BLOCKING)
+                            if (n < 0) FridayLog.e("TTS", "AudioTrack.write error $n") else {
+                                if (!played) onFirstAudio()
+                                frames += n; played = true
+                            }
+                        }
+                        if (gen == generation.get()) 1 else 0
+                    }
+                    FridayLog.i("TTS", "piper $lang $count samples, peak=${"%.3f".format(peak)}, ${System.currentTimeMillis() - g0} ms")
+                    if (count == 0 || peak < 1e-4f) FridayLog.w("TTS", "piper produced silence for \"$sentence\"")
                 }
                 if (gen == generation.get()) drain(t, frames, gen)
                 FridayLog.i("TTS", "played $frames frames, head=${t.playbackHeadPosition}, muted=${audio.isStreamMute(AudioManager.STREAM_MUSIC)}")
@@ -95,9 +108,10 @@ class PiperTts(context: Context, assets: AssetManager, voices: Map<SpeechLanguag
     /** Barge-in: cut audio now and drop any queued sentences. */
     fun interrupt() {
         generation.incrementAndGet()
-        fallback.stop()
-        track?.run { pause(); flush() }
+        // Silence first (pause + flush drops the buffered audio at once), then the slower clean-up.
+        runCatching { track?.run { pause(); flush() } }
         speaking = false
+        fallback.stop()
     }
 
     private fun openTrack(sampleRate: Int): AudioTrack = AudioTrack.Builder()
@@ -155,8 +169,6 @@ class PiperTts(context: Context, assets: AssetManager, voices: Map<SpeechLanguag
             (t.playbackHeadPosition.toLong() and 0xFFFFFFFFL) < frames) Thread.sleep(20)
     }
 
-    private fun splitSentences(s: String) =
-        s.split(Regex("(?<=[.!?;:\u0964\u0965])\\s+")).map { it.trim() }.filter { it.isNotEmpty() }
 
     fun release() { interrupt(); fallback.release(); worker.shutdownNow(); engines.values.forEach { it.release() } }
 }

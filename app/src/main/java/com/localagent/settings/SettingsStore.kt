@@ -34,6 +34,7 @@ class SettingsStore private constructor(ctx: Context) {
             .putFloat(K_SPEED, s.ttsSpeed)
             .putString(K_PALETTE, s.palette)
             .putBoolean(K_HAPTICS, s.haptics)
+            .putString(K_ENGINE, s.engine)
             .apply()
         _flow.value = s
     }
@@ -49,7 +50,8 @@ class SettingsStore private constructor(ctx: Context) {
             followUpSec = prefs.getInt(K_FOLLOW, d.followUpSec),
             ttsSpeed = prefs.getFloat(K_SPEED, d.ttsSpeed),
             palette = prefs.getString(K_PALETTE, d.palette) ?: d.palette,
-            haptics = prefs.getBoolean(K_HAPTICS, d.haptics)
+            haptics = prefs.getBoolean(K_HAPTICS, d.haptics),
+            engine = prefs.getString(K_ENGINE, d.engine) ?: d.engine
         ).sanitized()
     }
 
@@ -58,6 +60,7 @@ class SettingsStore private constructor(ctx: Context) {
         private const val K_SILENCE = "silence_timeout_ms"; private const val K_WAKE_ON = "wake_word_enabled"
         private const val K_WAKE = "wake_word"; private const val K_FOLLOW = "follow_up_sec"
         private const val K_SPEED = "tts_speed"; private const val K_PALETTE = "palette"; private const val K_HAPTICS = "haptics"
+        private const val K_ENGINE = "speech_engine"
 
         @Volatile private var instance: SettingsStore? = null
         fun get(ctx: Context): SettingsStore = instance ?: synchronized(this) { instance ?: SettingsStore(ctx).also { instance = it } }

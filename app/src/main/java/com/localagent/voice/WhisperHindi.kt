@@ -4,7 +4,7 @@ import android.content.res.AssetManager
 import com.k2fsa.sherpa.onnx.*
 
 /** Language of a finished utterance, and its Hindi transcript (Devanagari) when it was Hindi. */
-data class HeardLanguage(val language: SpeechLanguage, val hindiText: String = "")
+data class HeardLanguage(val language: SpeechLanguage, val hindiText: String = "", val englishText: String = "")
 
 /**
  * Hears whether the user spoke Hindi or English, using multilingual Whisper Tiny (int8, ~104 MB) via sherpa-onnx.
@@ -35,7 +35,7 @@ class WhisperHindi(assets: AssetManager, modelDir: String) {
             val r = recognizer.getResult(s)
             val text = r.text.trim()
             val hindi = r.lang.trim('<', '|', '>', ' ') == "hi" && SpeechLanguage.of(text) == SpeechLanguage.HINDI
-            return if (hindi) HeardLanguage(SpeechLanguage.HINDI, text) else HeardLanguage(SpeechLanguage.ENGLISH)
+            return if (hindi) HeardLanguage(SpeechLanguage.HINDI, text) else HeardLanguage(SpeechLanguage.ENGLISH, englishText = text.lowercase())
         } finally { s.release() }
     }
 

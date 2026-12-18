@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0 — Module 2: Duplex on-device voice
+- **Speech engine toggle** (Settings › Speech engine): Google (the phone's speech service, as before) or **on-device duplex**. Switching applies live; if the chosen engine can't start (no speech service, or models missing) Friday falls back to the other.
+- **Mic**: the existing foreground microphone service captures 16 kHz mono 16-bit PCM (VOICE_COMMUNICATION source) with the platform echo canceller, noise suppressor and, new, automatic gain control where the phone has them (logged at start).
+- **Custom wake word on the keyword spotter**: sherpa-onnx KWS zipformer gigaspeech 3.3M (int8). Friday, Jarvis, Tommy or any custom word are tokenised on the phone from the model's `bpe.model`; `SentencePieceBpe` now uses Viterbi over the piece scores (the greedy pair merge gave "▁F RI D A Y"; Viterbi gives "▁F RI DAY", matching sentencepiece). Sensitivity maps to the keyword threshold and boost. If a word can't be spelled, the transcript wake-word check is used instead.
+- **Silero VAD** ends each turn; **dual-pass ASR**: the streaming zipformer (en-20M, int8) runs first with live partials, and Whisper tiny re-hears the whole utterance only when the first pass is unsure (geometric-mean token probability < 0.62), empty, or looks Hindi (`AsrArbiter`).
+- **Streaming Piper TTS**: replies are chunked by `SentenceChunker` and each chunk is synthesised with a callback, so audio is written to the track as Piper produces it.
+- **Barge-in**: in duplex mode the mic stays open while Friday speaks; 2 consecutive 32 ms frames (64 ms) of confident speech louder than the learned echo level cut TTS (pause + flush first). Each barge-in logs its latency against the 70 ms target.
+- **Loop latency logging**: every turn logs `LATENCY end->asr, asr->whisper, ->intent, ->tts, total` plus running p50/p95.
+- CI fetches the new models (KWS, zipformer, Whisper tiny, Silero VAD) into assets; nothing is committed.
+
 ## 0.5.0 — Module 1: Security, Keystore vault and voice check
 - **Hardware keys**: an AES-256-GCM key in the Android Keystore, generated in StrongBox when the phone has it, otherwise the TEE (Settings › Security shows which). A second Keystore key (HMAC-SHA256) is ready for signing skills.
 - **Vault**: `SecretVault` keeps API keys and tokens in EncryptedSharedPreferences under a Keystore master key. Values are never logged.

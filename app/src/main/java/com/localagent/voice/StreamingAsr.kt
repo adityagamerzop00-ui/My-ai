@@ -59,7 +59,7 @@ class SherpaStreamingAsr(assets: AssetManager, modelDir: String) : StreamingAsr 
         while (recognizer.isReady(s)) recognizer.decode(s)
         val r = recognizer.getResult(s)
         s.release(); stream = null
-        return AsrResult(r.text.trim().lowercase(), r.tokens.toList())
+        return AsrResult(r.text.trim().lowercase(), r.tokens.toList(), AsrArbiter.confidence(r.tokens.size, r.ysProbs))
     }
 
     override fun release() { stream?.release(); recognizer.release() }

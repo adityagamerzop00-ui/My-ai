@@ -40,7 +40,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: app/src/main/assets
-          key: models-amy-priyamvada-int8-v4
+          key: models-amy-priyamvada-int8-duplex-v5
 
       - name: Download voice models
         if: steps.models.outputs.cache-hit != 'true'
@@ -57,6 +57,27 @@ jobs:
           H=/tmp/m/vits-piper-hi_IN-priyamvada-medium-int8
           mkdir -p $A/tts/hi
           cp $H/hi_IN-priyamvada-medium.onnx $H/tokens.txt $A/tts/hi/
+          # Module 2: on-device duplex voice (keyword spotter, Silero VAD, streaming zipformer, Whisper tiny).
+          one() { local f; f=$(ls $1 2>/dev/null | grep -E "$2" | grep -vE "${3:-^$}" | head -1); [ -n "$f" ] || { echo "missing $2 in $1" >&2; ls -la $1 >&2; return 1; }; echo "$1/$f"; }
+          mkdir -p $A/kws $A/asr $A/whisper $A/vad
+          curl -fsSL $B/kws-models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2 | tar xj -C /tmp/m
+          K=/tmp/m/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01
+          cp "$(one $K '^encoder-.*\.int8\.onnx$')" $A/kws/encoder.int8.onnx
+          cp "$(one $K '^decoder-.*\.onnx$' 'int8' || one $K '^decoder-.*\.int8\.onnx$')" $A/kws/decoder.onnx
+          cp "$(one $K '^joiner-.*\.int8\.onnx$')" $A/kws/joiner.int8.onnx
+          cp $K/tokens.txt $K/bpe.model $A/kws/
+          # Presets; custom words are tokenised on the phone from bpe.model.
+          printf '%s\n' '▁F RI DAY @FRIDAY' '▁JA R VI S @JARVIS' '▁TO M M Y @TOMMY' > $A/kws/keywords.txt
+          curl -fsSL $B/asr-models/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17.tar.bz2 | tar xj -C /tmp/m
+          Z=/tmp/m/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17
+          cp "$(one $Z '^encoder-.*\.int8\.onnx$')" $A/asr/encoder.int8.onnx
+          cp "$(one $Z '^decoder-.*\.onnx$' 'int8' || one $Z '^decoder-.*\.int8\.onnx$')" $A/asr/decoder.onnx
+          cp "$(one $Z '^joiner-.*\.int8\.onnx$')" $A/asr/joiner.int8.onnx
+          cp $Z/tokens.txt $A/asr/
+          curl -fsSL $B/asr-models/sherpa-onnx-whisper-tiny.tar.bz2 | tar xj -C /tmp/m
+          W=/tmp/m/sherpa-onnx-whisper-tiny
+          cp $W/tiny-encoder.int8.onnx $W/tiny-decoder.int8.onnx $W/tiny-tokens.txt $A/whisper/
+          curl -fsSL -o $A/vad/silero_vad.onnx $B/asr-models/silero_vad.onnx
           du -sh $A/*
 
       - name: Make Gradle wrapper executable

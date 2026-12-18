@@ -1,6 +1,7 @@
 package com.localagent.intent
 
 import com.localagent.log.FridayLog
+import com.localagent.security.ConfirmationGate
 import com.localagent.voice.ContextReranker
 import com.localagent.voice.IntentSink
 import com.localagent.voice.Phrases
@@ -20,7 +21,13 @@ class ControlPlane(
     private val executor: Executor,
     private val context: suspend () -> PromptBuilder.Ctx,   // foreground app, time, prefs (Module A)
     private val log: suspend (Decision) -> Unit = {},
-    private val llmTimeoutMs: Long = 6000
+    private val llmTimeoutMs: Long = 6000,
+    /** Stage-1 router (skills, memory, teach mode, deterministic deletes); null = rules + LLM only. */
+    private val fastPath: FastPath? = null,
+    /** Extra check before a voice "yes" releases a destructive action (speaker verification); true = pass. */
+    private val voiceCheck: (suspend () -> Boolean)? = null,
+    /** Called after each executed device action (habit counting). */
+    private val onExecuted: suspend (Action, Boolean) -> Unit = { _, _ -> }
 ) : IntentSink {
 
     /** Module D implements this: runs steps with verification and returns a short outcome. */
@@ -30,7 +37,6 @@ class ControlPlane(
     private val rules = RuleRouter()
     private val prompts = PromptBuilder()
     private val grammar = GrammarBuilder.build()
-    private var awaitingConfirm: Action? = null
     private var pendingClarify: String? = null
     private var lang = SpeechLanguage.ENGLISH                // language of the current turn; replies use it
 
@@ -40,22 +46,43 @@ class ControlPlane(
         val texts = candidates.map { it.text }.take(3)
         if (texts.isEmpty()) return null
 
-        // 1. A yes/no for a risky action we asked about.
-        awaitingConfirm?.let { pending ->
-            awaitingConfirm = null
+        // 1. A yes/no for a destructive action waiting in the confirmation gate (voice path; the UI has buttons).
+        ConfirmationGate.current()?.let { _ ->
             val answer = yesNo(texts[0])
             FridayLog.i("ROUTE", "confirmation answer \"${texts[0]}\" -> ${answer ?: "new command"}")
             return when (answer) {
-                true -> execute(pending, Decision(pending, texts[0], Decision.Source.CONFIRMATION, ms(t0)))
-                false -> Phrases.cancelled(lang)
-                null -> route(texts, t0)          // they moved on: treat it as a new command
+                true -> {
+                    val check = voiceCheck
+                    if (check != null && !check()) {
+                        ConfirmationGate.cancel("voice check failed")
+                        if (lang == SpeechLanguage.HINDI) "आवाज़ मेल नहीं खाई, इसलिए मैंने यह नहीं किया।" else "That didn't sound like you, so I didn't do it."
+                    } else ConfirmationGate.approve("voice")?.let { Phrases.localize(lang, it) }
+                }
+                false -> { ConfirmationGate.cancel("voice"); Phrases.cancelled(lang) }
+                null -> { ConfirmationGate.cancel("new command"); route(texts, t0) }
             }
         }
         return route(texts, t0)
     }
 
     private suspend fun route(texts: List<String>, t0: Long): String? {
-        // 2. Fast path, only when there's no open clarification (that needs the model's context).
+        // 2. Fast paths, only when there's no open clarification (that needs the model's context).
+        //    Stage 1 (skills, memory, teach mode, deletes) runs before the rules so "start teaching" isn't "open teaching".
+        if (pendingClarify == null && fastPath != null) {
+            for (t in texts.take(2)) {
+                val hit = runCatching { fastPath.route(t, lang) }.getOrElse {
+                    if (it is kotlinx.coroutines.CancellationException) throw it
+                    FridayLog.e("ROUTE", "stage1 failed", it); null
+                } ?: continue
+                when (hit) {
+                    is FastResult.Reply -> { FridayLog.i("DECIDE", "STAGE1 in ${ms(t0)} ms on \"$t\""); return hit.text }
+                    is FastResult.Tool -> {
+                        FridayLog.i("RULE", "stage1 ${hit.why}: ${hit.tool} ${hit.args}")
+                        return decide(validator.toAction(Validator.Raw(0, hit.tool, hit.args)), t, Decision.Source.RULE, t0)
+                    }
+                }
+            }
+        }
         if (pendingClarify == null) {
             for (t in texts) rules.route(t)?.let { hit ->
                 FridayLog.i("RULE", "hit on \"$t\": ${hit.tool} ${hit.args}")
@@ -87,8 +114,17 @@ class ControlPlane(
             is Action.Reply -> { log(d); action.text }
             is Action.Clarify -> { log(d); pendingClarify = action.question; action.question }
             is Action.Unsupported -> { log(d); Phrases.cantYet(lang) }
-            else -> if (action.risk == Risk.CONFIRM) { log(d); awaitingConfirm = action; confirmPrompt(action) }
-                    else execute(action, d)
+            else -> {
+                val kind = ConfirmationGate.classify(action)
+                if (action.risk == Risk.CONFIRM || kind != null) {
+                    log(d)
+                    val prompt = confirmPrompt(action)
+                    ConfirmationGate.ask(kind ?: ConfirmationGate.Kind.OTHER, prompt) {
+                        execute(action, d.copy(source = Decision.Source.CONFIRMATION))
+                    }
+                    prompt
+                } else execute(action, d)
+            }
         }
     }
 
@@ -98,6 +134,7 @@ class ControlPlane(
         FridayLog.i("EXEC", "plan: ${steps.size} step(s) ${steps.joinToString { it.kind.name }}")
         val tRun = System.currentTimeMillis()
         val outcome = executor.run(d, steps)
+        runCatching { onExecuted(action, outcome.ok) }.onFailure { FridayLog.w("EXEC", "onExecuted hook failed: ${it.message}") }
         FridayLog.i("EXEC", "outcome ok=${outcome.ok} in ${System.currentTimeMillis() - tRun} ms${outcome.say?.let { ", say \"$it\"" } ?: ""}")
         return outcome.say?.let { Phrases.localize(lang, it) } ?: if (outcome.ok) doneLine(action) else Phrases.failed(lang)
     }

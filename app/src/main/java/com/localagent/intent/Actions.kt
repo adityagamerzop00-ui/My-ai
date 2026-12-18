@@ -17,6 +17,8 @@ sealed interface Action {
     data class Navigate(val destination: String, val mode: TravelMode) : Action { override val risk = Risk.SAFE }
     data class WebSearch(val query: String) : Action { override val risk = Risk.SAFE }      // goes through Module E
     data class RunHabit(val habitId: Long, val name: String) : Action { override val risk = Risk.SAFE }
+    /** A learned skill run (stage-1 router); its steps are planned by the skill executor, not the Planner. */
+    data class RunSkill(val skillId: String, val name: String) : Action { override val risk = Risk.SAFE }
     data class Reply(val text: String) : Action { override val risk = Risk.SAFE }          // answer, no device action
     data class Clarify(val question: String, val pendingTool: String?) : Action { override val risk = Risk.SAFE }
     data class Unsupported(val reason: String) : Action { override val risk = Risk.SAFE }

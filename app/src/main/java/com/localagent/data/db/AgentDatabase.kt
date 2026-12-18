@@ -27,6 +27,7 @@ abstract class AgentDatabase : RoomDatabase() {
 
         fun get(context: Context): AgentDatabase = INSTANCE ?: synchronized(this) {
             INSTANCE ?: Room.databaseBuilder(context.applicationContext, AgentDatabase::class.java, "agent.db")
+                .apply { DbCrypto.factory(context.applicationContext, "agent.db")?.let { openHelperFactory(it) } }   // SQLCipher (Module 1)
                 .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)   // service writes while UI reads
                 .addMigrations(*Migrations.ALL)
                 .addCallback(object : RoomDatabase.Callback() {

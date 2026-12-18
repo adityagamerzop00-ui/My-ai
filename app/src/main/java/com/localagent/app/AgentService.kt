@@ -61,12 +61,15 @@ class AgentService : Service() {
 
     private suspend fun build() {
         FridayLog.i("APP", "service build, version ${packageManager.getPackageInfo(packageName, 0).versionName}, SDK ${Build.VERSION.SDK_INT}")
+        com.localagent.security.SecuritySettings.get(this)          // pushes the LAN/SSRF policy before any network use
         val repo = AgentRepository(AgentDatabase.get(this))
         homeCity = repo.pref("global", "home_city")
 
         val reranker = ContextReranker()
         val apps = PackageAppResolver(packageManager, reranker::similarity).also { it.reindex() }
         val contacts = AndroidContactResolver(this)
+        // Contact names are redacted from logs too (cached; refreshed when the service restarts).
+        scope.launch { runCatching { val names = contacts.names(500).associateWith { PiiScrubber.Kind.PERSON }; FridayLog.personalTerms = { names } } }
         val habits = object : HabitResolver {
             override suspend fun resolve(spoken: String) =
                 repo.habitsFor(TriggerType.MANUAL).firstOrNull { it.name.equals(spoken, true) }?.let { it.id to it.name }
@@ -85,12 +88,14 @@ class AgentService : Service() {
             llmTimeoutMs = 10_000,
             validator = Validator(apps, contacts, habits, prefs = { key -> repo.pref("global", key) }),
             executor = executor,
+            security = speakerSecurity(),
             context = {
                 PromptBuilder.Ctx(transcripts = emptyList(),
                     foregroundApp = AgentAccessibilityService.foreground.value.ifEmpty { null },
                     timeOfDay = SimpleDateFormat("HH:mm", Locale.US).format(Date()))
             })
 
+        controlRef = control
         if (llm is LlamaEngine) scope.launch {
             // Load weights and cache the system prompt now, so the first command doesn't wait on it.
             runCatching { llm.warmUp(PromptBuilder().build(PromptBuilder.Ctx(transcripts = listOf("hello")))) }
@@ -125,6 +130,22 @@ class AgentService : Service() {
         l.start()
         FridayLog.i("APP", "voice engine started (llm=${if (llm is LlamaEngine) "llama" else "stub"})")
         if (llm !is LlamaEngine) VoiceStatus.message.value = "Simple commands only until the AI brain is downloaded."
+    }
+
+    private var controlRef: ControlPlane? = null
+
+    /** Module 1: voice match + tap confirmation for sensitive actions. */
+    private fun speakerSecurity() = object : ControlPlane.Security {
+        private val gate = com.localagent.security.SpeakerGate(this@AgentService)
+        override fun voiceMatchRequired() = gate.required()
+        override fun verify(audio: FloatArray) = gate.verify(audio).accepted
+        override fun requestTap(prompt: String) = TapConfirm.request(this@AgentService, prompt) { yes ->
+            scope.launch {
+                val reply = controlRef?.answerTap(yes)
+                if (!reply.isNullOrBlank()) tts?.speak(reply)
+            }
+        }
+        override fun cancelTap() = TapConfirm.cancel(this@AgentService)
     }
 
     private fun readyText(hasLlm: Boolean): String {

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 — Module 1: Security, Keystore vault and voice check
+- **Hardware keys**: an AES-256-GCM key in the Android Keystore, generated in StrongBox when the phone has it, otherwise the TEE (Settings › Security shows which). A second Keystore key (HMAC-SHA256) is ready for signing skills.
+- **Vault**: `SecretVault` keeps API keys and tokens in EncryptedSharedPreferences under a Keystore master key. Values are never logged.
+- **Encrypted database**: Room now runs on SQLCipher. The passphrase is random and stored only wrapped by the Keystore key. On the first start after the update the existing plaintext `agent.db` is exported to an encrypted copy, verified (same tables and schema version) and swapped in; the plaintext file is deleted only after that. If anything fails, Friday keeps the plaintext database and Settings shows "fallback".
+- **Voice check (optional)**: enroll 4 short takes in Settings › Security. The voiceprint is the mean and spread of MFCCs and their deltas (a lightweight heuristic, not a neural speaker model), compared by cosine against a per-user threshold; scoring takes well under 100 ms. Liveness: each sensitive action asks for a fresh random challenge phrase ("orange 42"); a replay of the same clip or flat loudspeaker-like audio is rejected.
+- **Confirmation gate**: calls, messages, payments, deleting, uninstalling, clearing data and resets need confirmation; with a voiceprint they need the challenge phrase plus a voice match, or a tap on Friday's notification in Google speech mode (which gives Friday no audio). The executor itself refuses unconfirmed sensitive actions.
+- **Network guardrails**: every request goes through an SSRF guard that blocks private, loopback, link-local (including 169.254.169.254), CGNAT and other non-public addresses after DNS, so rebinding can't sneak through. LAN access is off unless the user opts in and lists the hosts; plain http works only for those hosts. A network security config bans cleartext elsewhere and trusts only system CAs.
+- **PII redaction** now applies to every log line (phone, email, Aadhaar/PAN/IFSC, cards, UPI, IPs, contact names) and to outgoing query strings as a last check.
+
 ## 0.4.5 — TTS silent while "speaking" fixed
 - Root cause: Google's speech recognizer mutes the media stream on many phones (to hide its beeps) and doesn't always unmute it, so Piper audio played into a muted stream. TTS now unmutes STREAM_MUSIC before every reply.
 - Any Piper error (model, AudioTrack, generate) is caught and logged; previously an exception before playback left Friday stuck in "speaking" with no audio.

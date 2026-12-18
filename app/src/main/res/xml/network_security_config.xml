@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Module 1 network guardrails (platform layer).
+  - No cleartext anywhere by default; only the system trust store (no user-added CAs).
+  - Cleartext is permitted at the platform level only for local-network name suffixes, so an opted-in LAN
+    model server (Ollama/vLLM) can be reached as http://mypc.local:11434. The app-level SsrfGuard still
+    blocks these unless the user turned on "Allow local network" and listed the host.
+  - Raw-IP LAN endpoints need https (Android can't allow cleartext per IP range here).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">local</domain>
+        <domain includeSubdomains="true">lan</domain>
+        <domain includeSubdomains="true">home.arpa</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

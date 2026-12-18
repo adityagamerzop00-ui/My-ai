@@ -1,6 +1,7 @@
 package com.localagent.intent
 
 import com.localagent.log.FridayLog
+import com.localagent.security.ConfirmationGate
 import com.localagent.voice.ContextReranker
 import com.localagent.voice.IntentSink
 import com.localagent.voice.Phrases
@@ -20,8 +21,25 @@ class ControlPlane(
     private val executor: Executor,
     private val context: suspend () -> PromptBuilder.Ctx,   // foreground app, time, prefs (Module A)
     private val log: suspend (Decision) -> Unit = {},
-    private val llmTimeoutMs: Long = 6000
+    private val llmTimeoutMs: Long = 6000,
+    private val security: Security? = null
 ) : IntentSink {
+
+    /**
+     * Module 1 hooks. With a voiceprint enrolled (and the setting on), sensitive actions need the spoken random
+     * challenge phrase plus a voice match on that utterance's audio, or a tap when the engine has no audio.
+     */
+    interface Security {
+        fun voiceMatchRequired(): Boolean
+        /** True when [audio] matches the enrolled voice and doesn't look like a replay. */
+        fun verify(audio: FloatArray): Boolean
+        /** Show the tap-to-confirm prompt; the tap comes back through [answerTap]. */
+        fun requestTap(prompt: String)
+        fun cancelTap()
+    }
+
+    private data class Pending(val action: Action, val level: ConfirmationGate.Level, val challenge: ConfirmationGate.Challenge?,
+                               val transcript: String, val lang: SpeechLanguage)
 
     /** Module D implements this: runs steps with verification and returns a short outcome. */
     interface Executor { suspend fun run(decision: Decision, steps: List<Step>): Outcome }
@@ -30,28 +48,62 @@ class ControlPlane(
     private val rules = RuleRouter()
     private val prompts = PromptBuilder()
     private val grammar = GrammarBuilder.build()
-    private var awaitingConfirm: Action? = null
+    @Volatile private var pending: Pending? = null
     private var pendingClarify: String? = null
     private var lang = SpeechLanguage.ENGLISH                // language of the current turn; replies use it
 
-    override suspend fun handle(candidates: List<ContextReranker.Candidate>, language: SpeechLanguage): String? {
+    override suspend fun handle(candidates: List<ContextReranker.Candidate>, language: SpeechLanguage, audio: FloatArray?): String? {
         lang = language
         val t0 = System.currentTimeMillis()
         val texts = candidates.map { it.text }.take(3)
         if (texts.isEmpty()) return null
 
-        // 1. A yes/no for a risky action we asked about.
-        awaitingConfirm?.let { pending ->
-            awaitingConfirm = null
+        // 1. An answer to a confirmation we asked for.
+        pending?.let { p ->
+            pending = null
+            security?.cancelTap()
+            val ch = p.challenge
+            if (ch != null) {
+                val said = texts.firstOrNull { ch.matches(it) }
+                val answer = yesNo(texts[0])
+                FridayLog.i("ROUTE", "challenge answer \"${texts[0]}\" -> ${if (said != null) "phrase ok" else answer ?: "new command"}")
+                if (said == null) return when (answer) {
+                    false -> Phrases.cancelled(lang)
+                    true -> { pending = p; Phrases.challenge(lang, ch.phrase) }      // a bare "yes" isn't enough here
+                    null -> route(texts, t0)
+                }
+                if (audio == null) {
+                    // Google STT gives us text only: fall back to a tap for the voice factor.
+                    pending = p.copy(challenge = null)
+                    security?.requestTap(confirmPrompt(p.action))
+                    return Phrases.tapToConfirm(lang)
+                }
+                if (security?.verify(audio) != true) return Phrases.voiceMismatch(lang)
+                return execute(p.action, Decision(p.action, said, Decision.Source.CONFIRMATION, ms(t0)))
+            }
+            if (p.level == ConfirmationGate.Level.SENSITIVE && security?.voiceMatchRequired() == true) {
+                // Waiting for a tap; a spoken "no" still cancels.
+                if (yesNo(texts[0]) == false) return Phrases.cancelled(lang)
+                pending = p; security.requestTap(confirmPrompt(p.action)); return Phrases.tapToConfirm(lang)
+            }
             val answer = yesNo(texts[0])
             FridayLog.i("ROUTE", "confirmation answer \"${texts[0]}\" -> ${answer ?: "new command"}")
             return when (answer) {
-                true -> execute(pending, Decision(pending, texts[0], Decision.Source.CONFIRMATION, ms(t0)))
+                true -> execute(p.action, Decision(p.action, texts[0], Decision.Source.CONFIRMATION, ms(t0)))
                 false -> Phrases.cancelled(lang)
                 null -> route(texts, t0)          // they moved on: treat it as a new command
             }
         }
         return route(texts, t0)
+    }
+
+    /** The user tapped Confirm or Cancel on the notification. Returns what to say. */
+    suspend fun answerTap(yes: Boolean): String? {
+        val p = pending ?: return null
+        pending = null
+        if (!yes) return Phrases.cancelled(p.lang)
+        lang = p.lang
+        return execute(p.action, Decision(p.action, p.transcript, Decision.Source.CONFIRMATION, 0))
     }
 
     private suspend fun route(texts: List<String>, t0: Long): String? {
@@ -87,8 +139,16 @@ class ControlPlane(
             is Action.Reply -> { log(d); action.text }
             is Action.Clarify -> { log(d); pendingClarify = action.question; action.question }
             is Action.Unsupported -> { log(d); Phrases.cantYet(lang) }
-            else -> if (action.risk == Risk.CONFIRM) { log(d); awaitingConfirm = action; confirmPrompt(action) }
-                    else execute(action, d)
+            else -> {
+                val level = ConfirmationGate.classify(action, transcript)
+                if (level == ConfirmationGate.Level.NONE) return execute(action, d)
+                log(d)
+                val strong = level == ConfirmationGate.Level.SENSITIVE && security?.voiceMatchRequired() == true
+                val ch = if (strong) ConfirmationGate.newChallenge() else null
+                pending = Pending(action, level, ch, transcript, lang)
+                FridayLog.i("SEC", "gate $level${if (ch != null) ", challenge issued" else ""}")
+                if (ch != null) confirmPrompt(action) + " " + Phrases.challenge(lang, ch.phrase) else confirmPrompt(action)
+            }
         }
     }
 

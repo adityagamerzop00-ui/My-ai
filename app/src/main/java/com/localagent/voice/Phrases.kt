@@ -24,6 +24,12 @@ object Phrases {
         }
         return "$name ${if (on) "चालू" else "बंद"}।"
     }
+    fun challenge(l: SpeechLanguage, phrase: String) =
+        if (l == SpeechLanguage.HINDI) "पुष्टि के लिए बोलिए: $phrase" else "To confirm, say: $phrase."
+    fun voiceMismatch(l: SpeechLanguage) =
+        if (l == SpeechLanguage.HINDI) "आवाज़ मेल नहीं खाई, इसलिए मैं यह नहीं करूँगी।" else "Your voice didn't match, so I won't do that."
+    fun tapToConfirm(l: SpeechLanguage) =
+        if (l == SpeechLanguage.HINDI) "मेरी नोटिफ़िकेशन पर कन्फ़र्म दबाइए।" else "I can't check your voice in this mode. Tap Confirm on my notification."
     /** Lines the executor returns in English, spoken in Hindi on a Hindi turn. */
     fun localize(l: SpeechLanguage, line: String): String = if (l != SpeechLanguage.HINDI) line else when (line) {
         "Something went wrong." -> "कुछ गड़बड़ हो गई।"

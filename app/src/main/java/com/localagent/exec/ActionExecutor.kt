@@ -40,6 +40,12 @@ class ActionExecutor(
 
     override suspend fun run(decision: Decision, steps: List<Step>): ControlPlane.Outcome = oneAtATime.withLock {
         if (steps.isEmpty()) return ControlPlane.Outcome(true)
+        // Defence in depth: nothing sensitive runs unless the control plane got an explicit confirmation.
+        val level = com.localagent.security.ConfirmationGate.classify(decision.action, decision.transcript)
+        if (level != com.localagent.security.ConfirmationGate.Level.NONE && decision.source != Decision.Source.CONFIRMATION) {
+            FridayLog.w("SEC", "executor refused unconfirmed $level action ${decision.action::class.simpleName}")
+            return ControlPlane.Outcome(false, "I need your confirmation for that first.")
+        }
         spokenResult = null
         val taskId = repo.startTask(decision.transcript, decision.action::class.simpleName ?: "action",
             decision.action.toParamsJson(), steps.map(StepCodec::encode))

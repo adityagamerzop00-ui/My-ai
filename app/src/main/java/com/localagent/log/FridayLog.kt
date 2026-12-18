@@ -37,15 +37,27 @@ object FridayLog {
         i("APP", "log started (${file?.absolutePath})")
     }
 
+    /**
+     * PII redaction applied to every line before it reaches logcat, the file or the screen: phone numbers, emails,
+     * Aadhaar/PAN/IFSC, card numbers, UPI IDs, IPs and long digit runs, plus known personal terms (contact names)
+     * set by the service through [personalTerms]. Set [redact] = false only for local debugging.
+     */
+    @Volatile var redact = true
+    @Volatile var personalTerms: () -> Map<String, com.localagent.research.PiiScrubber.Kind> = { emptyMap() }
+    private val scrubber = com.localagent.research.PiiScrubber { personalTerms() }
+    fun redactLine(s: String): String = if (!redact) s else runCatching { scrubber.scrub(s).text }.getOrDefault(s)
+
     fun i(area: String, msg: String) = write("I", area, msg, null)
     fun w(area: String, msg: String) = write("W", area, msg, null)
     fun e(area: String, msg: String, t: Throwable? = null) = write("E", area, msg, t)
 
     private fun write(level: String, area: String, msg: String, t: Throwable?) {
-        val body = "%-5s %s".format(area, msg) + (t?.let { " | ${it.javaClass.simpleName}: ${it.message}" } ?: "")
+        val body = redactLine("%-5s %s".format(area, msg) + (t?.let { " | ${it.javaClass.simpleName}: ${it.message}" } ?: "")) +
+            // Stack frames are class/method/line only (no data), so they are kept unredacted for debugging.
+            (t?.stackTrace?.take(6)?.joinToString("") { "\n    at $it" } ?: "")
         runCatching {
             when (level) {
-                "E" -> Log.e(TAG, body, t)
+                "E" -> Log.e(TAG, body)                       // no raw stack trace: its message could carry PII
                 "W" -> Log.w(TAG, body)
                 else -> Log.i(TAG, body)
             }

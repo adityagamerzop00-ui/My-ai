@@ -50,6 +50,17 @@ object WakeWord {
         return Match.None
     }
 
+    /** Check every configured wake word; a match with a command beats a bare wake word. */
+    fun matchAny(transcript: String, words: List<String>): Match {
+        var best: Match = Match.None
+        for (w in words) when (val m = match(transcript, w)) {
+            is Match.Command -> return m
+            Match.WakeOnly -> best = m
+            Match.None -> {}
+        }
+        return best
+    }
+
     /** 1 - normalised Levenshtein distance. */
     fun ratio(a: String, b: String): Float {
         if (a.isEmpty() && b.isEmpty()) return 1f

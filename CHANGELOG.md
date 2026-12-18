@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.3 — App package map
+- New `AppCatalog`: 105 apps (Google, OEM clocks/cameras/galleries, social, music/OTT, shopping/food, UPI and banking, Indian utilities, games) mapped from spoken phrases and Hindi aliases to official package names, with OEM fallbacks (e.g. timer/clock -> com.google.android.deskclock, then Samsung/Xiaomi/OnePlus/Oppo/Vivo clocks).
+- The system prompt now carries a JSON map of the 43 most-used apps and tells the model to check it before web_search or any fallback; open_app takes the package name.
+- The app resolver checks the map first (first installed candidate), then raw package names, then launcher labels. Logged as ROUTE "app map".
+- LLM context raised to 2048 tokens for the larger cached prompt.
+
 ## 0.4.2 — Talk, don't act
 - The LLM prompt now first checks whether the command explicitly asks for a device action (open an app, call, message...). If not, no tool runs and Friday answers conversationally with reply.
 - Clarify is used only when a device action is asked but a detail is missing.

@@ -1,7 +1,7 @@
 package com.localagent.intent
 
 /**
- * Compact prompt (~350 tokens) so prefill stays under ~1 s on mid-range phones.
+ * Compact prompt (~1,000 tokens incl. the app map) so prefill stays under ~1 s on mid-range phones.
  * The static part (rules + tools) is constant, so llama.cpp can reuse its KV cache across turns;
  * only the context and transcript lines change.
  */
@@ -14,6 +14,8 @@ class PromptBuilder(tools: List<ToolSpec> = Tools.ALL) {
         appendLine("- First decide: does the user explicitly ask for a device action (open an app, call, message, alarm, settings...)? Only then pick that tool.")
         appendLine("- If no tool is required by the explicit request (greetings, chat, questions, opinions), do not call any device tool: use reply with a short, natural conversational answer.")
         appendLine("- If a device action is asked but a required detail is missing, use clarify.")
+        appendLine("- App map (phrase -> Android package): " + AppCatalog.promptJson())
+        appendLine("- Before web_search or any fallback, check the App map. If the user names or implies an app there (\"timer\"/\"alarm\" -> clock), use open_app with its package name, or search_media with that app. Use web_search only for information, never to open an app.")
         appendLine("Tools:")
         tools.forEach { t ->
             val ps = t.params.joinToString(", ") { p -> p.name + (if (p.required) "" else "?") + typeHint(p.type) }

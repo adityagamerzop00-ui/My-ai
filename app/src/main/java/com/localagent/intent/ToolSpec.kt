@@ -14,8 +14,8 @@ data class ToolSpec(val name: String, val description: String, val params: List<
 
 object Tools {
     val ALL: List<ToolSpec> = listOf(
-        ToolSpec("open_app", "Open an installed app", listOf(Param("app", ParamType.Str, hint = "app name")),
-            """{"tool":"open_app","args":{"app":"spotify"}}"""),
+        ToolSpec("open_app", "Open an app; use its package from the App map when listed, else its name", listOf(Param("app", ParamType.Str, hint = "package or app name")),
+            """{"tool":"open_app","args":{"app":"com.google.android.youtube"}}"""),
         ToolSpec("search_media", "Play or search songs, videos, podcasts", listOf(
             Param("query", ParamType.Str),
             Param("type", ParamType.Enum(MediaType.values().map { it.name.lowercase() })),

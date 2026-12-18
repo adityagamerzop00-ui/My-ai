@@ -20,7 +20,7 @@ internal object LlamaNative {
  * The KV cache keeps the static system prompt between turns, so after [warmUp] only the new
  * user lines are prefilled. Barge-in cancels generation between tokens.
  */
-class LlamaEngine(private val model: File, private val nCtx: Int = 1024, private val threads: Int = defaultThreads()) : LlmEngine {
+class LlamaEngine(private val model: File, private val nCtx: Int = 2048, private val threads: Int = defaultThreads()) : LlmEngine {
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "llm").apply { priority = Thread.MAX_PRIORITY } }
     @Volatile private var handle = 0L
     override val isLoaded get() = handle != 0L

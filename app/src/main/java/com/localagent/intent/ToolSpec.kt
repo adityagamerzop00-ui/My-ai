@@ -42,7 +42,7 @@ object Tools {
             """{"tool":"web_search","args":{"query":"weather tomorrow"}}"""),
         ToolSpec("run_routine", "Run one of the user's saved routines", listOf(Param("name", ParamType.Str)),
             """{"tool":"run_routine","args":{"name":"morning"}}"""),
-        ToolSpec("reply", "Answer in words when no device action is needed", listOf(Param("text", ParamType.Str)),
+        ToolSpec("reply", "Talk to the user conversationally when the request needs no device action", listOf(Param("text", ParamType.Str)),
             """{"tool":"reply","args":{"text":"It's 4:30."}}"""),
         ToolSpec("clarify", "Ask one short question when a required detail is missing", listOf(Param("question", ParamType.Str)),
             """{"tool":"clarify","args":{"question":"Who should I message?"}}"""),

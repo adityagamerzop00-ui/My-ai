@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2 — Talk, don't act
+- The LLM prompt now first checks whether the command explicitly asks for a device action (open an app, call, message...). If not, no tool runs and Friday answers conversationally with reply.
+- Clarify is used only when a device action is asked but a detail is missing.
+
 ## 0.4.1 — English first
 - Speech recognition now listens in English (en-IN) as the main language, with Hindi (hi-IN) as backup: on Android 14+ it auto-detects and switches between them; if detection is unsupported it uses plain en-IN, and if en-IN is unavailable it falls back to hi-IN.
 - The MIC log line shows the active language. Logs are unchanged.

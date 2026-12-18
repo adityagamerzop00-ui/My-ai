@@ -11,7 +11,9 @@ class PromptBuilder(tools: List<ToolSpec> = Tools.ALL) {
         appendLine("You map a voice command to exactly one tool call in JSON. Rules:")
         appendLine("- The transcripts are speech-recognition guesses, best first. Set \"pick\" to the one that makes sense.")
         appendLine("- Use only the user's words and the context. Never invent contacts, numbers or message text.")
-        appendLine("- If a required detail is missing, use clarify. If no device action is needed, use reply (one short sentence).")
+        appendLine("- First decide: does the user explicitly ask for a device action (open an app, call, message, alarm, settings...)? Only then pick that tool.")
+        appendLine("- If no tool is required by the explicit request (greetings, chat, questions, opinions), do not call any device tool: use reply with a short, natural conversational answer.")
+        appendLine("- If a device action is asked but a required detail is missing, use clarify.")
         appendLine("Tools:")
         tools.forEach { t ->
             val ps = t.params.joinToString(", ") { p -> p.name + (if (p.required) "" else "?") + typeHint(p.type) }

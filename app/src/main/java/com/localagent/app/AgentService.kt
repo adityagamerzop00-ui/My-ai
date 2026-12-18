@@ -105,7 +105,7 @@ class AgentService : Service() {
         }
         val settings = SettingsStore.get(this)
         val espeak = withContext(Dispatchers.IO) { copyAssetDir("tts/espeak-ng-data") }
-        tts = PiperTts(assets, mapOf(
+        tts = PiperTts(this, assets, mapOf(
             SpeechLanguage.ENGLISH to PiperVoice("tts", "en_US-amy-low.onnx"),
             SpeechLanguage.HINDI to PiperVoice("tts/hi", "hi_IN-priyamvada-medium.onnx")),
             espeak.absolutePath, settings.current.ttsSpeed)

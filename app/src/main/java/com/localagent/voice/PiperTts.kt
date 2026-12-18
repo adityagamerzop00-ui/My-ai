@@ -1,9 +1,15 @@
 package com.localagent.voice
 
+import android.content.Context
 import android.content.res.AssetManager
 import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
+import android.media.AudioFocusRequest
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioTrack
+import android.os.Build
+import com.localagent.log.FridayLog
 import com.k2fsa.sherpa.onnx.*
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
@@ -18,7 +24,7 @@ data class PiperVoice(val modelDir: String, val onnxName: String)
  * first audio starts fast, and stops instantly on barge-in.
  */
 /** [espeakDataDir] must be a real filesystem path (copy espeak-ng-data out of assets first); models and tokens load from assets. */
-class PiperTts(assets: AssetManager, voices: Map<SpeechLanguage, PiperVoice>, espeakDataDir: String, speed: Float = 1.0f) {
+class PiperTts(context: Context, assets: AssetManager, voices: Map<SpeechLanguage, PiperVoice>, espeakDataDir: String, speed: Float = 1.0f) {
     /** Speaking rate, applied from the next sentence on (changed live from Settings). */
     @Volatile var speed: Float = speed
     private val engines: Map<SpeechLanguage, OfflineTts> = voices.mapValues { (_, v) ->
@@ -31,6 +37,14 @@ class PiperTts(assets: AssetManager, voices: Map<SpeechLanguage, PiperVoice>, es
                 numThreads = 2, provider = "cpu")))
     }
     init { require(SpeechLanguage.ENGLISH in engines && SpeechLanguage.HINDI in engines) { "Both English and Hindi voices are required" } }
+    private val audio = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    /** Media stream + speech content: plays on the media volume through the speaker (or the user's headset). */
+    private val attrs: AudioAttributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_MEDIA)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
+    private val focus: AudioFocusRequest? = if (Build.VERSION.SDK_INT >= 26)
+        AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            .setAudioAttributes(attrs).setOnAudioFocusChangeListener { }.build() else null
     private val worker = Executors.newSingleThreadExecutor()
     private val generation = AtomicInteger(0)          // bumping it cancels everything queued or playing
     @Volatile private var track: AudioTrack? = null
@@ -43,17 +57,22 @@ class PiperTts(assets: AssetManager, voices: Map<SpeechLanguage, PiperVoice>, es
             // Devanagari text always gets the Hindi voice; a Hindi turn keeps it even for a reply like "OK".
             val lang = if (SpeechLanguage.of(text) == SpeechLanguage.HINDI) SpeechLanguage.HINDI else language ?: SpeechLanguage.ENGLISH
             val tts = engines.getValue(lang)
+            prepareRoute()
             val t = openTrack(tts.sampleRate())
+            var frames = 0L
             try {
                 for (sentence in splitSentences(text)) {
                     if (gen != generation.get()) break
-                    val audio = tts.generate(sentence, 0, speed)
+                    val pcm = tts.generate(sentence, 0, speed)
                     if (gen != generation.get()) break
-                    t.write(audio.samples, 0, audio.samples.size, AudioTrack.WRITE_BLOCKING)
+                    val n = t.write(pcm.samples, 0, pcm.samples.size, AudioTrack.WRITE_BLOCKING)
+                    if (n < 0) FridayLog.w("TTS", "AudioTrack.write error $n") else frames += n
                 }
+                if (gen == generation.get()) drain(t, frames, gen)
             } finally {
-                if (gen == generation.get()) { t.stop() }
+                if (gen == generation.get()) runCatching { t.stop() }
                 t.release(); track = null; speaking = false
+                abandonFocus()
                 if (gen == generation.get()) onDone()
             }
         }
@@ -67,14 +86,54 @@ class PiperTts(assets: AssetManager, voices: Map<SpeechLanguage, PiperVoice>, es
     }
 
     private fun openTrack(sampleRate: Int): AudioTrack = AudioTrack.Builder()
-        .setAudioAttributes(AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_ASSISTANT)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+        .setAudioAttributes(attrs)
         .setAudioFormat(AudioFormat.Builder()
             .setEncoding(AudioFormat.ENCODING_PCM_FLOAT)
             .setSampleRate(sampleRate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
         .setBufferSizeInBytes(AudioTrack.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT) * 2)
-        .setTransferMode(AudioTrack.MODE_STREAM).build().also { track = it; it.play() }
+        .setTransferMode(AudioTrack.MODE_STREAM).build().also { t ->
+            t.setVolume(1f)
+            // No headset or Bluetooth output connected: pin the built-in speaker so nothing routes to the earpiece.
+            speaker()?.let { t.preferredDevice = it }
+            track = t; t.play()
+            FridayLog.i("TTS", "route usage=MEDIA device=${t.routedDevice?.type ?: "default"} " +
+                "vol=${audio.getStreamVolume(AudioManager.STREAM_MUSIC)}/${audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)} mode=${audio.mode}")
+        }
+
+    /** Normal audio mode, focus held while speaking, and an audible media volume. */
+    private fun prepareRoute() {
+        // The recognizer or another app can leave the phone in call/communication mode, which sends audio to the earpiece.
+        if (audio.mode != AudioManager.MODE_NORMAL) runCatching {
+            FridayLog.w("TTS", "audio mode ${audio.mode}, switching to NORMAL"); audio.mode = AudioManager.MODE_NORMAL
+        }
+        val r = if (focus != null) audio.requestAudioFocus(focus)
+            else @Suppress("DEPRECATION") audio.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+        if (r != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) FridayLog.w("TTS", "audio focus not granted ($r)")
+        val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        if (audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0) runCatching {
+            audio.setStreamVolume(AudioManager.STREAM_MUSIC, (max * 0.4f).toInt().coerceAtLeast(1), 0)
+            FridayLog.w("TTS", "media volume was 0, raised to 40%")
+        }
+    }
+
+    private fun abandonFocus() {
+        if (focus != null) audio.abandonAudioFocusRequest(focus) else @Suppress("DEPRECATION") audio.abandonAudioFocus(null)
+    }
+
+    private fun speaker(): AudioDeviceInfo? {
+        val outs = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+        val external = setOf(AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLUETOOTH_SCO, AudioDeviceInfo.TYPE_USB_HEADSET)
+        if (outs.any { it.type in external }) return null
+        return outs.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
+    }
+
+    /** Wait until the last written frame has actually played, so short replies aren't cut off on release. */
+    private fun drain(t: AudioTrack, frames: Long, gen: Int) {
+        val deadline = System.currentTimeMillis() + 3000
+        while (gen == generation.get() && System.currentTimeMillis() < deadline &&
+            (t.playbackHeadPosition.toLong() and 0xFFFFFFFFL) < frames) Thread.sleep(20)
+    }
 
     private fun splitSentences(s: String) =
         s.split(Regex("(?<=[.!?;:\u0964\u0965])\\s+")).map { it.trim() }.filter { it.isNotEmpty() }

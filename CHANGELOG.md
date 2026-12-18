@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.4 — Audible TTS on the speaker
+- TTS now plays on the media stream (USAGE_MEDIA, CONTENT_TYPE_SPEECH), so it follows the media volume and goes to the loudspeaker.
+- With no wired or Bluetooth headset connected, the AudioTrack pins the built-in speaker, so it never routes to the earpiece.
+- Before speaking: audio mode is reset to NORMAL if something left it in call/communication mode, transient audio focus is taken (others duck) and released afterwards, and a muted media volume is raised to 40%.
+- Playback is drained before the track is released, so short replies are no longer cut off.
+- Logs the TTS route (device, volume, mode). Adds MODIFY_AUDIO_SETTINGS.
+
 ## 0.4.3 — App package map
 - New `AppCatalog`: 105 apps (Google, OEM clocks/cameras/galleries, social, music/OTT, shopping/food, UPI and banking, Indian utilities, games) mapped from spoken phrases and Hindi aliases to official package names, with OEM fallbacks (e.g. timer/clock -> com.google.android.deskclock, then Samsung/Xiaomi/OnePlus/Oppo/Vivo clocks).
 - The system prompt now carries a JSON map of the 43 most-used apps and tells the model to check it before web_search or any fallback; open_app takes the package name.

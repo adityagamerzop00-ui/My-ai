@@ -8,8 +8,12 @@ import kotlinx.coroutines.flow.StateFlow
 
 /** Module C plugs in here: takes the re-ranked candidates, returns what to say back (or null for silence). */
 interface IntentSink {
-    /** [language] is the language the user spoke; the reply should be in it. */
-    suspend fun handle(candidates: List<ContextReranker.Candidate>, language: SpeechLanguage = SpeechLanguage.ENGLISH): String?
+    /**
+     * [language] is the language the user spoke; the reply should be in it. [audio] is the utterance's 16 kHz PCM
+     * when the engine captures it itself (on-device duplex mode), used for speaker verification; null in Google STT mode.
+     */
+    suspend fun handle(candidates: List<ContextReranker.Candidate>, language: SpeechLanguage = SpeechLanguage.ENGLISH,
+                       audio: FloatArray? = null): String?
 }
 
 /** Supplies the live context for hotwords and re-ranking (apps, contacts, screen labels; from Module A/D). */

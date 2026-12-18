@@ -9,6 +9,7 @@ A private voice assistant for 4–6 GB RAM phones. Commands are understood and c
 | C | `intent` | Control plane: rule fast path + grammar-constrained LLM → validated typed actions |
 | D | `exec` | Intent / accessibility / device adapters on their own threads, visual verification, self-healing recovery |
 | E | `research` | PII scrubbing and egress policy before any web lookup (Wikipedia, DuckDuckGo, Open-Meteo, Frankfurter) |
+| 1 | `security` | Keystore AES/HMAC keys (StrongBox/TEE), encrypted vault, SQLCipher DB, voice check, confirmation gate, SSRF guard |
 | – | `log` | `FridayLog`: end-to-end log to logcat (tag `Friday`), a rolling file and the in-app Logs screen |
 | – | `app` | `AgentService` wires A–E; `MainActivity` is the setup screen; `LogsActivity` shows the live log |
 

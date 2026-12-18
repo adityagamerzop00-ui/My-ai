@@ -131,6 +131,8 @@ class SettingsActivity : Activity() {
             addView(toggle("Haptic feedback", s.haptics) { on -> store.update { it.copy(haptics = on) } })
         })
 
+        col.addView(SecuritySection(this, ui) { scope ?: MainScope().also { scope = it } }.build())
+
         col.addView(ui.pill("Reset to defaults", filled = false) {
             store.update { VoiceSettings() }; recreate()
         })
@@ -143,7 +145,7 @@ class SettingsActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
-        val sc = MainScope().also { scope = it }
+        val sc = scope ?: MainScope().also { scope = it }
         sc.launch {
             VoiceStatus.meter.collect { m ->
                 meterText.text = if (VoiceStatus.loop == null) "Room noise: wake Friday to measure."

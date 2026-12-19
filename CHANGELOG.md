@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.2 — Router log line (versionCode 13)
+
+- **One ROUTER line per voice command** saying which model handled it, in logcat, the log file and the in-app Logs screen:
+  `ROUTER cmd="<text, max 60>" model=<fast-path|Qwen 0.5B|Qwen 1.5B|rules> action=<action|chat> route=<local|cloud_gemini|-> status=<ok|failed|needs_confirm|fallback> conf=<0.00> parse_ms=<n> exec_ms=<n> reason=<…|->`
+- `model=Qwen 0.5B` when the 0.5B parsed it and the Kotlin dispatcher ran it; `Qwen 1.5B` with the reason when it fell back to the conversational path (`low_conf`, `unknown`, `timeout`, `parser_not_loaded`, `toggle_off`, `negation_blocked`, `cloud_unwired`, `unsupported`, `parser_error`, `clarify_pending`); `fast-path` for stage 1 (skills, memory, teach mode); `rules` for the rule router and yes/no confirmation answers. Failures add `llm_timeout`, `llm_unparsed`, `exec_failed`, `voice_mismatch`, `unsupported`.
+- Built in `routing/RouterLog.kt` (`RouterTrace` filled by `SmartRouter` and `ControlPlane`, emitted once in `ControlPlane.handle`'s `finally`); the existing PII redaction runs over the line. The older per-step parser lines moved to the `PARSE` area so `ROUTER` is exactly one line per command.
+- The Logs screen has no filters, so ROUTER lines appear inline with the rest of the log.
+- **Tests:** `RouterLineTest` (format, truncation/quoting, emit-once, status escalation, clamping).
+
 ## 0.5.1 — Two-stage smart router (versionCode 12)
 
 - **Smart router (stage A, intent parser):** Qwen2.5-0.5B-Instruct (official `Qwen/Qwen2.5-0.5B-Instruct-GGUF`, q4_k_m, 491 MB) runs as a second llama.cpp context and turns each command (English, Hindi, Hinglish) into one JSON intent: `action`, `params`, `route`, `negated`, `confidence`. Output is constrained by a GBNF grammar (exact key order, the nine allowed actions); anything that still fails to parse is treated as `unknown`. System prompt lives in `routing/IntentParser.SYSTEM_PROMPT`.

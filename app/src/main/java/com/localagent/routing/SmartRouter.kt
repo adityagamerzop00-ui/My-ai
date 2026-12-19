@@ -26,30 +26,49 @@ class SmartRouter(
     private val enabled: () -> Boolean,
     private val timeoutMs: Long = 3_000
 ) {
-    suspend fun route(text: String): FastResult? {
-        if (!enabled()) return null
-        val llm = parser()?.takeIf { it.isLoaded } ?: return null
+    /** Fills [trace] (which model, action, timings, why it fell back); ControlPlane emits the single ROUTER line. */
+    suspend fun route(text: String, trace: RouterTrace? = null): FastResult? {
+        if (!enabled()) { trace?.fallback("toggle_off"); return null }
+        val llm = parser()?.takeIf { it.isLoaded } ?: run { trace?.fallback("parser_not_loaded"); return null }
         val t0 = SystemClock.elapsedRealtime()
+        var errored = false
         val raw = try {
             withTimeoutOrNull(timeoutMs) { llm.complete(IntentParser.prompt(text), IntentParser.GRAMMAR, 96) }
         } catch (e: CancellationException) { throw e } catch (t: Throwable) {
-            FridayLog.w("ROUTER", "parser error: ${t.message}"); null
+            FridayLog.w("PARSE", "parser error: ${t.message}"); errored = true; null
         }
         val tParse = SystemClock.elapsedRealtime() - t0
-        if (raw == null) { FridayLog.w("ROUTER", "parser gave nothing in $tParse ms -> fallback"); return null }
-        val intent = IntentParser.parse(raw)
-        FridayLog.i("ROUTER", "parsed in $tParse ms: ${intent.action} ${intent.params} route=${intent.route} neg=${intent.negated} conf=${intent.confidence}")
-        if (NegationGuard.blocks(text, intent)) {
-            FridayLog.w("ROUTER", "status=failed: negation guard blocked ${intent.action} -> fallback"); return null
+        trace?.parseMs = tParse
+        if (raw == null) {
+            FridayLog.w("PARSE", "parser gave nothing in $tParse ms -> fallback")
+            trace?.fallback(if (errored) "parser_error" else "timeout"); return null
         }
-        if (intent.isUnknown) { FridayLog.i("ROUTER", "unknown / low confidence -> 1.5B"); return null }
+        val intent = IntentParser.parse(raw)
+        trace?.apply { conf = intent.confidence; parsedRoute = intent.route }
+        FridayLog.i("PARSE", "parsed in $tParse ms: ${intent.action} ${intent.params} route=${intent.route} neg=${intent.negated} conf=${intent.confidence}")
+        if (NegationGuard.blocks(text, intent)) {
+            FridayLog.w("PARSE", "negation guard blocked ${intent.action} -> fallback"); trace?.fallback("negation_blocked"); return null
+        }
+        if (intent.isUnknown) {
+            FridayLog.i("PARSE", "unknown / low confidence -> 1.5B")
+            trace?.fallback(if (intent.action == IntentParser.UNKNOWN) "unknown" else "low_conf"); return null
+        }
         if (intent.route == "cloud_gemini" || intent.action == "query_gemini") {
-            FridayLog.i("ROUTER", "cloud question -> 1.5B chat (no cloud engine wired)"); return null
+            FridayLog.i("PARSE", "cloud question -> 1.5B chat (no cloud engine wired)"); trace?.fallback("cloud_unwired"); return null
         }
         val t1 = SystemClock.elapsedRealtime()
         val r = dispatcher.dispatch(intent, text)
         val tExec = SystemClock.elapsedRealtime() - t1
-        FridayLog.i("ROUTER", "status=${r.status} parse=$tParse ms exec=$tExec ms total=${tParse + tExec} ms${r.note?.let { " ($it)" } ?: ""}")
+        FridayLog.i("PARSE", "dispatch ${r.status} in $tExec ms${r.note?.let { " ($it)" } ?: ""}")
+        if (r.status == IntentDispatcher.Status.fallback || r.result == null) { trace?.fallback("unsupported"); return null }
+        trace?.apply {
+            model = RouterLog.Model.QWEN_05B
+            action = intent.action
+            route = intent.route
+            execMs += tExec
+            status(RouterLog.Status.valueOf(r.status.name))
+            if (r.status == IntentDispatcher.Status.failed) r.note?.let { reason(it) }
+        }
         return r.result
     }
 }

@@ -216,8 +216,9 @@ class ControlPlane(
         FridayLog.i("RULE", "no rule matched, asking the LLM (${llm.javaClass.simpleName})")
         val tLoad = System.currentTimeMillis()
         if (!llm.isLoaded) { llm.load(); FridayLog.i("LLM", "loaded in ${System.currentTimeMillis() - tLoad} ms") }
-        val notes = if (pendingClarify == null && knowledge != null && com.localagent.data.kb.KnowledgeSearch.isQuestion(texts[0]))
-            runCatching { knowledge.invoke(texts[0]) }.getOrElse {
+        val kb = knowledge
+        val notes = if (pendingClarify == null && kb != null && com.localagent.data.kb.KnowledgeSearch.isQuestion(texts[0]))
+            runCatching { kb.invoke(texts[0]) }.getOrElse {
                 if (it is kotlinx.coroutines.CancellationException) throw it
                 FridayLog.w("KB", "notes failed: ${it.message}"); emptyList()
             } else emptyList()

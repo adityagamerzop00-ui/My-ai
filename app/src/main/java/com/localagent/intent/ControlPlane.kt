@@ -27,7 +27,9 @@ class ControlPlane(
     /** Stage-1 router (skills, memory, teach mode, deterministic deletes); null = rules + LLM only. */
     private val fastPath: FastPath? = null,
     /** Called after each executed device action (habit counting). */
-    private val onExecuted: suspend (Action, Boolean) -> Unit = { _, _ -> }
+    private val onExecuted: suspend (Action, Boolean) -> Unit = { _, _ -> },
+    /** 0.5.1 two-stage router (Qwen 0.5B parser + Kotlin dispatcher); null or a null result = rules + 1.5B. */
+    private val smartRouter: com.localagent.routing.SmartRouter? = null
 ) : IntentSink {
 
     /**
@@ -146,6 +148,23 @@ class ControlPlane(
                         return decide(validator.toAction(Validator.Raw(0, hit.tool, hit.args)), t, Decision.Source.RULE, t0)
                     }
                 }
+            }
+        }
+        // 2b. Smart router: 0.5B intent parser -> deterministic dispatcher. Unknown / low confidence falls through.
+        if (pendingClarify == null && smartRouter != null) {
+            val hit = runCatching { smartRouter.route(texts[0]) }.getOrElse {
+                if (it is kotlinx.coroutines.CancellationException) throw it
+                FridayLog.e("ROUTER", "smart router failed", it); null
+            }
+            when (hit) {
+                is FastResult.Reply -> { FridayLog.i("DECIDE", "ROUTER in ${ms(t0)} ms on \"${texts[0]}\""); return hit.text }
+                is FastResult.Tool -> {
+                    val tExec = System.currentTimeMillis()
+                    val reply = decide(validator.toAction(Validator.Raw(0, hit.tool, hit.args)), texts[0], Decision.Source.RULE, t0)
+                    FridayLog.i("ROUTER", "executor ${hit.tool} finished in ${System.currentTimeMillis() - tExec} ms, total ${ms(t0)} ms")
+                    return reply
+                }
+                null -> {}
             }
         }
         if (pendingClarify == null) {

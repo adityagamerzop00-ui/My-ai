@@ -129,6 +129,7 @@ class SettingsActivity : Activity() {
             addView(toggle("Remember conversations", f.memory) { on -> features.update { it.copy(memory = on) }; reschedule() })
             addView(toggle("Habit suggestions", f.habitSuggestions) { on -> features.update { it.copy(habitSuggestions = on) }; reschedule() })
             addView(toggle("Fast-path routing", f.fastPath) { on -> features.update { it.copy(fastPath = on) } })
+            addView(toggle("Smart router (Qwen 0.5B)", f.smartRouter) { on -> features.update { it.copy(smartRouter = on) } })
             addView(toggle("Workflows (experimental, restart Friday)", f.workflows) { on -> features.update { it.copy(workflows = on) } })
         })
 

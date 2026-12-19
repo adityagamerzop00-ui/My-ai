@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.1 — Two-stage smart router (versionCode 12)
+
+- **Smart router (stage A, intent parser):** Qwen2.5-0.5B-Instruct (official `Qwen/Qwen2.5-0.5B-Instruct-GGUF`, q4_k_m, 491 MB) runs as a second llama.cpp context and turns each command (English, Hindi, Hinglish) into one JSON intent: `action`, `params`, `route`, `negated`, `confidence`. Output is constrained by a GBNF grammar (exact key order, the nine allowed actions); anything that still fails to parse is treated as `unknown`. System prompt lives in `routing/IntentParser.SYSTEM_PROMPT`.
+- **Smart router (stage B, executor):** `routing/IntentDispatcher` is plain Kotlin. launch_app → open_app (AppCatalog via the validator), call → call, message → send_message, setting → toggle_setting (wifi, bluetooth, flashlight, DND, airplane, brightness), media_control → volume up/down/mute and play/pause/next/previous media keys (or search_media when a song is named), ui_action → back/home/recents/notifications/scroll/tap-by-text through the accessibility service, close_app → go Home after a confirmation. Tool calls go through the normal validator and confirmation gate; calls, messages, destructive taps and close always ask first (`ConfirmPrompt` / `ConfirmationGate`). Every command logs `ROUTER status=ok|failed|needs_confirm|fallback parse=… exec=… total=… ms`.
+- **Fallbacks:** `unknown`, confidence < 0.5, `query_gemini` / `cloud_gemini`, a parser timeout (3 s) or a missing parser all fall through to the existing rules and the 1.5B conversational model (0.4.2 rule kept: tools only for explicit device actions). No third model.
+- **Code-side safety:** only GGUFs whose file name contains "Instruct" are loaded (both models; base models are refused with a log line), and the 0.5B file must match its known SHA-256 (hashed once after download, then cached by size + mtime). A deterministic negation check (don't, do not, never, stay, keep, mat, band mat, rehne do, nahi, मत, नहीं, रहने दो…) blocks close/remove/delete intents even when the model outputs them.
+- **Memory:** the parser loads after the 1.5B warm-up only when the phone reports enough free RAM (model size + 400 MB) and is not in low-memory state; otherwise, or if loading fails, Friday logs it and keeps the 1.5B path.
+- **Settings:** Memory & automation › "Smart router (Qwen 0.5B)", on by default. Setup › AI brain now downloads the router model after the 1.5B ("Get router ›" when only the 1.5B is present).
+- **Tests:** JSON parsing (noise, braces in strings, garbage, low confidence, clamping) and the negation / model-name guards.
+
+### Simplified
+- `cloud_gemini` / `query_gemini` go to the on-device 1.5B chat; no cloud engine is wired yet.
+- "Close app" sends the user Home (Android doesn't let an assistant kill other apps), after a yes.
+- Turning the toggle on needs a Friday restart to load the parser; turning it off takes effect immediately (the parser stays in memory until restart).
+- The parser sees only the top speech transcript, not the alternatives.
+- Media control acts on the active media session / music stream, not on a named app.
+
 ## 0.5.0 — Security module, skills, memory, backups (versionCode 11)
 
 ### Security (Module 1)

@@ -13,6 +13,7 @@ data class Features(
     val speakerThreshold: Float = 0.85f,
     val bargeIn: Boolean = false,            // voice: talk over Friday to interrupt
     val fastPath: Boolean = true,            // routing: stage-1 lexical/embedding router before the LLM
+    val smartRouter: Boolean = true,         // routing 0.5.1: Qwen 0.5B intent parser + deterministic dispatcher
     val memory: Boolean = true,              // memory: keep conversation memories and consolidate them
     val habitSuggestions: Boolean = false,   // memory: time-of-day suggestions as notifications
     val autoBackup: Boolean = false,         // sync: daily encrypted backup
@@ -34,7 +35,7 @@ class FeatureStore private constructor(ctx: Context) {
         prefs.edit()
             .putBoolean("redact_logs", f.redactLogs).putBoolean("allow_lan", f.allowLan)
             .putBoolean("speaker_verify", f.speakerVerify).putFloat("speaker_threshold", f.speakerThreshold)
-            .putBoolean("barge_in", f.bargeIn).putBoolean("fast_path", f.fastPath)
+            .putBoolean("barge_in", f.bargeIn).putBoolean("fast_path", f.fastPath).putBoolean("smart_router", f.smartRouter)
             .putBoolean("memory", f.memory).putBoolean("habit_suggestions", f.habitSuggestions)
             .putBoolean("auto_backup", f.autoBackup).putBoolean("cloud_llm", f.cloudLlm)
             .putBoolean("workflows", f.workflows)
@@ -52,6 +53,7 @@ class FeatureStore private constructor(ctx: Context) {
             speakerThreshold = prefs.getFloat("speaker_threshold", d.speakerThreshold),
             bargeIn = prefs.getBoolean("barge_in", d.bargeIn),
             fastPath = prefs.getBoolean("fast_path", d.fastPath),
+            smartRouter = prefs.getBoolean("smart_router", d.smartRouter),
             memory = prefs.getBoolean("memory", d.memory),
             habitSuggestions = prefs.getBoolean("habit_suggestions", d.habitSuggestions),
             autoBackup = prefs.getBoolean("auto_backup", d.autoBackup),

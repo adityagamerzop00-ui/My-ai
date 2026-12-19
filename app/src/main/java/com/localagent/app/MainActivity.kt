@@ -187,6 +187,7 @@ class MainActivity : Activity() {
         a11yState.text = if (a11yEnabled()) "✓ On" else "Turn on ›"
         if (!downloading) brainState.text = when {
             !LlamaEngine.cpuSupported() -> "Not supported"
+            ModelStore.isReady(this) && !ModelStore.isReady(this, ModelStore.QWEN_0_5B) -> "Get router ›"
             ModelStore.isReady(this) -> "✓ Ready"
             else -> "Download ›"
         }
@@ -195,11 +196,15 @@ class MainActivity : Activity() {
 
     private fun downloadModel() {
         if (!LlamaEngine.cpuSupported()) { messageText.text = "This phone's CPU is too old for the AI brain. Simple commands still work."; return }
-        if (downloading || ModelStore.isReady(this)) { refreshSetup(); return }
+        if (downloading || (ModelStore.isReady(this) && ModelStore.isReady(this, ModelStore.QWEN_0_5B))) { refreshSetup(); return }
         downloading = true
         messageText.text = "Downloading on Wi-Fi is best. Keep the app open."
         Thread {
-            val err = runCatching { ModelStore.download(this) { pct -> runOnUiThread { brainState.text = "$pct%" } } }.exceptionOrNull()?.message
+            val err = runCatching {
+                if (!ModelStore.isReady(this)) ModelStore.download(this) { pct -> runOnUiThread { brainState.text = "$pct%" } }
+                if (!ModelStore.isReady(this, ModelStore.QWEN_0_5B))
+                    ModelStore.download(this, ModelStore.QWEN_0_5B) { pct -> runOnUiThread { brainState.text = "Router $pct%" } }
+            }.exceptionOrNull()?.message
             downloading = false
             runOnUiThread {
                 messageText.text = err ?: if (VoiceStatus.mode.value != VoiceStatus.Mode.OFF) "AI brain ready. Put Friday to sleep and wake it again to use it." else "AI brain ready."

@@ -47,3 +47,8 @@ Also done: FeatureStore (module toggles), FridayCore (singletons), Action.RunSki
 - Enforce speaker verification on voice "yes" (needs a short mic capture after STT releases the mic).
 - Wire FallbackChain into ActionExecutor; cloud engine choice (ProviderLlmEngine) in AgentService; PiiRedactor in FridayLog.
 - MiniLM embedder; default assets/manifests/*.json; unit tests for the new modules.
+
+## 0.5.1 (2026-12-19) — smart router
+- `routing/IntentParser.kt` (prompt, GBNF, JSON parse, NegationGuard, ModelGuard; pure Kotlin, tested in `test/.../routing/IntentParserTest.kt`), `routing/SmartRouter.kt` (SmartRouter + IntentDispatcher, tag ROUTER).
+- ControlPlane: stage1 fastPath -> smartRouter -> rules -> 1.5B. AgentService loads the 0.5B after the 1.5B warm-up (`loadParser`, RAM check, SHA check via `ModelStore.rejectReason`).
+- Feature flag `smartRouter` (pref `smart_router`, default on). CI: workflow_dispatch on branch friday-0.5.1-router.

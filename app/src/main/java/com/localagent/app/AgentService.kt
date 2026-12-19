@@ -47,6 +47,25 @@ class AgentService : Service() {
     private var tts: PiperTts? = null
     @Volatile private var homeCity: String? = null
     private var llmRef: LlmEngine? = null
+    @Volatile private var parserRef: LlamaEngine? = null
+
+    /** Loads the Qwen 0.5B intent parser; any failure leaves the 1.5B path in charge (logged). */
+    private suspend fun loadParser() {
+        val m = ModelStore.QWEN_0_5B
+        if (!ModelStore.isReady(this, m)) { FridayLog.i("ROUTER", "parser model not downloaded, using 1.5B path"); return }
+        val reject = withContext(Dispatchers.IO) { runCatching { ModelStore.rejectReason(this@AgentService, m) }.getOrElse { "check failed: ${it.message}" } }
+        if (reject != null) { FridayLog.e("ROUTER", "parser refused: $reject"); return }
+        val am = getSystemService(android.app.ActivityManager::class.java)
+        val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+        val needMb = m.bytes / (1 shl 20) + 400
+        val availMb = mi.availMem / (1 shl 20)
+        if (mi.lowMemory || availMb < needMb) { FridayLog.w("ROUTER", "parser not loaded: ${availMb} MB free, need ${needMb} MB; using 1.5B path"); return }
+        val e = LlamaEngine(ModelStore.file(this, m), nCtx = 1024)
+        val t0 = System.currentTimeMillis()
+        runCatching { e.warmUp(com.localagent.routing.IntentParser.prompt("hello")); parserRef = e }
+            .onSuccess { FridayLog.i("ROUTER", "parser loaded in ${System.currentTimeMillis() - t0} ms (${availMb} MB free before)") }
+            .onFailure { if (it is CancellationException) throw it; e.unload(); FridayLog.e("ROUTER", "parser load failed, falling back to 1.5B path", it) }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -105,8 +124,15 @@ class AgentService : Service() {
         scheduleWorkers(features.current)
         scope.launch { runCatching { core.syncKnowledge() }.onFailure { FridayLog.w("DATA", "knowledge sync failed: ${it.message}") } }
 
+        val mainReject = if (ModelStore.isReady(this)) com.localagent.routing.ModelGuard.isInstruct(ModelStore.file(this).name)
+            .let { if (it) null else "${ModelStore.file(this).name} is not an Instruct model, refusing to load" } else null
+        mainReject?.let { FridayLog.e("ROUTER", it) }
         val llm: LlmEngine =
-            if (ModelStore.isReady(this) && LlamaEngine.cpuSupported()) LlamaEngine(ModelStore.file(this)) else StubLlmEngine()
+            if (ModelStore.isReady(this) && LlamaEngine.cpuSupported() && mainReject == null) LlamaEngine(ModelStore.file(this)) else StubLlmEngine()
+        // 0.5.1 smart router: the 0.5B parser is a second llama.cpp context, loaded after the 1.5B only if memory allows.
+        val smart = com.localagent.routing.SmartRouter(parser = { parserRef },
+            dispatcher = com.localagent.routing.IntentDispatcher(this),
+            enabled = { features.current.smartRouter })
         val control = ControlPlane(
             llm = llm,
             llmTimeoutMs = 10_000,
@@ -114,6 +140,7 @@ class AgentService : Service() {
             executor = executor,
             security = speakerSecurity(),
             fastPath = router,
+            smartRouter = smart,
             onExecuted = { action, ok ->
                 if (ok && features.current.memory) core.habits.record(action::class.simpleName ?: "action", action.toString().take(60))
             },
@@ -128,6 +155,7 @@ class AgentService : Service() {
             // Load weights and cache the system prompt now, so the first command doesn't wait on it.
             runCatching { llm.warmUp(PromptBuilder().build(PromptBuilder.Ctx(transcripts = listOf("hello")))) }
                 .onFailure { VoiceStatus.message.value = "Language model failed to load: ${it.message}"; status(VoiceStatus.message.value) }
+            if (features.current.smartRouter) loadParser()
         }
         llmRef = llm
 
@@ -254,7 +282,7 @@ class AgentService : Service() {
     override fun onDestroy() {
         FridayLog.i("APP", "service stopped")
         com.localagent.security.ConfirmPrompt.announcer = null
-        watcher?.stop(); llmRef?.unload(); loop?.stop(); tts?.release(); scope.cancel()
+        watcher?.stop(); llmRef?.unload(); parserRef?.unload(); loop?.stop(); tts?.release(); scope.cancel()
         VoiceStatus.reset()
         super.onDestroy()
     }

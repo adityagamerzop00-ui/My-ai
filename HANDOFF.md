@@ -33,7 +33,28 @@ Also done: FeatureStore (module toggles), FridayCore (singletons), Action.RunSki
 - Run 50457266150 (wip 3e51af8): 2 errors, fixed (Embedder `ushr` on UInt -> shr; ControlPlane fastPath smart cast).
 
 - Run 50457602563 (wip 035fd05): green (unit tests + release APK).
-- 0.5.0 squashed onto main as one commit on top of 3c619e1.
+- 0.5.0 squash (66f070d, parent 3c619e1, local only) was NOT pushed: origin/main is no longer 3c619e1.
+
+## BLOCKER: main moved (not pushed, nothing forced)
+origin/main = cb49df7 "Merge pull request #2 from feat/modules" (merged 2026-12-18 12:34 IST) = 7c6bcd8
+"Friday 0.5.0 (Module 1): Keystore keys, vault, SQLCipher, voice check, confirmation gate, SSRF guard, log redaction".
+It is a second, different implementation of the security module (also versionCode 10 / 0.5.0):
+- its ConfirmationGate is a pure classifier (`classify(action, transcript): Level`, spoken challenge words/numbers),
+  ours is a stateful pending-request gate (`ask/current/approve/cancel/answerFromUi/pending`) used by ControlPlane,
+  FastPathRouter, SkillExecutor and MainActivity's Yes/No row.
+- SecretVault differs (KEY_PREFIX + bytes API), SpeakerVerifier differs, plus SpeakerGate, SsrfGuard, KeystoreKeys,
+  DbCrypto (SQLCipher on AgentDatabase), SecuritySection/SecurityPrompts in Settings, FridayLog redaction, 4 unit tests.
+Cherry-picking 66f070d onto cb49df7 gives 8 conflicted files (12 hunks): CHANGELOG.md, app/build.gradle.kts,
+AgentService.kt, ControlPlane.kt, security/ConfirmationGate.kt, security/SecretVault.kt, security/SpeakerVerifier.kt,
+res/xml/network_security_config.xml.
+
+Decision needed (owner): which security module wins.
+- Option A (recommended): keep main's security module (it has tests, SQLCipher, log redaction, voice check) and port
+  our callers to it: rename our gate to e.g. `security/PendingConfirmation.kt` (ask/approve/cancel/pending) and use
+  main's `ConfirmationGate.classify` for the risk decision; use main's SecretVault API (same put/get/names); drop our
+  SpeakerVerifier/VoicePrint in favour of main's; keep main's network_security_config and build.gradle (sqlcipher).
+- Option B: keep ours and revert/replace main's Module 1 files (loses its tests and SQLCipher).
+Then: rebase branch on cb49df7, resolve, dispatch CI (workflow_dispatch on the branch works), squash onto main.
 
 ## Next steps (0.5.x)
 - Enforce speaker verification on voice "yes" (needs a short mic capture after STT releases the mic).

@@ -1,0 +1,90 @@
+ELECTRICITY AND ELECTRONICS BASICS
+
+WHAT ELECTRICITY IS
+Electricity is the movement or presence of electric charge.
+Electrons carry negative charge and protons carry positive charge.
+Opposite charges attract and like charges repel.
+Static electricity is charge that builds up on a surface, like the shock from a doorknob or a balloon sticking to hair.
+Current electricity is a steady flow of charge through a conductor, like a wire.
+
+THE THREE KEY QUANTITIES
+Voltage (V, measured in volts) is the electrical push, the pressure that drives charge around a circuit.
+Current (I, measured in amperes or amps) is how much charge flows per second.
+Resistance (R, measured in ohms) is how much a material opposes the flow.
+A water analogy helps: voltage is water pressure, current is the flow rate, and resistance is how narrow the pipe is.
+
+OHM'S LAW
+Voltage equals current times resistance: V = I x R.
+So current equals voltage divided by resistance: I = V / R.
+Example: a 12 volt battery across a 4 ohm resistor drives 3 amps.
+
+POWER AND ENERGY
+Power (watts) equals voltage times current: P = V x I.
+A 230 volt kettle drawing 8.7 amps uses about 2000 watts (2 kW).
+Energy used equals power times time. Electricity is billed in kilowatt hours (kWh), often called units in India.
+Example: a 1500 watt heater used for 2 hours uses 3 kWh, or 3 units.
+A 10 watt LED bulb running 10 hours uses 0.1 kWh.
+
+CONDUCTORS AND INSULATORS
+Conductors let current flow easily: copper, aluminium, silver, gold, salt water, and the human body.
+Insulators block current: rubber, plastic, glass, dry wood, ceramic.
+Semiconductors, like silicon, are in between and can be controlled. They are the foundation of modern electronics.
+
+CIRCUITS
+A circuit is a closed loop that lets current flow from a source, through components, and back.
+If the loop is broken (an open circuit), nothing flows. A switch works by opening and closing the loop.
+A short circuit is an unintended low resistance path. It causes a huge current that can overheat wires and start fires.
+Series circuit: components in one line. The same current flows through each. If one part fails, everything stops, like old style fairy lights.
+Parallel circuit: components on separate branches. Each gets the full voltage, and one failing does not stop the others. House wiring is parallel.
+
+AC AND DC
+Direct current (DC) flows one way. Batteries, solar panels and phone chargers' outputs are DC.
+Alternating current (AC) reverses direction many times a second. Home mains supply is AC.
+India and most of Europe use about 230 volts at 50 hertz. The USA and Canada use about 120 volts at 60 hertz.
+AC is used for power grids because transformers can easily step its voltage up for long distance transmission (less energy lost) and down for safe home use.
+Chargers and adapters convert AC from the wall to low voltage DC for devices.
+
+MAGNETISM AND ELECTRICITY
+Electricity and magnetism are linked.
+A current in a wire creates a magnetic field. Coiling the wire makes an electromagnet.
+Moving a magnet near a coil creates a current. This is electromagnetic induction, discovered by Michael Faraday in 1831.
+Generators use induction to turn motion into electricity. Motors do the reverse, turning electricity into motion.
+Most power stations, whether coal, gas, hydro, nuclear or wind, spin a generator. Solar panels are the main exception: they turn light directly into electricity.
+
+COMMON ELECTRONIC COMPONENTS
+Resistor: limits current. Colored bands show its value.
+Capacitor: stores and releases charge quickly. Used for smoothing power and timing.
+Diode: lets current flow in only one direction.
+LED (light emitting diode): a diode that gives off light. Far more efficient than old filament bulbs. The long leg is usually positive.
+Transistor: a tiny electronic switch or amplifier. Modern chips contain billions of them.
+Integrated circuit (chip): many components built onto one piece of silicon.
+Sensors: convert things like light, heat or motion into electrical signals.
+
+DIGITAL ELECTRONICS
+Digital circuits work with two states, on and off, written as 1 and 0.
+Each 1 or 0 is a bit. Eight bits make a byte.
+Logic gates (AND, OR, NOT) combine bits to make decisions. Billions of these make up a computer's processor.
+
+HOME ELECTRICAL SAFETY
+Fuses and circuit breakers cut power when current gets too high, protecting wires from overheating.
+An RCD or RCCB (in the US, a GFCI) cuts power within a fraction of a second if current leaks to earth, for example through a person. It can prevent fatal shocks.
+The earth (ground) wire gives fault current a safe path.
+In India, older wiring commonly uses red for live, black for neutral and green for earth. Newer standards use brown for live, blue for neutral and green with yellow for earth. Always confirm with a tester rather than trusting colors.
+Never touch switches or appliances with wet hands.
+Do not overload a socket with many high power devices through extension boards.
+Switch off at the main and use an insulated tester before doing any wiring. Hire a licensed electrician for anything beyond simple tasks.
+If someone is being shocked, do not touch them. Switch off the power first or push them away using a dry non conducting object like a wooden stick.
+Currents as small as a few tens of milliamps through the chest can be deadly, so mains voltage must always be respected.
+
+BATTERY BASICS
+A battery turns stored chemical energy into DC electricity.
+Capacity is often given in milliamp hours (mAh). A 5000 mAh battery could supply 500 milliamps for about 10 hours, in theory.
+For comparing different voltages, watt hours (Wh) is a better measure: Wh equals volts times amp hours.
+Batteries in series add their voltages. Batteries in parallel add their capacity.
+
+QUICK FORMULAS
+V = I x R
+P = V x I
+P = I squared x R
+Energy (kWh) = power (kW) x hours
+Cost = kWh x price per unit

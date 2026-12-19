@@ -1,0 +1,140 @@
+CYBERSECURITY BASICS FOR WEBSITES AND ACCOUNTS
+
+THE CORE IDEA
+Security is about protecting three things, often called the CIA triad:
+Confidentiality: only the right people can see the data.
+Integrity: the data is not changed without permission.
+Availability: the system works when people need it.
+
+PART ONE: PROTECTING YOUR ACCOUNTS
+
+PASSWORDS
+Use a different password for every account.
+If one site is breached, attackers try the same email and password on other sites.
+This is called credential stuffing.
+Length matters more than complexity. A long passphrase of several random words is strong.
+Use a password manager to create and store passwords.
+Examples: Bitwarden, 1Password, KeePassXC, and the managers built into
+Apple, Google and major browsers.
+Never share passwords by chat or email.
+
+TWO FACTOR AUTHENTICATION (2FA)
+2FA asks for a second proof besides your password.
+Options from strongest to weakest:
+Passkeys and hardware security keys (such as YubiKey): resist phishing.
+Authenticator apps (Google Authenticator, Microsoft Authenticator, Aegis, Authy):
+6 digit codes that change every 30 seconds.
+SMS codes: better than nothing, but vulnerable to SIM swap attacks.
+Turn on 2FA first for email, banking, cloud storage, domain registrar,
+hosting provider, GitHub and social media.
+Save backup codes somewhere safe and offline.
+
+PASSKEYS
+A passkey is a newer way to sign in without a password.
+It uses a key pair stored on your device, unlocked by fingerprint, face or PIN.
+Passkeys only work on the real website, so they protect against phishing.
+
+PHISHING
+Phishing is a fake message or website that tricks you into giving up
+passwords, codes or money.
+Warning signs:
+Urgency or threats, such as "your account will be closed today".
+A sender address or link domain that is slightly wrong.
+Requests for a password, OTP or payment.
+Safe habits:
+Do not click login links in messages. Type the site address yourself or use a bookmark.
+Never share an OTP with anyone. Real companies do not ask for it.
+Check the domain in the address bar before typing a password.
+
+YOUR EMAIL IS THE MASTER KEY
+Most password resets go to email. If someone controls your email,
+they can take over many other accounts.
+Protect it with a strong unique password and strong 2FA.
+Check its recovery phone and recovery email are current.
+
+DEVICE HYGIENE
+Install system and app updates promptly. Many attacks use known, already fixed bugs.
+Use a screen lock.
+Install apps only from official stores.
+Be careful on public Wi-Fi. HTTPS protects most traffic, but avoid
+sensitive tasks on unknown networks when you can.
+Check sites like haveibeenpwned.com to see if your email appeared in known breaches.
+
+PART TWO: PROTECTING A WEBSITE
+
+USE HTTPS EVERYWHERE
+Get a free certificate from Let's Encrypt.
+Redirect all HTTP traffic to HTTPS.
+Consider the HSTS header, which tells browsers to always use HTTPS.
+
+KEEP SOFTWARE UPDATED
+Update the server operating system, nginx, language runtimes,
+frameworks, plugins and themes.
+Outdated plugins are a very common way websites get hacked, especially on WordPress.
+Remove plugins and packages you do not use.
+Tools such as npm audit, pip-audit and GitHub Dependabot report known vulnerable packages.
+
+THE OWASP TOP 10
+OWASP (Open Worldwide Application Security Project) publishes a list
+of the most critical web application risks. Key ones to understand:
+Broken access control: users reach data or actions they should not.
+Always check permissions on the server for every request.
+Injection, including SQL injection: user input changes a query or command.
+Use parameterized queries and never pass raw input to a shell.
+Cross-site scripting (XSS): attacker script runs in other users' browsers.
+Escape output, avoid inserting raw HTML from users, use a Content Security Policy.
+Security misconfiguration: debug mode on, default passwords, open admin panels.
+Vulnerable and outdated components: old libraries with known bugs.
+Authentication failures: weak passwords allowed, no rate limiting on login.
+
+INPUT AND OUTPUT
+Validate all input on the server, even if the browser already checked it.
+Browser checks can be skipped by an attacker.
+Limit file uploads by type and size, and do not let uploaded files run as code.
+
+PASSWORD STORAGE ON YOUR SITE
+Never store plain text passwords.
+Hash them with a slow, salted algorithm: Argon2, bcrypt or scrypt.
+Do not use plain MD5 or SHA-1 for passwords.
+
+COOKIES AND SESSIONS
+Set session cookies with Secure (HTTPS only), HttpOnly (JavaScript cannot read them)
+and SameSite (helps block cross-site request forgery).
+Log users out after inactivity on sensitive sites.
+
+SECRETS
+Keep API keys and database passwords in environment variables or a secrets manager.
+Never commit them to Git. Add .env to .gitignore.
+If a secret leaks, revoke it and create a new one right away.
+
+SERVER HARDENING
+Use SSH keys and disable password login and root login.
+Turn on a firewall such as ufw and open only needed ports, usually 22, 80 and 443.
+Do not expose database ports to the internet.
+Use fail2ban to block repeated failed logins.
+Run apps as a limited user, not root.
+
+BACKUPS
+Follow the 3-2-1 rule: 3 copies of data, on 2 different types of storage,
+with 1 copy off site.
+Test restoring from backup. An untested backup may not work.
+
+LOGGING AND MONITORING
+Keep access and error logs.
+Use uptime monitoring so you know quickly when the site goes down.
+Watch for unusual spikes in traffic or failed logins.
+
+IF YOU ARE HACKED
+1. Stay calm and take the site offline or into maintenance mode if needed.
+2. Change all passwords and revoke API keys and tokens.
+3. Find how the attacker got in, using logs.
+4. Restore from a clean backup taken before the attack.
+5. Patch the weakness and update everything.
+6. Tell affected users if their data was exposed, and follow local law.
+
+COMMON MISTAKES
+Reusing passwords across sites.
+Relying only on SMS for 2FA on important accounts.
+Trusting browser side validation alone.
+Committing secrets to public repositories.
+Having no backups, or backups stored only on the same server.

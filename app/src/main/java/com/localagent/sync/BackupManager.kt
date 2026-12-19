@@ -34,7 +34,8 @@ class BackupManager(
     suspend fun export(appVersion: String): ByteArray {
         val o = JSONObject().put("format", 1).put("app", appVersion).put("createdHlc", hlc.nowString()).put("node", hlc.node)
         o.put("memories", JSONArray(db.memories().all().map(::memJson)))
-        o.put("knowledge", JSONArray(db.knowledge().all().map(::kJson)))
+        // Bundled knowledge ships with the app (re-imported per version), so backups only carry the user's own items.
+        o.put("knowledge", JSONArray(db.knowledge().exceptSource(com.localagent.app.FridayCore.BUNDLED_SOURCE).map(::kJson)))
         o.put("habitStats", JSONArray(db.habitStats().all().map {
             JSONObject().put("actionKey", it.actionKey).put("hour", it.hour).put("count", it.count).put("label", it.label).put("updatedHlc", it.updatedHlc)
         }))

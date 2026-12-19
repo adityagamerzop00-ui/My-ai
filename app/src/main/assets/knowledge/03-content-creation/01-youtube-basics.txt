@@ -1,0 +1,115 @@
+YOUTUBE CHANNEL BASICS AND ALGORITHM SIGNALS
+
+WHAT THIS FILE COVERS
+How a YouTube channel is set up, how YouTube decides which videos to show to
+people, and what the main numbers in YouTube Studio mean. The key signals are
+click-through rate (CTR), retention, and watch time.
+
+HOW YOUTUBE THINKS ABOUT RECOMMENDATIONS
+YouTube has said many times that its recommendation system does not "push"
+channels. It tries to match each viewer with videos that viewer is likely to
+watch and enjoy. The system follows the audience, not the creator.
+This means a video is not judged in one single way. It is tested with small
+groups of viewers, and if those viewers click and keep watching, it is shown
+to more similar viewers.
+YouTube also uses satisfaction signals. These include likes, dislikes, "not
+interested" clicks, surveys shown to viewers, shares, and whether people come
+back to the channel later.
+There is no secret trick that beats this system. The practical goal is simple:
+make a video the right people want to click, and then make it worth watching
+to the end.
+
+WHERE VIEWS COME FROM
+YouTube Studio shows traffic sources. The main ones are:
+Browse features. The home page and subscription feed.
+Suggested videos. The list next to or below another video.
+YouTube search. People typing a query.
+Shorts feed. The vertical swipe feed.
+External. Links from websites, WhatsApp, social media and so on.
+Channel pages, playlists, notifications and direct or unknown traffic.
+For most growing channels, browse and suggested become the biggest sources
+over time. Search is strong for tutorials and how-to content.
+
+CLICK-THROUGH RATE (CTR)
+CTR is the share of thumbnail impressions that turned into views. If your
+thumbnail was shown 1,000 times and 50 people clicked, CTR is 5 percent.
+An impression only counts when the thumbnail was actually visible on screen
+for a short time, as defined by YouTube.
+CTR is a packaging signal. It tells you whether the title and thumbnail make
+people curious.
+Important points:
+CTR usually drops as a video is shown to wider, colder audiences. A falling
+CTR on a growing video is normal.
+CTR differs a lot by niche, by traffic source and by device. There is no
+universal "good" number. Compare a video against your own channel's typical
+range.
+High CTR with very low retention can mean the title or thumbnail promised
+something the video did not deliver. That hurts long term.
+
+AUDIENCE RETENTION
+Retention shows how much of the video people watch. YouTube Studio shows
+average view duration, average percentage viewed, and a retention graph across
+the video timeline.
+The graph is one of the most useful tools a creator has.
+A sharp drop in the first 30 seconds usually means a slow or confusing intro,
+or a mismatch with the title.
+A slow, steady slope is normal. Every video loses some viewers over time.
+A bump up means people rewound or rewatched that part. It was interesting or
+unclear.
+A sudden dip in the middle often marks a boring section, a long sponsor read,
+or a moment where the topic changed.
+Studio also shows "key moments for audience retention", including the intro,
+top moments, and spikes and dips. Use these to learn what works.
+Relative retention compares your video with other YouTube videos of similar
+length. It helps you judge whether a drop is normal or a real problem.
+
+WATCH TIME
+Watch time is the total time people spent watching your videos. It combines
+how many views you get and how long each view lasts.
+Watch time matters because YouTube wants people to spend time on the platform
+and be satisfied. A video that holds attention and leads people to watch more
+videos (session time) is valuable.
+Watch time hours on public long videos also count toward the YouTube Partner
+Program requirement. Shorts views are counted separately.
+
+SETTING UP A CHANNEL PROPERLY
+Choose a clear channel name that is easy to say, spell and search.
+Write a channel description that says what the channel is about and who it is
+for, using words people search for.
+Add a profile picture that is readable when tiny, and a banner that looks good
+on phone and TV.
+Verify the account with a phone number. This unlocks intermediate features
+such as custom thumbnails and longer uploads.
+Set a channel trailer for non-subscribers, and use featured sections on the
+home tab.
+Organise videos into playlists by topic or series. Playlists help viewers
+binge and help YouTube understand your topics.
+Turn on the right default upload settings, such as category, language and
+description template, so each upload is faster.
+
+THE NICHE QUESTION
+A focused channel is easier for YouTube to match with the right audience. If
+one video is a gaming tutorial and the next is a cooking vlog, the audiences
+do not overlap, and each new video starts from zero.
+Focus does not mean one tiny topic forever. It means a clear promise to a
+clear viewer, for example "Free Fire tips for mobile players" or "simple
+coding projects in Hindi". You can expand once you have a core audience.
+
+COMMON MYTHS
+"Deleting a low performing video helps the channel." Generally not needed.
+YouTube judges each video on how its viewers respond.
+"Uploading at an exact magic time is critical." Timing helps a little for
+first hours, but good videos keep getting shown for a long time.
+"Asking for likes tricks the algorithm." Engagement helps a little, but watch
+behaviour and satisfaction matter more.
+"Tags are the main ranking factor." YouTube says tags play a minimal role,
+mostly for common misspellings.
+
+QUICK CHECKLIST
+Is the video for a specific viewer?
+Would that viewer click this title and thumbnail?
+Does the first 30 seconds confirm the promise?
+Is there a reason to keep watching to the end?
+Does the end point to another video on the channel?
+After a week, check CTR, retention graph and traffic sources, and write down
+one lesson for the next video.

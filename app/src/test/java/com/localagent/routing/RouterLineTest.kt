@@ -8,7 +8,7 @@ import org.junit.Test
 class RouterLineTest {
     @Test fun formatsSmartRouterHit() {
         val l = RouterLine("open youtube", RouterLog.Model.QWEN_05B, "launch_app", "local", RouterLog.Status.ok, 0.9, 412, 38, null)
-        assertEquals("ROUTER cmd=\"open youtube\" model=Qwen 0.5B action=launch_app route=local status=ok conf=0.90 " +
+        assertEquals("ROUTER cmd=\"open youtube\" model=qwen_0.5b action=launch_app route=local status=ok conf=0.90 " +
             "parse_ms=412 exec_ms=38 reason=-", l.full())
     }
 
@@ -26,7 +26,7 @@ class RouterLineTest {
         t.parseMs = 300; t.conf = 0.3
         t.fallback("low_conf")
         t.model = RouterLog.Model.QWEN_15B; t.route = "local"
-        assertEquals("cmd=\"what is the capital of france\" model=Qwen 1.5B action=chat route=local status=fallback conf=0.30 " +
+        assertEquals("cmd=\"what is the capital of france\" model=qwen_1.5b action=chat route=local status=fallback conf=0.30 " +
             "parse_ms=300 exec_ms=0 reason=low_conf", t.take())
         assertNull("emits once", t.take())
     }

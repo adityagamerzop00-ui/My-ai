@@ -1,0 +1,96 @@
+HOW THE SCIENTIFIC METHOD WORKS AND SPOTTING MISINFORMATION
+
+WHAT SCIENCE IS
+Science is a method for learning about the natural world by testing ideas against evidence.
+Its strength is that it corrects itself. Ideas that fail tests are revised or dropped.
+Science does not deal in absolute proof. It builds confidence based on how strong and consistent the evidence is.
+
+THE STEPS OF THE SCIENTIFIC METHOD
+Observe: notice something interesting. Plants by the window grow taller.
+Ask a question: does more light make plants grow taller?
+Form a hypothesis: a testable prediction. Plants with more light will grow taller.
+Test it with an experiment: grow identical plants under different light, keeping everything else the same.
+Analyze the data: measure, compare, and use statistics to check whether differences are larger than chance.
+Draw a conclusion: does the evidence support or contradict the hypothesis?
+Share and repeat: publish so others can check the work and try to repeat it.
+Real science is messier and often loops back, but these ideas remain at its core.
+
+KEY IDEAS IN EXPERIMENTS
+Independent variable: what you change on purpose (amount of light).
+Dependent variable: what you measure (plant height).
+Controlled variables: things kept the same (water, soil, seed type).
+Control group: a group that does not get the treatment, used for comparison.
+Randomization: assigning subjects to groups by chance, so hidden differences even out.
+Blinding: participants do not know which group they are in. In double blind studies the researchers do not know either. This prevents expectations from shaping results.
+Placebo: a dummy treatment. People often feel better just from believing they are treated, so new medicines must beat a placebo.
+Sample size: bigger studies are less affected by chance.
+Replication: a result is more trustworthy when independent teams get the same result.
+
+HYPOTHESIS, THEORY AND LAW
+A hypothesis is a testable idea.
+A scientific theory is a well tested explanation backed by a large body of evidence, such as the theory of evolution, germ theory, or the theory of gravity. It is not a guess.
+A scientific law describes what happens, often as a formula, such as Newton's law of gravitation. It does not always explain why.
+Falsifiability: a scientific claim must be something that evidence could, in principle, prove wrong. A claim that fits every possible outcome is not scientific.
+
+PEER REVIEW
+Before publication in a journal, experts check a study's methods and reasoning.
+Peer review catches many errors but is not perfect. A single study is a starting point, not the final word.
+
+HIERARCHY OF EVIDENCE (ROUGHLY STRONGEST TO WEAKEST)
+Systematic reviews and meta analyses that combine many good studies.
+Randomized controlled trials.
+Cohort and case control studies, which observe people over time.
+Case reports and small studies.
+Expert opinion without data.
+Personal stories and anecdotes.
+
+SCIENTIFIC CONSENSUS
+Consensus is when most experts in a field agree because the evidence points strongly one way.
+Examples include that vaccines are safe and effective for the vast majority of people, that Earth is about 4.5 billion years old, and that humans are causing current climate change.
+A single dissenting expert does not overturn consensus. New evidence can, through the same careful process.
+
+WHAT MISINFORMATION IS
+Misinformation is false or misleading information shared without intent to deceive.
+Disinformation is false information spread deliberately.
+Both spread fast online because surprising or angry content gets more shares.
+
+RED FLAGS OF MISINFORMATION
+Strong emotional language designed to make you angry or afraid.
+Claims of a miracle cure, a secret they do not want you to know, or one weird trick.
+No named source, or a vague source like scientists say or a doctor friend.
+Screenshots of headlines without links to the original article.
+Old photos or videos reused out of context.
+A source that sells a product connected to the claim.
+Pressure to share urgently: forward this to everyone.
+Numbers with no context, or statistics that sound too neat.
+A single study presented as proof, especially on animals or in a lab dish.
+Conspiracy framing where any lack of evidence is treated as proof of a cover up.
+
+HOW TO CHECK A CLAIM: SIMPLE STEPS
+Stop. Pause before sharing, especially if a post makes you feel strongly.
+Investigate the source. Who made it? What is their expertise and motive? Check their about page.
+Find better coverage. Search the claim and see what established news outlets and fact checkers say.
+Trace to the original. Find the actual study, report or full video, and check it says what the post claims.
+These four steps are known as the SIFT method, developed by digital literacy expert Mike Caulfield.
+Lateral reading: open new tabs to learn about a source, instead of only reading the source itself.
+Reverse image search with Google Lens or TinEye shows where a photo first appeared.
+
+USEFUL FACT CHECKING SOURCES
+International: Reuters Fact Check, AP Fact Check, AFP Fact Check, Snopes, Full Fact.
+India: Alt News, BOOM, Factly, and PIB Fact Check for claims about the central government.
+Health: World Health Organization, national health ministries, and major medical journals.
+Look for fact checkers that are signatories of the International Fact Checking Network.
+
+AI GENERATED CONTENT
+AI can now produce realistic fake images, voices and videos, called deepfakes.
+Warning signs include odd hands or text in images, mismatched lip movement, unnatural lighting, and robotic voice rhythm, but good fakes may show none of these.
+Treat shocking clips of public figures with caution until reliable outlets confirm them.
+Scammers clone voices of family members to ask for urgent money. Verify by calling back on a known number.
+
+THINKING TRAPS TO KNOW
+Confirmation bias: noticing only evidence that supports what we already believe.
+Appeal to nature: assuming natural means safe. Many natural things are poisonous.
+Appeal to authority: trusting a claim because a celebrity or an expert in a different field said it.
+Correlation is not causation.
+Survivorship bias: hearing only from those who succeeded.
+False balance: presenting a fringe view as equal to strong consensus.

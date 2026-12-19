@@ -1,0 +1,94 @@
+CHEMISTRY BASICS
+
+WHAT CHEMISTRY IS
+Chemistry is the study of substances: what they are made of, how they behave, and how they change into other substances.
+Cooking, rusting, burning, digestion, and cleaning are all chemistry.
+
+ATOMS
+An atom is the smallest unit of a chemical element.
+It has a tiny dense center called the nucleus, made of protons (positive charge) and neutrons (no charge).
+Electrons (negative charge) move around the nucleus in regions called shells or orbitals.
+The number of protons is the atomic number, and it decides which element the atom is.
+Carbon always has 6 protons. Oxygen always has 8.
+Atoms of the same element with different numbers of neutrons are called isotopes. Carbon 14 is a radioactive isotope used for dating old organic material.
+
+ELEMENTS AND THE PERIODIC TABLE
+An element is a pure substance made of one kind of atom.
+There are 118 known elements. About 94 occur naturally.
+The periodic table arranges them by atomic number.
+Rows are called periods. Columns are called groups.
+Elements in the same group behave in similar ways because they have similar outer electrons.
+Group 1 (alkali metals like sodium and potassium) react strongly with water.
+Group 17 (halogens like chlorine and fluorine) are very reactive non metals.
+Group 18 (noble gases like helium, neon and argon) barely react at all.
+Most elements are metals. Metals usually shine, conduct electricity and heat, and can be bent or drawn into wire.
+
+COMMON ELEMENT SYMBOLS
+H hydrogen, He helium, C carbon, N nitrogen, O oxygen, Na sodium, Mg magnesium, Al aluminium, Si silicon, P phosphorus, S sulfur, Cl chlorine, K potassium, Ca calcium, Fe iron, Cu copper, Zn zinc, Ag silver, Au gold, Hg mercury, Pb lead, U uranium.
+
+MOLECULES AND COMPOUNDS
+A molecule is two or more atoms joined together.
+A compound is a substance made of two or more different elements chemically bonded in a fixed ratio.
+Water is H2O: two hydrogen atoms and one oxygen atom.
+Carbon dioxide is CO2. Table salt is NaCl. Methane is CH4. Glucose is C6H12O6.
+A compound usually behaves very differently from its elements. Sodium is a dangerous metal and chlorine is a poisonous gas, but together they make table salt.
+
+CHEMICAL BONDS
+Ionic bonds form when one atom gives electrons to another, creating charged ions that attract. Salt is an example.
+Covalent bonds form when atoms share electrons. Water and most molecules in living things use covalent bonds.
+Metallic bonds hold metal atoms together in a sea of shared electrons, which is why metals conduct electricity.
+
+STATES OF MATTER
+Solid: fixed shape and volume. Particles vibrate in place.
+Liquid: fixed volume but takes the shape of its container.
+Gas: no fixed shape or volume. Particles move freely and spread out.
+Plasma: a very hot gas where electrons are stripped from atoms. Stars and lightning are plasma.
+Changes of state: melting (solid to liquid), freezing (liquid to solid), evaporation or boiling (liquid to gas), condensation (gas to liquid), sublimation (solid straight to gas, like dry ice).
+
+MIXTURES AND SOLUTIONS
+A mixture contains substances that are not chemically bonded and can be separated physically.
+A solution is an even mixture, like sugar dissolved in water.
+The solvent does the dissolving (water). The solute is what dissolves (sugar).
+Water is called the universal solvent because it dissolves so many things.
+Separation methods include filtering, evaporation, distillation, and magnets.
+
+PHYSICAL VS CHEMICAL CHANGE
+A physical change alters form but not identity: ice melting, paper tearing, sugar dissolving.
+A chemical change makes new substances: wood burning, iron rusting, bread baking, milk souring.
+Signs of a chemical change include gas bubbles, a color change, heat or light given off, a new smell, or a solid forming.
+
+CHEMICAL REACTIONS
+A reaction rearranges atoms into new substances. Atoms are not created or destroyed, so mass is conserved.
+Reactions are written as equations. Burning methane: CH4 + 2 O2 gives CO2 + 2 H2O.
+Combustion is burning: fuel plus oxygen gives heat, carbon dioxide and water.
+Oxidation is the loss of electrons, often involving oxygen. Rusting is iron slowly oxidizing.
+Exothermic reactions release heat, like burning. Endothermic reactions absorb heat, like an instant cold pack.
+A catalyst speeds up a reaction without being used up. Enzymes are catalysts in the body. Car catalytic converters use metals like platinum.
+Reactions go faster with higher temperature, higher concentration, more surface area, or a catalyst.
+
+ACIDS AND BASES
+The pH scale runs from 0 to 14 and measures how acidic or basic a solution is.
+pH 7 is neutral (pure water).
+Below 7 is acidic: lemon juice is about pH 2, vinegar about 3, coffee about 5.
+Above 7 is basic (alkaline): baking soda is about pH 9, ammonia about 11, bleach about 12 to 13.
+Each step on the scale is a tenfold change, so pH 3 is ten times more acidic than pH 4.
+Acids and bases neutralize each other, forming water and a salt. Antacid tablets work this way on stomach acid.
+
+
+ORGANIC CHEMISTRY
+Organic chemistry is the chemistry of carbon compounds.
+Carbon can form four bonds and long chains and rings, which makes the huge variety of life possible.
+Fuels, plastics, medicines, sugars, fats, proteins and DNA are all organic molecules.
+Plastics are polymers: long chains made of many repeating small units.
+
+SAFETY IN EVERYDAY CHEMISTRY
+Never mix bleach with ammonia. It releases toxic chloramine gases.
+Never mix bleach with acids such as vinegar or some toilet cleaners. It releases chlorine gas.
+Store chemicals in their original labeled containers and away from children.
+Carbon monoxide from faulty heaters or engines is colorless and odorless, so use a detector.
+Read product labels for first aid steps and call a poison control service if someone swallows a chemical.
+
+QUICK FACTS
+The most abundant element in the universe is hydrogen.
+The most abundant element in Earth's crust is oxygen, then silicon.
+Air is about 78 percent nitrogen, 21 percent oxygen, and about 1 percent argon, with a small amount of carbon dioxide.

@@ -31,7 +31,11 @@ class ControlPlane(
     /** Called after each executed device action (habit counting). */
     private val onExecuted: suspend (Action, Boolean) -> Unit = { _, _ -> },
     /** 0.5.1 two-stage router (Qwen 0.5B parser + Kotlin dispatcher); null or a null result = rules + 1.5B. */
-    private val smartRouter: com.localagent.routing.SmartRouter? = null
+    private val smartRouter: com.localagent.routing.SmartRouter? = null,
+    /** 0.6.0: reference notes from the bundled knowledge for question-like commands (empty = none). */
+    private val knowledge: (suspend (String) -> List<com.localagent.data.kb.KnowledgeNote>)? = null,
+    /** Extra time the 1.5B gets when notes were added (they add up to ~600 tokens of prefill). */
+    private val notesExtraMs: Long = 15_000
 ) : IntentSink {
 
     /**
@@ -212,9 +216,20 @@ class ControlPlane(
         FridayLog.i("RULE", "no rule matched, asking the LLM (${llm.javaClass.simpleName})")
         val tLoad = System.currentTimeMillis()
         if (!llm.isLoaded) { llm.load(); FridayLog.i("LLM", "loaded in ${System.currentTimeMillis() - tLoad} ms") }
-        val ctx = context().copy(transcripts = texts, pendingClarify = pendingClarify, hindi = lang == SpeechLanguage.HINDI)
+        val notes = if (pendingClarify == null && knowledge != null && com.localagent.data.kb.KnowledgeSearch.isQuestion(texts[0]))
+            runCatching { knowledge.invoke(texts[0]) }.getOrElse {
+                if (it is kotlinx.coroutines.CancellationException) throw it
+                FridayLog.w("KB", "notes failed: ${it.message}"); emptyList()
+            } else emptyList()
+        if (notes.isNotEmpty()) tr?.reason("kb_notes_${notes.size}")
+        val ctx = context().copy(transcripts = texts, pendingClarify = pendingClarify, hindi = lang == SpeechLanguage.HINDI, notes = notes)
         val tLlm = System.currentTimeMillis()
-        val out = withTimeoutOrNull(llmTimeoutMs) { llm.complete(prompts.build(ctx), grammar) }
+        var out = withTimeoutOrNull(llmTimeoutMs + (if (notes.isEmpty()) 0L else notesExtraMs)) { llm.complete(prompts.build(ctx), grammar) }
+        if (out != null && out.isBlank() && notes.isNotEmpty()) {
+            // The native side returns "" when the prompt doesn't fit the context: try once more without the notes.
+            FridayLog.w("KB", "empty output with notes, retrying without them")
+            out = withTimeoutOrNull(llmTimeoutMs) { llm.complete(prompts.build(ctx.copy(notes = emptyList())), grammar) }
+        }
         if (out == null) { tr?.failed("llm_timeout"); FridayLog.w("LLM", "timed out after ${System.currentTimeMillis() - tLlm} ms"); return Phrases.tooSlow(lang) }
         FridayLog.i("LLM", "${System.currentTimeMillis() - tLlm} ms, raw: $out")
         val raw = validator.parse(out)

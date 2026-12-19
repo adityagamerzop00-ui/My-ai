@@ -1,0 +1,64 @@
+FAMOUS INVENTIONS AND HOW EVERYDAY TECH WORKS
+
+FAMOUS INVENTIONS THROUGH HISTORY
+Control of fire: over a million years ago by early humans, enabling cooking and warmth.
+The wheel: around 3500 BC in Mesopotamia, first for pottery and then carts.
+Writing: cuneiform in Mesopotamia around 3200 BC.
+Paper: improved and recorded by Cai Lun in China around 105 AD.
+The zero and place value numbers: developed in India. Brahmagupta set out rules for zero in 628 AD. The system spread to the world through Arab scholars.
+Printing press with movable metal type: Johannes Gutenberg, about 1440, Germany.
+Telescope: around 1608 in the Netherlands, improved and used for astronomy by Galileo in 1609.
+Steam engine: Thomas Newcomen built a practical one in 1712. James Watt greatly improved it in the 1760s and 1770s, powering the Industrial Revolution.
+Vaccination: Edward Jenner, smallpox vaccine, 1796.
+Battery: Alessandro Volta, the voltaic pile, 1800.
+Telegraph: Samuel Morse and others in the 1830s and 1840s.
+Telephone: Alexander Graham Bell received the patent in 1876. Others, including Antonio Meucci and Elisha Gray, worked on similar devices.
+Practical electric light bulb: Thomas Edison and Joseph Swan, around 1879 to 1880.
+Automobile: Karl Benz built the first practical petrol car in 1885 to 1886.
+Radio: Guglielmo Marconi sent long distance wireless signals in the 1890s. Jagadish Chandra Bose in India demonstrated millimeter radio waves in 1895.
+Airplane: the Wright brothers made the first powered controlled flight on 17 December 1903.
+Penicillin: Alexander Fleming discovered it in 1928. It became a mass medicine in the 1940s.
+Television: John Logie Baird and Philo Farnsworth in the 1920s.
+Transistor: Bardeen, Brattain and Shockley at Bell Labs, 1947.
+Integrated circuit: Jack Kilby and Robert Noyce, 1958 to 1959.
+Internet: grew from ARPANET, first linked in 1969. TCP/IP was adopted in 1983.
+World Wide Web: Tim Berners Lee, proposed in 1989 at CERN.
+Mobile phone: Martin Cooper of Motorola made the first handheld cellular call in 1973.
+Smartphone era: the iPhone in 2007 and Android phones from 2008 made touchscreen smartphones mainstream.
+Lithium ion battery: developed by John Goodenough, Stanley Whittingham and Akira Yoshino, who shared the 2019 Nobel Prize in Chemistry. First sold by Sony in 1991.
+
+HOW A SMARTPHONE WORKS
+A smartphone is a small computer with a radio.
+Processor (system on a chip): one chip holds the CPU, graphics processor, AI unit and modem.
+RAM: short term working memory for apps that are running.
+Storage: flash memory keeps photos, apps and files even when the phone is off.
+Touchscreen: most use capacitive touch. Your finger conducts electricity and changes a tiny electric field at that spot, which the phone detects. That is why ordinary gloves do not work.
+Display: LCD screens use a backlight shining through liquid crystals. OLED screens have pixels that make their own light, giving true blacks and saving power on dark images.
+Camera: a lens focuses light onto an image sensor with millions of light sensitive pixels. Software then combines several shots to improve detail and low light results.
+Sensors: an accelerometer senses movement and tilt, a gyroscope senses rotation, a magnetometer works as a compass, a proximity sensor turns off the screen near your ear.
+Mobile networks: the phone talks by radio to nearby cell towers. As you move, calls hand off between towers. 4G and 5G use higher frequencies and smarter coding to carry more data.
+Wi Fi and Bluetooth are short range radio links. Wi Fi connects to a router. Bluetooth connects nearby devices like earbuds.
+
+HOW BATTERIES WORK
+A battery has two electrodes, the anode and the cathode, separated by an electrolyte.
+A chemical reaction pushes electrons out through your device from one electrode to the other, creating current.
+In a lithium ion battery, lithium ions move through the electrolyte from anode (usually graphite) to cathode (a metal oxide) as it discharges. Charging pushes them back.
+Lithium ion batteries are light and hold a lot of energy, so they power phones, laptops and electric cars.
+Capacity slowly fades with charge cycles, heat and age. Many phones lose noticeable capacity after a few hundred full cycles.
+Battery care tips:
+Avoid heat, such as leaving a phone in a hot car or charging under a pillow.
+Keeping charge roughly between 20 and 80 percent reduces wear. Many phones offer an optimized charging setting.
+Use good quality chargers and cables.
+A swollen battery is dangerous. Stop using the device and get it replaced. Do not puncture it.
+Do not throw lithium batteries in normal trash. Use e waste collection.
+
+HOW GPS WORKS
+GPS is the Global Positioning System run by the United States. It has about 30 operational satellites orbiting about 20,200 km above Earth.
+Each satellite carries very precise atomic clocks and constantly broadcasts its position and the exact time.
+Your phone receives these signals and measures how long each took to arrive. Since radio travels at the speed of light, time tells distance.
+With signals from at least four satellites, the receiver works out its position and corrects its own clock. This method is called trilateration.
+Clocks on the satellites must be corrected for Einstein's relativity, or positions would drift by about 10 km a day.
+Phone GPS is usually accurate to within about 5 meters in open sky. Tall buildings and indoor use reduce accuracy.
+Phones also use cell towers and Wi Fi networks to find your location faster. This is called assisted GPS.
+Other systems exist: Russia's GLONASS, Europe's Galileo, China's BeiDou, and India's NavIC, which covers India and the surrounding region. Modern phones often use several together.
+GPS only receives signals. It does not send your location anywhere. Apps that share your location do that using your internet connection.

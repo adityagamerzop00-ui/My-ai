@@ -1,0 +1,136 @@
+PHONE AND COMPUTER TROUBLESHOOTING
+
+GENERAL APPROACH
+Most problems can be solved with a calm, step by step method.
+1. Describe the problem exactly. What happens, when, and what error appears?
+2. Ask what changed recently: an update, a new app, a drop, a new cable.
+3. Try the simplest fix first.
+4. Change one thing at a time and check the result.
+5. Search the exact error message in quotes.
+6. Back up important data before big fixes such as a reset.
+
+THE FIRST FIVE FIXES
+Restart the device. This clears temporary glitches and frees memory.
+Check cables, power and switches.
+Check for system and app updates.
+Close and reopen the problem app.
+Check free storage space. Low storage causes slowness and failed updates.
+
+PHONE: SLOW OR LAGGING
+Restart the phone.
+Free storage: delete unused apps, old videos and large downloads.
+Clear cache for a misbehaving app (Android: Settings, Apps, app name, Storage, Clear cache).
+Update the operating system and apps.
+On Android, check battery saver and developer options were not changed by mistake.
+
+PHONE: BATTERY DRAINS FAST
+Open battery settings to see which apps use the most power.
+Lower screen brightness or use auto brightness.
+Turn off location, Bluetooth or Wi-Fi when not needed.
+Limit background activity for heavy apps.
+Batteries wear out with age. iPhone shows Battery Health in settings,
+and many Android phones show battery health in settings or a service menu.
+
+PHONE: NOT CHARGING
+Try a different cable, charger and wall socket.
+Clean the charging port gently with a wooden toothpick or soft brush.
+Lint in the port is a very common cause.
+Do not use metal objects in the port.
+Restart the phone. If it still fails, the port or battery may need repair.
+
+PHONE: APP KEEPS CRASHING
+Force stop and reopen the app.
+Update the app.
+Clear the app cache, then app data if needed (clearing data logs you out).
+Uninstall and reinstall the app.
+Check that the phone system is up to date.
+
+PHONE: STORAGE FULL
+Check Settings, Storage to see what uses the most space.
+Move photos and videos to cloud storage or a computer.
+Delete WhatsApp or Telegram media you do not need. Messaging apps often store a lot.
+
+WI-FI AND INTERNET PROBLEMS
+Check if other devices have the same problem.
+If all devices fail, restart the router: unplug it, wait about 30 seconds, plug it in.
+If only one device fails:
+Turn Wi-Fi off and on.
+Forget the network and connect again with the password.
+Turn airplane mode on and off.
+Reset network settings (this deletes saved Wi-Fi passwords).
+If websites do not load but Wi-Fi shows connected, try changing DNS
+to 1.1.1.1 or 8.8.8.8.
+Mobile data issues: check the data balance, roaming, and APN settings from your carrier.
+
+COMPUTER: SLOW
+Restart, especially if it has been on for days.
+Open Task Manager on Windows (Ctrl+Shift+Esc) or Activity Monitor on Mac
+to find programs using lots of CPU, memory or disk.
+Disable startup apps you do not need.
+Windows: Task Manager, Startup apps tab.
+Mac: System Settings, General, Login Items.
+Free disk space. Keep some space free for the system to work well.
+Run a malware scan with Windows Security (Microsoft Defender) or a trusted tool.
+Upgrading from a hard disk (HDD) to an SSD usually gives a big speed gain on older computers.
+Adding RAM helps if memory is always nearly full.
+
+COMPUTER: WILL NOT TURN ON
+Check the power cable, socket and charger light.
+For laptops, charge for a while, then try again.
+Hold the power button for about 15 seconds, then try a normal start.
+Disconnect all USB devices and try again.
+Try an external monitor to test the screen.
+
+COMPUTER: FROZEN
+Wait a minute in case it is busy.
+Windows: Ctrl+Alt+Delete, then open Task Manager and end the frozen task.
+Mac: Command+Option+Esc to force quit an app.
+If nothing responds, hold the power button to force shut down.
+Unsaved work may be lost.
+
+BLUE SCREEN ON WINDOWS
+Note the stop code shown on screen.
+Recent driver or hardware changes are common causes.
+Update or roll back drivers in Device Manager.
+Run Windows Update.
+Check the disk with chkdsk and system files with sfc /scannow in an administrator terminal.
+
+PRINTER PROBLEMS
+Check paper, ink or toner, and error lights.
+Make sure the printer and computer are on the same Wi-Fi network.
+Restart the printer and the computer.
+Remove and add the printer again, or install the latest driver from the maker's website.
+
+MALWARE WARNING SIGNS
+Pop ups that will not stop, new browser toolbars or a changed home page.
+Unknown apps installed, sudden heavy data use or battery drain.
+Fake warnings saying your device is infected and asking you to call a number.
+These are scams. Close the page and do not call.
+Remove suspicious apps and browser extensions, then run a security scan.
+
+BACKUPS
+Phone: turn on iCloud backup on iPhone or Google backup on Android.
+Computer: use File History or OneDrive on Windows, Time Machine on Mac,
+or copy files to an external drive.
+Keep at least one copy of important files somewhere other than the device.
+
+FACTORY RESET
+A factory reset erases everything and returns the device to new condition.
+Use it only when other fixes fail, or before selling a device.
+Before resetting:
+Back up photos, chats and files.
+Know your Google account or Apple ID password, because the device may ask for it after reset.
+Remove the account from the device before selling it.
+
+WHEN TO GET PROFESSIONAL HELP
+Physical damage, liquid damage, swollen battery, burning smell or smoke.
+A swollen battery is a fire risk. Stop using and charging the device.
+Repeated crashes after a reset, which suggests a hardware fault.
+Use authorized service centers when the device is under warranty.
+
+COMMON MISTAKES
+Skipping a simple restart.
+Installing so called cleaner or booster apps, which often add ads and slow devices more.
+Resetting without a backup.
+Downloading drivers or software from unofficial sites.
+Ignoring update notifications for months.

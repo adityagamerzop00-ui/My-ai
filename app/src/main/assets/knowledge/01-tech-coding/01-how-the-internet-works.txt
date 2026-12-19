@@ -1,0 +1,126 @@
+HOW THE INTERNET AND THE WEB WORK
+
+OVERVIEW
+The internet is a global network of networks. Computers, phones, servers and routers
+are connected and exchange data in small chunks called packets.
+The web (World Wide Web) is one service that runs on top of the internet.
+So the internet is the roads, and the web is one kind of traffic on those roads.
+
+KEY TERMS
+IP address: a number that identifies a device on a network.
+IPv4 looks like 192.168.1.10 (four numbers from 0 to 255).
+IPv6 is longer, written in hexadecimal, for example 2001:db8::1.
+Router: a device that forwards packets between networks.
+ISP: Internet Service Provider, the company that connects you to the internet.
+Packet: a small piece of data with a source address and a destination address.
+Port: a number that tells a computer which program should receive the data.
+Common ports: 80 for HTTP, 443 for HTTPS, 22 for SSH, 53 for DNS.
+Protocol: an agreed set of rules for communication.
+
+TCP AND UDP
+TCP (Transmission Control Protocol) is reliable. It checks that all packets arrive,
+puts them in order, and resends lost ones. The web, email and SSH use TCP.
+UDP (User Datagram Protocol) is faster but does not guarantee delivery.
+Live video, voice calls, online games and DNS lookups often use UDP.
+HTTP/3 runs over QUIC, a newer protocol built on top of UDP.
+
+WHAT DNS DOES
+DNS stands for Domain Name System. It is like the phone book of the internet.
+Humans remember names like example.com. Computers need IP addresses.
+DNS translates the name into the IP address.
+
+STEPS OF A DNS LOOKUP
+1. You type example.com into the browser.
+2. The browser and operating system check their own cache first.
+3. If not cached, the request goes to a recursive resolver, usually run by your ISP
+   or a public service such as 1.1.1.1 (Cloudflare) or 8.8.8.8 (Google).
+4. The resolver asks a root server, which points to the .com servers.
+5. The .com servers point to the authoritative name server for example.com.
+6. The authoritative server returns the IP address.
+7. The resolver caches the answer for a time set by the TTL (time to live).
+
+COMMON DNS RECORD TYPES
+A record: maps a name to an IPv4 address.
+AAAA record: maps a name to an IPv6 address.
+CNAME record: makes one name an alias of another name.
+MX record: says which server receives email for the domain.
+TXT record: holds text, often used for domain verification, SPF and DKIM email checks.
+NS record: says which name servers are authoritative for the domain.
+
+DNS CHANGES AND PROPAGATION
+When you change a DNS record, old answers stay in caches until their TTL expires.
+This is why changes can seem to take minutes or hours to show everywhere.
+Lowering the TTL a day before a planned change makes the switch faster.
+
+WHAT HAPPENS WHEN YOU OPEN A WEBSITE
+1. The browser finds the IP address through DNS.
+2. It opens a TCP connection to the server, usually on port 443.
+3. For HTTPS, it performs a TLS handshake to set up encryption.
+4. It sends an HTTP request, for example GET /index.html.
+5. The server sends back an HTTP response with a status code and content.
+6. The browser reads the HTML, then requests CSS, JavaScript and images.
+7. The browser builds and shows the page.
+
+HTTP BASICS
+HTTP stands for HyperText Transfer Protocol. It is a request and response protocol.
+A request has a method, a path, headers and sometimes a body.
+A response has a status code, headers and usually a body.
+
+COMMON HTTP METHODS
+GET: read data. Should not change anything on the server.
+POST: send data, often to create something.
+PUT: replace a resource.
+PATCH: change part of a resource.
+DELETE: remove a resource.
+
+STATUS CODE GROUPS
+1xx: informational.
+2xx: success. 200 OK, 201 Created, 204 No Content.
+3xx: redirect. 301 Moved Permanently, 302 Found, 304 Not Modified.
+4xx: client error. 400 Bad Request, 401 Unauthorized, 403 Forbidden,
+404 Not Found, 429 Too Many Requests.
+5xx: server error. 500 Internal Server Error, 502 Bad Gateway,
+503 Service Unavailable, 504 Gateway Timeout.
+
+USEFUL HEADERS
+Content-Type: the kind of data, such as text/html or application/json.
+Cache-Control: how long browsers and proxies may cache the response.
+Cookie and Set-Cookie: store small pieces of data such as a login session.
+Location: the new address in a redirect.
+
+HTTPS AND TLS
+HTTPS is HTTP sent inside an encrypted TLS connection.
+TLS (Transport Layer Security) replaced the older SSL, though people still say SSL.
+HTTPS gives three things:
+Encryption: others on the network cannot read the data.
+Integrity: data cannot be changed in transit without detection.
+Authentication: a certificate proves the server owns the domain.
+
+CERTIFICATES
+A certificate is issued by a Certificate Authority (CA) that browsers trust.
+Let's Encrypt is a free, widely used CA. Its certificates last 90 days
+and are normally renewed automatically with a tool such as Certbot.
+The padlock in the browser means the connection is encrypted.
+It does not mean the website itself is honest or safe.
+
+HTTP VERSIONS
+HTTP/1.1: one request at a time per connection, still widely supported.
+HTTP/2: many requests share one connection, with compressed headers.
+HTTP/3: runs over QUIC on UDP, faster recovery from packet loss.
+
+CDN
+A Content Delivery Network keeps copies of files on servers around the world.
+Users get files from a nearby server, so pages load faster.
+Examples include Cloudflare, Fastly, Akamai and Amazon CloudFront.
+
+COMMON MISTAKES
+Thinking the internet and the web are the same thing.
+Expecting DNS changes to work instantly everywhere.
+Forgetting to redirect HTTP to HTTPS.
+Letting a certificate expire because auto renewal was never tested.
+Treating the padlock as proof that a site is trustworthy.
+
+QUICK TOOLS TO CHECK THINGS
+nslookup example.com or dig example.com: see DNS answers.
+curl -I https://example.com: see response headers and status code.
+Browser developer tools, Network tab: see every request a page makes.

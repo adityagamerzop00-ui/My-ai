@@ -1,0 +1,166 @@
+HTML, CSS AND JAVASCRIPT BASICS
+
+THE THREE LAYERS OF A WEB PAGE
+HTML gives structure and content. It says what things are.
+CSS gives style. It says how things look.
+JavaScript gives behavior. It says what things do.
+A browser reads all three and turns them into the page you see.
+
+HTML BASICS
+HTML stands for HyperText Markup Language.
+It is made of elements written with tags inside angle brackets.
+Most elements have an opening tag and a closing tag.
+Example: <p>Hello world</p> is a paragraph.
+Some elements are empty and have no closing tag, such as <img> and <br>.
+Attributes add extra information inside the opening tag.
+Example: <a href="https://example.com">Visit</a> is a link.
+
+A MINIMAL HTML PAGE
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Page</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Welcome</h1>
+  <p>This is my first page.</p>
+  <script src="app.js"></script>
+</body>
+</html>
+
+The head holds information about the page. The body holds what users see.
+The viewport meta tag is needed for pages to display properly on phones.
+
+COMMON HTML ELEMENTS
+h1 to h6: headings, h1 is the most important. Use one h1 per page.
+p: paragraph.
+a: link. The href attribute holds the address.
+img: image. Always add an alt attribute describing the image.
+ul and ol: unordered and ordered lists, with li for each item.
+div: a generic block container. span: a generic inline container.
+button: a clickable button.
+form, input, label, select, textarea: for user input.
+table, tr, th, td: for tabular data.
+
+SEMANTIC HTML
+Semantic elements describe their meaning.
+header, nav, main, section, article, aside, footer.
+They help screen readers, search engines and other developers.
+Use them instead of only div wherever they fit.
+
+CSS BASICS
+CSS stands for Cascading Style Sheets.
+A rule has a selector and a block of declarations.
+Example:
+p {
+  color: navy;
+  font-size: 18px;
+}
+The selector p targets all paragraphs.
+Each declaration is a property and a value, ending with a semicolon.
+
+WAYS TO ADD CSS
+External file linked in the head. This is the best choice for real sites.
+A style element inside the head.
+Inline style attribute on an element. Avoid this except for quick tests.
+
+SELECTORS
+Element selector: p targets every paragraph.
+Class selector: .card targets elements with class="card".
+ID selector: a hash sign followed by the id name. IDs must be unique on a page.
+Descendant selector: nav a targets links inside nav.
+Pseudo class: a:hover applies when the mouse is over a link.
+
+THE CASCADE AND SPECIFICITY
+When rules conflict, the browser picks one by specificity and order.
+ID selectors beat class selectors, which beat element selectors.
+If specificity is equal, the rule written later wins.
+Inline styles beat stylesheet rules. !important overrides almost everything,
+but overusing it makes CSS hard to maintain.
+
+THE BOX MODEL
+Every element is a box with four layers, from inside out:
+content, padding, border, margin.
+Setting box-sizing: border-box makes width include padding and border,
+which makes layouts easier to reason about.
+
+LAYOUT
+Flexbox: arranges items in a row or a column. Good for navbars and toolbars.
+Example: .row { display: flex; gap: 12px; align-items: center; }
+Grid: arranges items in rows and columns at the same time. Good for page layouts.
+Example: .grid { display: grid; grid-template-columns: repeat(3, 1fr); }
+
+RESPONSIVE DESIGN
+Media queries change styles based on screen size.
+Example:
+@media (max-width: 600px) {
+  .grid { grid-template-columns: 1fr; }
+}
+Design for small screens first, then add rules for larger screens.
+Use relative units like rem, %, and vw so layouts scale.
+
+JAVASCRIPT BASICS
+JavaScript is the programming language of the browser.
+It also runs on servers through Node.js.
+Declare variables with let (can change) or const (cannot be reassigned).
+Avoid the old var keyword in new code.
+
+DATA TYPES
+string: "hello"
+number: 42 or 3.14
+boolean: true or false
+null and undefined: no value
+array: [1, 2, 3]
+object: { name: "Asha", age: 25 }
+
+FUNCTIONS
+function add(a, b) {
+  return a + b;
+}
+const multiply = (a, b) => a * b;
+
+CONDITIONS AND LOOPS
+if (score > 50) {
+  console.log("Pass");
+} else {
+  console.log("Try again");
+}
+for (const item of [1, 2, 3]) {
+  console.log(item);
+}
+
+WORKING WITH THE PAGE (THE DOM)
+The DOM (Document Object Model) is the browser's live model of the HTML.
+const btn = document.querySelector(".save");
+btn.addEventListener("click", () => {
+  document.querySelector(".msg").textContent = "Saved";
+});
+
+FETCHING DATA
+async function load() {
+  const res = await fetch("/api/items");
+  const data = await res.json();
+  console.log(data);
+}
+
+COMPARISON
+Use === and !== for comparison. They check value and type.
+== converts types first and can give surprising results, such as 0 == "" being true.
+
+DEVELOPER TOOLS
+Press F12 or right click and choose Inspect in most desktop browsers.
+Elements tab: see and edit HTML and CSS live.
+Console tab: see errors and run JavaScript.
+Network tab: see every file and request.
+
+COMMON MISTAKES
+Forgetting to close a tag, which breaks the layout below it.
+Missing alt text on images.
+Placing a script in the head without defer, so it runs before the page exists.
+Using the same id on several elements.
+Mixing up = (assignment) with === (comparison).
+Forgetting the viewport meta tag, so the site looks tiny on phones.
+Not checking the Console for errors when something does not work.

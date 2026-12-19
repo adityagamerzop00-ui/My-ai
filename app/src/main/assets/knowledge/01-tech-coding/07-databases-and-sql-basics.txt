@@ -1,0 +1,148 @@
+DATABASES AND SQL BASICS
+
+WHAT A DATABASE IS
+A database is an organized store of data that programs can read and change safely.
+A database management system (DBMS) is the software that runs it.
+Databases handle many users at once, keep data consistent and survive crashes
+much better than plain files.
+
+TYPES OF DATABASES
+Relational (SQL) databases store data in tables with rows and columns.
+Examples: PostgreSQL, MySQL, MariaDB, SQLite, Microsoft SQL Server, Oracle.
+NoSQL databases use other models:
+Document stores like MongoDB keep JSON-like documents.
+Key-value stores like Redis keep simple key and value pairs, often in memory.
+Wide column stores like Cassandra handle very large distributed data.
+Graph databases like Neo4j store nodes and relationships.
+For most websites and apps, a relational database is a safe default.
+
+SQLITE, MYSQL, POSTGRESQL
+SQLite: the whole database is one file. No server needed.
+Great for small apps, phones, testing and learning.
+MySQL and MariaDB: popular for websites, used by WordPress.
+PostgreSQL: powerful and standards focused, strong for complex queries.
+
+KEY TERMS
+Table: a set of related data, like a spreadsheet sheet.
+Row (record): one item, such as one user.
+Column (field): one property, such as email.
+Primary key: a column that uniquely identifies each row, usually id.
+Foreign key: a column that refers to the primary key of another table.
+Index: a structure that makes searches on a column faster.
+Schema: the design of the tables, columns and types.
+Query: a request to read or change data.
+
+WHAT SQL IS
+SQL stands for Structured Query Language.
+It is the standard language for relational databases.
+Keywords are not case sensitive, but writing them in capitals is common.
+Each statement ends with a semicolon.
+
+COMMON DATA TYPES
+INTEGER: whole numbers.
+DECIMAL or NUMERIC: exact decimals, good for money.
+REAL or FLOAT: approximate decimals.
+VARCHAR(n) or TEXT: text.
+BOOLEAN: true or false.
+DATE, TIME, TIMESTAMP: dates and times.
+Exact type names vary a little between databases.
+
+CREATING A TABLE
+CREATE TABLE users (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+NOT NULL means the value is required.
+UNIQUE means no two rows can share the value.
+
+INSERTING DATA
+INSERT INTO users (name, email) VALUES ('Priya', 'priya@example.com');
+Text values go in single quotes.
+
+READING DATA
+SELECT * FROM users;
+SELECT name, email FROM users WHERE id = 1;
+SELECT * FROM users WHERE name LIKE 'P%';
+SELECT * FROM users ORDER BY created_at DESC LIMIT 10;
+The percent sign in LIKE matches any number of characters.
+In real code, select only the columns you need instead of *.
+
+UPDATING AND DELETING
+UPDATE users SET name = 'Priya S' WHERE id = 1;
+DELETE FROM users WHERE id = 1;
+Always include WHERE. Without it, every row is changed or deleted.
+Run the same WHERE with SELECT first to see which rows will be affected.
+
+FILTERING
+Comparison: =, <>, <, >, <=, >=
+Combine: AND, OR, NOT
+Ranges: WHERE price BETWEEN 10 AND 50
+Lists: WHERE city IN ('Delhi', 'Mumbai')
+Missing values: WHERE phone IS NULL (not = NULL)
+
+AGGREGATES AND GROUPING
+SELECT COUNT(*) FROM users;
+SELECT AVG(price), MAX(price), MIN(price), SUM(price) FROM products;
+SELECT city, COUNT(*) FROM users GROUP BY city;
+SELECT city, COUNT(*) FROM users GROUP BY city HAVING COUNT(*) > 5;
+WHERE filters rows before grouping. HAVING filters groups after grouping.
+
+RELATIONSHIPS AND JOINS
+CREATE TABLE orders (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER REFERENCES users(id),
+  total DECIMAL(10,2)
+);
+INNER JOIN returns rows with matches in both tables:
+SELECT users.name, orders.total
+FROM orders
+JOIN users ON users.id = orders.user_id;
+LEFT JOIN returns all rows from the left table, with NULL where there is no match.
+Useful to find users who have no orders.
+
+CHANGING A TABLE
+ALTER TABLE users ADD COLUMN phone TEXT;
+DROP TABLE users; deletes the whole table and its data. Be very careful.
+
+INDEXES
+CREATE INDEX idx_users_email ON users(email);
+Indexes speed up searches and joins on that column.
+They take space and slightly slow down inserts and updates.
+Primary keys and UNIQUE columns are indexed automatically.
+
+TRANSACTIONS
+A transaction groups statements so they all succeed or all fail.
+BEGIN;
+UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+COMMIT;
+ROLLBACK cancels the transaction instead.
+ACID describes reliable transactions: Atomicity, Consistency, Isolation, Durability.
+
+NORMALIZATION
+Store each fact once. Put repeating data in its own table and link it with keys.
+This avoids contradictions when data changes.
+
+SQL INJECTION
+Never build queries by pasting user input into a string.
+Bad idea: "SELECT * FROM users WHERE email = '" + input + "'"
+An attacker can type SQL that changes the query.
+Use parameterized queries instead. Example in Python with sqlite3:
+cur.execute("SELECT * FROM users WHERE email = ?", (email,))
+
+BACKUPS
+SQLite: copy the file while no one is writing, or use the .backup command.
+MySQL: mysqldump dbname > backup.sql
+PostgreSQL: pg_dump dbname > backup.sql
+Test that backups can actually be restored.
+
+COMMON MISTAKES
+UPDATE or DELETE without WHERE.
+Comparing with = NULL instead of IS NULL.
+Storing money as FLOAT, which causes rounding errors.
+Storing passwords in plain text. Store a slow hash such as bcrypt or Argon2.
+Missing indexes on columns used for search and joins.
+Opening the database port to the whole internet.
+Building SQL with string concatenation.

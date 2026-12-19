@@ -1,0 +1,127 @@
+GIT AND GITHUB BASICS
+
+WHAT GIT IS
+Git is a version control system. It records changes to files over time,
+so you can see history, undo mistakes and work with other people safely.
+Git was created by Linus Torvalds in 2005 for Linux kernel development.
+Git runs on your own computer. It does not need the internet to work.
+
+WHAT GITHUB IS
+GitHub is a website that hosts Git repositories online.
+It adds collaboration tools: pull requests, issues, code review,
+GitHub Actions for automation, and GitHub Pages for free static sites.
+GitLab and Bitbucket are similar services.
+Git is the tool. GitHub is one place to store and share Git projects.
+
+KEY TERMS
+Repository (repo): a project folder tracked by Git, with its full history.
+Commit: a saved snapshot of changes, with a message and a unique ID (hash).
+Branch: an independent line of work. The main branch is usually called main.
+Remote: a copy of the repo on another machine, usually GitHub. Often named origin.
+Clone: download a full copy of a remote repo.
+Push: send your commits to the remote.
+Pull: get new commits from the remote and merge them into your branch.
+Merge: combine changes from one branch into another.
+Pull request (PR): a GitHub request to merge one branch into another, with review.
+Fork: your own GitHub copy of someone else's repo.
+
+THE THREE AREAS
+Working directory: the files as you see and edit them.
+Staging area (index): changes you have marked to go into the next commit.
+Repository: committed history.
+Flow: edit files, then git add, then git commit.
+
+FIRST TIME SETUP
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+
+STARTING A REPO
+New project:
+git init
+Copy an existing project:
+git clone https://github.com/user/repo.git
+
+DAILY WORKFLOW
+1. git status to see what changed.
+2. git add file.txt to stage one file, or git add . to stage everything.
+3. git commit -m "Add contact form" to save a snapshot.
+4. git pull to get the latest changes from the remote.
+5. git push to upload your commits.
+
+SEEING HISTORY AND CHANGES
+git log shows commit history.
+git log --oneline shows one line per commit.
+git diff shows unstaged changes.
+git diff --staged shows staged changes.
+git show <commit-id> shows one commit in detail.
+
+BRANCHES
+git branch lists branches.
+git switch -c feature-login creates a new branch and moves to it.
+git switch main moves back to main.
+git merge feature-login merges that branch into the current one.
+git branch -d feature-login deletes a merged branch.
+Older guides use git checkout -b, which does the same as git switch -c.
+
+CONNECTING TO GITHUB
+git remote add origin https://github.com/user/repo.git
+git push -u origin main
+The -u sets the upstream, so later you can just type git push.
+git remote -v shows which remotes are set.
+
+AUTHENTICATION
+GitHub no longer accepts account passwords for Git over HTTPS (since August 2021).
+Use a personal access token in place of the password,
+or set up an SSH key and use the SSH address (git@github.com:user/repo.git).
+SSH key setup:
+ssh-keygen -t ed25519 -C "you@example.com"
+Copy the contents of the .pub file into GitHub, Settings, SSH and GPG keys.
+Test with ssh -T git@github.com
+
+UNDOING THINGS
+git restore file.txt discards unstaged changes in a file.
+git restore --staged file.txt unstages a file but keeps the changes.
+git commit --amend changes the last commit message or adds forgotten files.
+Only amend commits you have not pushed yet.
+git revert <commit-id> makes a new commit that undoes an old one. Safe for shared branches.
+git reset --hard <commit-id> moves the branch back and throws away later changes.
+This is destructive. Use with care.
+git stash saves unfinished work aside. git stash pop brings it back.
+
+MERGE CONFLICTS
+A conflict happens when two branches change the same lines.
+Git marks the file with conflict markers: <<<<<<<, =======, >>>>>>>.
+Steps to fix:
+1. Open the file and choose the correct content.
+2. Delete the conflict markers.
+3. git add the file.
+4. git commit to finish the merge.
+
+THE .GITIGNORE FILE
+A file named .gitignore lists files Git should not track.
+Common entries: node_modules/, venv/, .env, *.log, .DS_Store
+Never commit secrets such as passwords, API keys or .env files.
+If a secret was pushed, treat it as leaked: revoke it and create a new one.
+Deleting it in a later commit does not remove it from history.
+
+PULL REQUEST WORKFLOW ON GITHUB
+1. Create a branch for your change.
+2. Commit and push the branch.
+3. Open a pull request on GitHub.
+4. Others review and comment.
+5. Make fixes and push again. The PR updates automatically.
+6. Merge when approved, then delete the branch.
+
+GOOD COMMIT MESSAGES
+Short summary in the present tense, about 50 characters: "Fix login redirect".
+One logical change per commit.
+Commit often in small steps.
+
+COMMON MISTAKES
+Working directly on main for big changes.
+Committing secrets or large generated folders like node_modules.
+Forgetting to pull before starting work, causing conflicts later.
+Using git push --force on a shared branch, which can erase others' work.
+Vague messages like "update" or "fix stuff".
+Running git reset --hard without checking git status first.

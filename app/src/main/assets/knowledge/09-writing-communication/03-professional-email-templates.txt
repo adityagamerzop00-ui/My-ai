@@ -1,0 +1,146 @@
+PROFESSIONAL EMAIL TEMPLATES
+Ready to use templates for jobs, clients, complaints and follow ups.
+Replace anything in square brackets. Keep the final email short.
+
+GENERAL RULES
+Use a professional email address, like firstname.lastname@gmail.com.
+Write a clear subject line.
+Keep the body under 150 words when possible.
+Attach files as PDF and name them well, like Aditya_Kumar_Resume.pdf.
+Check names and spelling twice. A wrong name loses trust fast.
+Add a simple signature: name, role or website, phone if needed.
+
+JOB EMAILS
+
+TEMPLATE: JOB APPLICATION
+Subject: Application for [Job Title], [Your Name]
+Dear [Hiring Manager Name or Hiring Team],
+I am applying for the [Job Title] role I saw on [where].
+I have [number] years of experience in [skill], and I recently [one strong result, with a number].
+I would bring [skill or quality that matches the job] to your team.
+My resume and portfolio are attached. Portfolio link: [link]
+I would welcome a short call to discuss how I can help.
+Thank you for your time,
+[Your Name]
+[Phone] | [Website or LinkedIn]
+
+TEMPLATE: COLD EMAIL TO A COMPANY
+Subject: [Skill] help for [Company], quick idea
+Hi [Name],
+I noticed [specific thing about their company, product or content].
+I build [what you do], and I think I can help with [specific idea].
+For example, I recently [result for someone similar].
+Would you be open to a 15 minute chat next week?
+Best,
+[Your Name]
+
+TEMPLATE: AFTER AN INTERVIEW
+Subject: Thank you, [Job Title] interview
+Dear [Name],
+Thank you for meeting me today about the [Job Title] role.
+I enjoyed learning about [specific topic discussed].
+Our conversation made me even more excited to help with [goal they mentioned].
+Please let me know if you need anything else from me.
+Best regards,
+[Your Name]
+
+TEMPLATE: ACCEPTING AN OFFER
+Subject: Offer acceptance, [Your Name]
+Dear [Name],
+Thank you for the offer for the [Job Title] role. I am happy to accept.
+As discussed, my start date will be [date] and the salary is [amount].
+Please let me know the next steps and any documents you need.
+Warm regards,
+[Your Name]
+
+TEMPLATE: DECLINING AN OFFER POLITELY
+Subject: [Job Title] offer
+Dear [Name],
+Thank you for the offer and for your time during the process.
+After careful thought, I have decided to accept another role that fits my current goals.
+I hope we can stay in touch.
+Best regards,
+[Your Name]
+
+CLIENT EMAILS
+
+TEMPLATE: SENDING A QUOTE OR PROPOSAL
+Subject: Proposal for [project] for [Client]
+Hi [Name],
+Thank you for the call. As promised, here is my proposal for [project].
+Scope: [main deliverables in one line]
+Timeline: [number] days, delivery by [date]
+Price: [amount], [payment terms, like 50 percent upfront]
+The full proposal is attached. Happy to adjust anything.
+Can we confirm by [date] so I can start on [date]?
+Best,
+[Your Name]
+
+TEMPLATE: PROJECT DELIVERED
+Subject: [Project] delivered
+Hi [Name],
+Your [project] is ready. You can see it here: [link]
+What is included: [short list]
+Please review and send any changes by [date]. Two rounds of edits are included.
+The final invoice is attached, due by [date].
+Thank you for working with me,
+[Your Name]
+
+TEMPLATE: PAYMENT REMINDER
+Subject: Gentle reminder: invoice [number] due [date]
+Hi [Name],
+I hope things are going well. This is a reminder that invoice [number] for [amount] was due on [date].
+You can pay here: [payment details or link]
+Please let me know if you need anything from my side.
+Thanks,
+[Your Name]
+
+COMPLAINT EMAILS
+Stay calm and factual. State what happened, what you want, and by when.
+Attach proof such as order number, screenshots and dates.
+
+TEMPLATE: COMPLAINT TO A COMPANY
+Subject: Complaint: order [number], [problem in a few words]
+Dear Support Team,
+On [date] I ordered [item], order number [number].
+The problem: [clear description, for example the item arrived damaged].
+I have attached photos and the invoice.
+I would like [refund, replacement, or repair] by [date].
+Please confirm the next steps.
+Regards,
+[Your Name]
+[Phone]
+
+TEMPLATE: ESCALATION
+Subject: Escalation: case [number] unresolved since [date]
+Dear [Manager or Grievance Officer],
+I raised case [number] on [date] about [issue]. It is still unresolved after [number] follow ups.
+I request [specific resolution] within [number] working days.
+If this is not resolved, I will take it to [consumer forum or relevant authority].
+Regards,
+[Your Name]
+Tip for India: the National Consumer Helpline (consumerhelpline.gov.in) accepts complaints online.
+
+FOLLOW UP EMAILS
+Wait three to five working days before the first follow up. Keep each one shorter than the last.
+
+TEMPLATE: FIRST FOLLOW UP
+Subject: Re: [original subject]
+Hi [Name],
+Just following up on my email below about [topic].
+Would [specific question, like Tuesday at 4 pm] work for you?
+Thanks,
+[Your Name]
+
+TEMPLATE: SECOND FOLLOW UP WITH VALUE
+Hi [Name],
+I know you are busy. I thought this might be useful: [link or idea].
+Happy to talk whenever it suits you.
+[Your Name]
+
+TEMPLATE: LAST FOLLOW UP
+Hi [Name],
+I have not heard back, so I will assume the timing is not right.
+If things change, I am happy to help. Wishing you the best.
+[Your Name]
+This polite close often gets a reply because it removes pressure.

@@ -1,0 +1,104 @@
+SUMMARY
+Good decisions come from a clear process, not from luck or overthinking. This
+file gives simple step by step methods for solving problems, comparing options,
+judging risk and avoiding common thinking traps. It applies to everyday choices
+like buying a phone or picking a course, as well as bigger ones like a job
+change or starting a business.
+
+TWO KINDS OF DECISIONS
+Some decisions are easy to reverse, such as trying a new app or a new recipe.
+Make these quickly; the cost of a mistake is small. Other decisions are hard to
+reverse, such as signing a long lease, quitting a job or making a large
+purchase. Slow down for these, gather facts and sleep on them.
+
+A SIMPLE PROBLEM SOLVING PROCESS
+- Define the problem clearly. Write it in one sentence. A well defined problem
+  is half solved.
+- Find the root cause. Ask why it happens, and then ask why again a few times.
+  This is often called the five whys.
+- List possible solutions. Do not judge them yet; just write many ideas.
+- Choose the best option using clear criteria.
+- Act on it with a small test if possible.
+- Check the result and adjust.
+
+DEFINE THE REAL PROBLEM
+People often solve the wrong problem. "My phone is slow" may really be "my
+storage is full" or "too many apps run in the background". Ask: what exactly is
+happening, when did it start, and what changed? Separate facts from guesses.
+
+BREAK BIG PROBLEMS DOWN
+Split a large problem into smaller parts and solve them one at a time. For
+example, "my website is not earning" can be split into traffic, user experience
+and monetisation. Each part can be checked separately.
+
+TROUBLESHOOTING METHOD
+For technical or practical problems:
+- Reproduce the problem so you can see it happen.
+- Change one thing at a time, then test again.
+- Start with the simplest and most likely cause, such as a loose cable, a typo
+  or a full storage.
+- Note what you tried so you do not repeat it.
+- Search for the exact error message; many problems have been solved before.
+
+COMPARING OPTIONS
+- Pros and cons list: write the benefits and drawbacks of each option.
+- Weighted scoring: list the factors that matter, give each an importance
+  weight, score each option, and add up. This turns a fuzzy feeling into a
+  clearer comparison.
+- Must haves versus nice to haves: drop any option that fails a must have, then
+  compare the rest on the nice to haves.
+
+THINK ABOUT CONSEQUENCES
+Ask what happens next, and then what happens after that. This second order
+thinking helps spot hidden costs. For example, a cheaper rented flat far from
+work may cost more in travel time and money.
+
+JUDGING RISK
+- What is the worst realistic outcome, and can I survive it?
+- How likely is it?
+- What would I do if it happened? Having a backup plan reduces fear.
+- Is there a way to test cheaply first?
+
+USE THE TEN TEN TEN QUESTION
+How will I feel about this choice in ten minutes, ten months and ten years? It
+separates short term emotion from long term value.
+
+COMMON THINKING TRAPS
+- Confirmation bias: looking only for information that supports what you
+  already believe. Actively seek the opposite view.
+- Sunk cost: continuing something only because you already spent time or money
+  on it. Past cost is gone; judge the future.
+- Anchoring: being stuck on the first number or idea you heard, such as the
+  first price quoted.
+- Overconfidence: assuming you know more than you do. Ask what could prove you
+  wrong.
+- Following the crowd: doing something because everyone else is.
+- Decisions when tired, hungry or angry: delay big choices until you are calm.
+
+AVOID ANALYSIS PARALYSIS
+Too much research can stop action. Set a deadline for the decision. Decide what
+information truly matters and ignore the rest. For many choices, good enough is
+better than perfect. If two options are almost equal, either is fine; pick one
+and move on.
+
+ASK FOR INPUT WISELY
+Talk to people who have faced the same situation. Ask specific questions.
+Listen to advice, but remember the decision and its results are yours. Be
+careful with advice from people who gain from your choice, such as a
+salesperson.
+
+DECISIONS ABOUT MONEY
+- Wait a day or more before large non urgent purchases.
+- Compare the total cost, including delivery, fees, maintenance and
+  subscriptions.
+- Check reviews from multiple sources and the return policy.
+- Ask whether you need it or simply want it right now.
+
+LEARN FROM DECISIONS
+Judge a decision by the process, not only the result. A good decision can have
+a bad outcome due to chance, and a bad decision can get lucky. Keep short notes
+on important decisions: what you chose, why, and what you expected. Review
+later to improve your judgment.
+
+ONE LINE TAKEAWAY
+Define the real problem, compare options clearly, watch biases, then act.

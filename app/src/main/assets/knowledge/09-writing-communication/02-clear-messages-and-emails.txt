@@ -1,0 +1,119 @@
+WRITING CLEAR MESSAGES AND EMAILS
+How to write messages people understand on the first read, with ready templates.
+
+THE CORE RULE
+Put the main point first. Most people read only the first two lines.
+Ask yourself: what do I want the reader to know or do? Write that first.
+
+THE FIVE PART STRUCTURE
+1. Greeting. Hi Priya,
+2. Point. One sentence on why you are writing.
+3. Details. Only what the reader needs to act.
+4. Action. What you want, and by when.
+5. Close. Thanks, and your name.
+
+KEEP IT SHORT
+One message, one topic. If there are two topics, send two messages or use numbered points.
+Keep paragraphs to two or three lines.
+Use simple words. Use instead of utilise. Help instead of facilitate. Start instead of commence.
+Cut filler. I just wanted to quickly reach out to check if maybe becomes I am checking whether.
+
+BE SPECIFIC
+Vague: Can we talk sometime soon?
+Clear: Can we talk for 15 minutes on Tuesday at 4 pm?
+Vague: Please send the files ASAP.
+Clear: Please send the logo files by Friday 6 pm so I can finish the banner.
+Always give exact dates and times. Add the time zone if people are in different places.
+
+SUBJECT LINES THAT WORK
+A subject line should say what the email is about and what is needed.
+Weak: Update
+Strong: Website launch moved to 5 January, no action needed
+Weak: Question
+Strong: Need your approval on the logo by Thursday
+Useful tags at the start: Action needed, FYI, Approval, Urgent (use rarely).
+
+CHAT MESSAGES (WHATSAPP, SLACK, TELEGRAM)
+Do not send just Hi and wait. Put the full question in one message.
+Bad: Hi. (waits) Are you free? (waits) I had a question.
+Good: Hi Rohan, quick question: can you share the Canva link for the thumbnail? I need it by tonight.
+Use line breaks for lists. Avoid voice notes for details people must save, like addresses or numbers.
+
+FORMATTING FOR EASY READING
+Use numbered lists for steps.
+Put dates, prices and links on their own lines.
+Bold or capitals are not needed. Clear order is enough.
+Always check that every link works before sending.
+
+TONE
+Be polite but direct. Please and thank you go a long way.
+Do not over apologise. Sorry to bother you can become Quick request.
+Avoid sarcasm in text. It is easily misread.
+
+BEFORE YOU HIT SEND
+1. Is the main point in the first two lines?
+2. Is the action and deadline clear?
+3. Are names, dates, amounts and links correct?
+4. Is it the right person, and are the right people copied?
+5. Would you understand it if you read it on a phone in 10 seconds?
+
+TEMPLATE 1: ASKING FOR SOMETHING
+Subject: Request: [what you need] by [date]
+Hi [Name],
+Could you please [specific action] by [date and time]?
+I need it to [reason in one line].
+[Any detail they need, link or file.]
+Thanks,
+[Your name]
+
+Example:
+Subject: Request: product photos by Monday
+Hi Neha,
+Could you please send the five product photos by Monday 12 pm?
+I need them to finish the store page before launch.
+The shared folder is here: [link]
+Thanks,
+Aditya
+
+TEMPLATE 2: GIVING AN UPDATE
+Subject: Update on [project]: [one line status]
+Hi [Name],
+Quick update on [project].
+Done: [what is finished]
+Next: [what happens next and when]
+Blocked: [anything you need from them, or None]
+Thanks,
+[Your name]
+
+TEMPLATE 3: SHARING INFORMATION (NO ACTION)
+Subject: FYI: [topic]
+Hi [Name],
+Sharing this for your information. No action needed.
+[Two or three lines of key info.]
+Best,
+[Your name]
+
+TEMPLATE 4: SCHEDULING A MEETING
+Subject: 20 minute call about [topic]?
+Hi [Name],
+Could we have a 20 minute call about [topic]?
+These times work for me:
+Tuesday 23 December, 4 pm IST
+Wednesday 24 December, 11 am IST
+If neither works, please suggest a time.
+Thanks,
+[Your name]
+
+TEMPLATE 5: SAYING THANK YOU
+Hi [Name],
+Thank you for [specific thing]. It helped me [specific result].
+I really appreciate your time.
+[Your name]
+
+TEMPLATE 6: SHORT CHAT REQUEST
+Hi [Name], can you [action] by [time]? It is for [reason]. Thanks!
+
+REWRITE EXAMPLE
+Before: Hello sir, I hope you are doing well. I wanted to ask regarding the thing we discussed earlier, whether there is any update on that, kindly let me know at your convenience.
+After: Hi Mr Sharma, is there any update on the website quote we discussed on Monday? I would like to decide by Friday. Thanks.
+The second version names the topic, the date, and the deadline in three short lines.

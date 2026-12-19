@@ -2,6 +2,7 @@ package com.localagent.app
 
 import android.content.Context
 import androidx.core.content.pm.PackageInfoCompat
+import androidx.room.withTransaction
 import com.localagent.data.kb.Embedder
 import com.localagent.data.kb.FridayDatabase
 import com.localagent.data.kb.HashingEmbedder
@@ -77,11 +78,85 @@ class FridayCore private constructor(ctx: Context) {
         return n
     }
 
-    /** Knowledge lookup for "what do you know about X": FTS first, then vectors. */
-    suspend fun searchKnowledge(query: String, k: Int = 2): List<KnowledgeEntity> {
-        val fts = runCatching { db.knowledge().search(com.localagent.data.kb.KbQuery.ftsQuery(query), k) }.getOrDefault(emptyList())
-        val vec = vectors.search("knowledge", query, k, 0.3f).mapNotNull { db.knowledge().byUid(it.ownerUid) }
-        return (fts + vec).filter { !it.deleted }.distinctBy { it.uid }.take(k)
+    /**
+     * 0.6.0: imports assets/knowledge/<folder>/<file>.txt once per app version (marker in prefs), chunked by
+     * [com.localagent.data.kb.KnowledgeChunker]; uid = knowledge/<folder>/<file>#<index>, source = "bundled".
+     * Unchanged chunks are skipped, stale bundled chunks removed. Returns the number of chunks in the bundle.
+     */
+    suspend fun importBundledKnowledge(force: Boolean = false): Int = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val prefs = app.getSharedPreferences("friday_kb", Context.MODE_PRIVATE)
+        val version = runCatching { PackageInfoCompat.getLongVersionCode(app.packageManager.getPackageInfo(app.packageName, 0)) }.getOrDefault(0L)
+        val marker = "v$version:${com.localagent.data.kb.KnowledgeChunker.MAX_WORDS}"
+        if (!force && prefs.getString(KB_MARKER, null) == marker) {
+            FridayLog.i("KB", "bundled knowledge already imported for $marker"); return@withContext -1
+        }
+        val t0 = System.currentTimeMillis()
+        val chunks = ArrayList<Pair<String, com.localagent.data.kb.KnowledgeChunk>>()
+        val tags = HashMap<String, String>()
+        for (folder in app.assets.list(KB_ASSETS).orEmpty().sorted()) {
+            for (file in app.assets.list("$KB_ASSETS/$folder").orEmpty().filter { it.endsWith(".txt") }.sorted()) {
+                val path = "$KB_ASSETS/$folder/$file"
+                val text = runCatching { app.assets.open(path).bufferedReader().use { it.readText() } }.getOrNull() ?: continue
+                val stem = file.removeSuffix(".txt")
+                com.localagent.data.kb.KnowledgeChunker.chunk(text, stem.replace('-', ' ')).forEach { c ->
+                    val uid = "$path#${c.index}"
+                    chunks += uid to c
+                    tags[uid] = "${folder.substringAfter('-')},${stem.substringAfter('-')}"
+                }
+            }
+        }
+        var written = 0
+        val dao = db.knowledge()
+        val keep = chunks.map { it.first }.toHashSet()
+        db.withTransaction {
+            val hlcNow = hlc.nowString()
+            for ((uid, c) in chunks) {
+                val cur = dao.byUid(uid)
+                if (cur != null && cur.title == c.title && cur.body == c.body && !cur.deleted) continue
+                dao.upsert(KnowledgeEntity(id = cur?.id ?: 0, uid = uid, title = c.title, body = c.body, tags = tags[uid] ?: "",
+                    source = BUNDLED_SOURCE, updatedHlc = hlcNow))
+                vectors.put("knowledge", uid, "${c.title}. ${c.body}")
+                written++
+            }
+            var removed = 0
+            for (old in dao.bySource(BUNDLED_SOURCE)) if (old.uid !in keep) { dao.deleteByUid(old.uid); vectors.remove("knowledge", old.uid); removed++ }
+            if (removed > 0) FridayLog.i("KB", "removed $removed stale bundled chunk(s)")
+        }
+        prefs.edit().putString(KB_MARKER, marker).apply()
+        FridayLog.i("KB", "bundled knowledge: ${chunks.size} chunks from ${tags.keys.map { it.substringBefore('#') }.toSet().size} files, " +
+            "$written written, in ${System.currentTimeMillis() - t0} ms")
+        chunks.size
+    }
+
+    /** Knowledge lookup for "what do you know about X": FTS (any keyword) + vectors, ranked by keyword coverage. */
+    suspend fun searchKnowledge(query: String, k: Int = 2): List<KnowledgeEntity> =
+        rankedKnowledge(query, k).map { it.first }
+
+    private suspend fun rankedKnowledge(query: String, k: Int): List<Pair<KnowledgeEntity, Double>> {
+        val kws = com.localagent.data.kb.KnowledgeSearch.keywords(query)
+        if (kws.isEmpty()) return emptyList()
+        val dao = db.knowledge()
+        val fts = runCatching { dao.search(com.localagent.data.kb.KnowledgeSearch.ftsQuery(kws), 40) }
+            .onFailure { FridayLog.w("KB", "fts failed: ${it.message}") }.getOrDefault(emptyList())
+        val vecHits = runCatching { vectors.search("knowledge", query, 8, 0.25f) }.getOrDefault(emptyList())
+        val vecScore = vecHits.associate { it.ownerUid to it.score }
+        val vecRows = vecHits.filter { h -> fts.none { it.uid == h.ownerUid } }.mapNotNull { dao.byUid(it.ownerUid) }
+        return (fts + vecRows).filter { !it.deleted }.distinctBy { it.uid }
+            .map { it to com.localagent.data.kb.KnowledgeSearch.score(kws, it.title, it.body, vecScore[it.uid] ?: 0f) }
+            .filter { it.second >= com.localagent.data.kb.KnowledgeSearch.MIN_SCORE }
+            .sortedByDescending { it.second }
+            .take(k)
+    }
+
+    /** 0.6.0: up to [k] capped reference notes (~600 tokens total) for a question; empty when nothing is relevant. */
+    suspend fun knowledgeNotes(query: String, k: Int = 3): List<com.localagent.data.kb.KnowledgeNote> {
+        val t0 = System.currentTimeMillis()
+        val hits = runCatching { rankedKnowledge(query, k) }.getOrElse { FridayLog.w("KB", "search failed: ${it.message}"); emptyList() }
+        val notes = com.localagent.data.kb.KnowledgeNotes.cap(hits.map { com.localagent.data.kb.KnowledgeNote(it.first.title, it.first.body) })
+        FridayLog.i("KB", "search ${hits.size} hit(s) in ${System.currentTimeMillis() - t0} ms" +
+            hits.joinToString("") { " [${it.first.uid.substringAfter("knowledge/")} %.2f]".format(java.util.Locale.US, it.second) } +
+            ", ${notes.sumOf { it.text.length + it.title.length }} chars to the model")
+        return notes
     }
 
     /** Encrypt and write a backup to every configured target. Returns a short status line. */
@@ -110,6 +185,9 @@ class FridayCore private constructor(ctx: Context) {
 
     companion object {
         const val BACKUP_PASSPHRASE = "_backup_passphrase"
+        const val BUNDLED_SOURCE = "bundled"
+        const val KB_ASSETS = "knowledge"
+        private const val KB_MARKER = "bundled_marker"
         @Volatile private var instance: FridayCore? = null
         fun get(ctx: Context): FridayCore = instance ?: synchronized(this) { instance ?: FridayCore(ctx).also { instance = it } }
     }

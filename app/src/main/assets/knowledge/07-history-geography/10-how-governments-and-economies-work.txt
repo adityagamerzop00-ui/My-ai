@@ -1,0 +1,128 @@
+SUMMARY
+This file explains in plain terms how governments are organized, what
+democracy means, how the United Nations and other international bodies work,
+and the basic economic ideas behind news headlines: GDP, inflation, interest
+rates, unemployment, recessions, taxes, and debt. It is a neutral primer, not
+an argument for any system or party.
+
+WHAT GOVERNMENT DOES
+A government makes and enforces rules for a country, defends it, collects
+taxes, and provides public services such as roads, schools, policing, and
+often healthcare. A state's authority usually rests on a constitution, a set
+of basic rules, written or unwritten, that says how power is organized and
+limited.
+
+THREE BRANCHES
+Many governments separate power into three branches so that no one group holds
+all of it.
+Legislative: makes laws, such as a parliament or congress.
+Executive: carries out laws, led by a president or prime minister and their
+cabinet.
+Judicial: interprets laws and settles disputes, through courts.
+Checks and balances let each branch limit the others.
+
+TYPES OF GOVERNMENT
+Democracy: power comes from the people, who vote in free and fair elections.
+Direct democracy: citizens vote on laws themselves, as in some Swiss
+referendums.
+Representative democracy: citizens elect representatives to make laws.
+Monarchy: a king or queen is head of state. In a constitutional monarchy, such
+as the United Kingdom or Japan, the monarch is mostly ceremonial and elected
+officials govern. In an absolute monarchy, the monarch holds real power.
+Authoritarian systems: power is held by one leader or party, with limited
+political freedom and elections that are restricted or not competitive.
+
+PARLIAMENTARY AND PRESIDENTIAL SYSTEMS
+In a parliamentary system, voters elect a parliament, and the leader of the
+majority party or coalition becomes prime minister. The government can be
+removed by a vote of no confidence. India, the UK, Canada, and Japan use this
+system. In a presidential system, voters elect the president separately from
+the legislature, for a fixed term. The United States, Brazil, and Mexico use
+this system.
+
+FEDERAL AND UNITARY STATES
+In a federal system, power is shared between a national government and states
+or provinces, each with their own powers. Examples include India, the United
+States, Germany, and Australia. In a unitary system, the national government
+holds most power, as in France, Japan, and China.
+
+ELECTIONS
+In first past the post, used in India, the UK, and the US, the top vote
+getter in each area wins. Proportional systems give seats by vote share.
+
+THE UNITED NATIONS
+The UN was founded on 24 October 1945 to keep international peace, protect
+human rights, and promote development. It has 193 member states and is
+headquartered in New York.
+General Assembly: every member has one vote; it discusses global issues and
+passes mostly non binding resolutions.
+Security Council: 15 members, including five permanent members, China, France,
+Russia, the United Kingdom, and the United States, each with a veto. It can
+authorize sanctions and peacekeeping missions, and its decisions are binding.
+Secretary-General: the chief administrator, appointed for five year terms.
+Antonio Guterres has held the post since January 2017, with his second term
+running to the end of 2026.
+International Court of Justice: the UN's main court, in The Hague, settles
+disputes between states.
+
+
+OTHER INTERNATIONAL BODIES
+The International Monetary Fund (IMF) supports financial stability and lends
+to countries in crisis. The World Bank funds development projects. The World
+Trade Organization (WTO) sets trade rules.
+
+TYPES OF ECONOMY
+Market economy: prices and production are mostly set by supply and demand,
+with private ownership.
+Command economy: the government plans production and sets prices, as in the
+former Soviet Union.
+Mixed economy: markets plus significant government roles; nearly every modern
+country is mixed.
+
+SUPPLY AND DEMAND
+When demand for something rises and supply stays the same, its price tends to
+rise. When supply rises and demand stays the same, its price tends to fall.
+
+
+GDP
+Gross Domestic Product is the total market value of all final goods and
+services produced in a country in a period, usually a year or a quarter.
+Nominal GDP uses current prices. Real GDP adjusts for inflation. GDP per
+capita divides GDP by population and gives a rough measure of average living
+standards. Purchasing power parity, or PPP, adjusts for differences in local
+prices between countries.
+
+INFLATION
+Inflation is a general rise in prices over time, which means each unit of
+money buys less. It is often measured by a consumer price index, or CPI, which
+tracks a basket of common goods and services. Moderate inflation is normal;
+many central banks aim for about 2 percent a year, while some, such as the
+Reserve Bank of India, use a different target, 4 percent. Deflation is falling
+prices, which can discourage spending. Hyperinflation is extremely rapid
+inflation, as in Germany in 1923 and Zimbabwe in 2007 to 2008.
+
+INTEREST RATES AND CENTRAL BANKS
+A central bank, such as the US Federal Reserve or the Reserve Bank of India,
+manages a country's money supply. To fight inflation it usually raises
+interest rates, making borrowing more expensive and slowing spending. To
+support a weak economy it usually cuts rates. This is called monetary policy.
+
+TAXES, SPENDING, AND DEBT
+Fiscal policy is government decisions about taxes and spending. A budget
+deficit happens when a government spends more than it collects in a year; a
+surplus is the opposite. National debt is the total borrowed over time.
+
+UNEMPLOYMENT AND RECESSIONS
+The unemployment rate is the share of people actively looking for work who
+cannot find a job. A recession is a significant, broad decline in economic
+activity. A common rule of thumb is two quarters in a row of falling real GDP,
+though official bodies may use wider measures.
+
+TRADE AND EXCHANGE RATES
+A trade
+deficit means a country imports more than it exports. An exchange rate is the
+price of one currency in another. A weaker currency makes exports cheaper
+abroad and imports more expensive at home.
+
+ONE LINE TAKEAWAY
+Governments set rules, markets set prices, central banks guard money.

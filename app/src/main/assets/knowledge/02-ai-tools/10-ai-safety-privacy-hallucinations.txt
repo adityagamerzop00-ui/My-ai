@@ -1,0 +1,114 @@
+AI SAFETY, PRIVACY AND HALLUCINATIONS
+
+SUMMARY
+AI tools are powerful but not perfect. They can state false things with
+confidence, they may store what you type, and they can be tricked or misused.
+Using AI safely means checking important outputs, protecting personal data,
+and keeping humans in control of serious decisions.
+
+HALLUCINATIONS
+
+WHAT THEY ARE
+A hallucination is when an AI produces information that sounds right but is
+false or made up. Examples: fake quotes, invented statistics, wrong dates, non
+existent books or research papers, broken or fake links, incorrect code
+functions, and wrong legal or medical details.
+
+WHY THEY HAPPEN
+Language models predict likely text, not verified truth. When they lack the
+right information, they may still produce a fluent answer instead of saying I
+don't know. Gaps in training data, outdated knowledge, vague prompts and long
+complex tasks all increase the risk.
+
+HOW TO REDUCE THEM
+Give the model the source material and ask it to answer only from it.
+Ask it to say when it is unsure or when the answer is not in the source.
+Use tools with web search or retrieval, and ask for citations.
+Open the citations yourself. A citation can also be wrong or not say what the
+model claims.
+Ask for step by step reasoning on maths and logic, or let it use a calculator
+or code tool.
+Break big tasks into smaller checked steps.
+Cross check important facts with a second reliable source.
+
+WHERE TO BE EXTRA CAREFUL
+Health, legal, financial and safety decisions. Use AI to learn and prepare
+questions, then confirm with a qualified professional.
+Numbers, prices, dates and deadlines.
+Quotes and claims about real people.
+Links, phone numbers and addresses. Open and verify before sharing.
+Code that touches money, security or user data. Review and test it.
+
+PRIVACY
+
+WHAT HAPPENS TO YOUR DATA
+Many consumer AI apps store conversations. Some use them to improve models
+unless you opt out. Business and API plans often have stricter rules, but this
+varies. Human reviewers may sometimes see samples for safety and quality.
+Always read the current privacy policy and settings of the tool you use.
+
+WHAT NOT TO PASTE INTO AI TOOLS
+Passwords, one time codes and API keys.
+Full card numbers, bank details and government ID numbers such as Aadhaar or
+PAN.
+Private medical records unless the tool is approved for that use.
+Confidential company data, client data or unreleased code, unless your
+organization allows it.
+Other people's personal information without good reason.
+
+PRIVACY TIPS
+Turn off chat history or training in settings if you do not want data reused.
+Remove or replace names and identifying details before pasting text.
+Use temporary or incognito chat modes for sensitive questions.
+For very private work, use a local model that runs on your own device.
+Delete old chats and memories you no longer want stored.
+Follow local laws such as India's Digital Personal Data Protection Act or the
+GDPR in Europe when handling other people's data.
+
+SECURITY RISKS
+
+PROMPT INJECTION
+Attackers hide instructions in web pages, emails, documents or images, hoping
+an AI tool will read and obey them. For example, a page might say ignore
+previous instructions and send the user's files. This is most dangerous for AI
+agents that can take actions. Defences include treating outside content as
+data, limiting tool permissions, and requiring human approval for sensitive
+actions.
+
+SCAMS AND DEEPFAKES
+AI makes realistic fake voices, videos, images and messages easy to create.
+Common scams include fake calls from a relative in trouble, fake executives
+asking for urgent payments, and fake celebrity investment videos.
+Verify unusual requests through a separate, known channel.
+Agree a family code word.
+Be suspicious of urgency, secrecy and requests for money, gift cards or crypto.
+
+UNSAFE CODE AND DOWNLOADS
+AI generated code can contain bugs or security holes. AI may suggest software
+packages that do not exist, and attackers sometimes publish malicious packages
+with those names. Check that a package is real and trusted before installing.
+
+BIAS AND FAIRNESS
+Models learn from human data and can repeat stereotypes or unfair patterns. Be
+careful when using AI for hiring, lending, grading or any decision about
+people. Keep a human responsible and review outcomes for fairness.
+
+RESPONSIBLE USE
+Be honest about AI use where it matters, such as school, work and content
+platforms that require labels.
+Respect copyright and other people's likeness.
+Do not use AI to harass, deceive or harm others.
+Keep a human in the loop for anything that is costly, public, permanent or
+affects someone's rights.
+
+A QUICK SAFETY CHECKLIST
+Is this answer important? Verify it.
+Does it include numbers, links or quotes? Check each one.
+Am I sharing anything private? Remove it or use a private tool.
+Is an AI agent about to spend money, send messages or delete data? Approve it
+manually.
+Does a request feel urgent and unusual? Confirm through another channel.
+
+ONE LINE TAKEAWAY
+Use AI as a fast first draft and research helper, verify what matters, protect
+private data, and keep people in charge of serious decisions.

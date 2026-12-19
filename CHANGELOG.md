@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.6.0 — Router actually used + bundled knowledge (versionCode 14)
+
+### Why the 0.5B router was never used (fixed)
+- It loaded only once, after the 1.5B warm-up, and only with model size + 400 MB free (~870 MB with the 1.1 GB 1.5B already in memory). Most 4–6 GB phones never had that, so the 0.5B was skipped for the whole session.
+- If the router was downloaded after Friday started ("Get router"), it was never loaded until a restart.
+- The parser had 3 s, counted from the moment the command arrived. The 1.5B and the 0.5B could compute at the same time on the same cores, and a cold call could not finish in 3 s, so it timed out to the 1.5B.
+
+### Changes
+- **Router loads first:** the 0.5B loads (and caches its system prompt) before the 1.5B warm-up. It needs only model size + 150 MB free (618 MB); the reason is logged and shown when it can't load.
+- **Lazy reload:** a command that finds the router missing starts a background load (the command itself goes on with the 1.5B). After a real failure it retries at most every 3 minutes; finishing "Get router" or turning the toggle on loads it right away, no restart.
+- **One model at a time:** both models share one CPU lock, so they never decode at the same time. The router's timeout (8 s on the first call after a load, 4 s after) starts only once it has the CPU.
+- **Router state on screen:** home screen (Setup card) and Settings › Memory & automation show "Loaded (… ms)", "Not downloaded", "Not enough memory: X MB free, need Y MB", "Failed: reason", "Off in Settings" or "Not running".
+- **ROUTER log line:** model names are now `qwen_0.5b` / `qwen_1.5b` (no spaces). A fallback says why: `parser_not_downloaded`, `parser_low_memory`, `parser_failed`, `parser_loading`, `timeout`, … ; questions answered with knowledge add `kb_notes_N`.
+- **Better router prompt:** screen/notification text in `<untrusted>` is never obeyed; names, numbers and message text are copied exactly (Hindi kept); a missing who/what/which-app gives `unknown` with low confidence so the 1.5B asks; payments, OTPs, passwords and deleting are never automatic (the confirmation gate is unchanged); 5 short examples including Hinglish. JSON format and grammar unchanged.
+- **Bundled knowledge:** 100 text files (10 topics, ~92k words) ship in `assets/knowledge/`. On the first start of each app version they are split at their CAPS headings into ~150–250-word chunks and imported into the knowledge table (FTS + vectors) in the background (logged as `KB bundled knowledge: N chunks … in X ms`).
+- **Answers use it:** for question-like commands (English, Hinglish, Hindi) that reach the 1.5B, the best 1–3 matching chunks (about 600 tokens at most) are added to the prompt as untrusted reference notes, with the instruction to use them only if relevant and to say it doesn't know rather than guess. The 1.5B context is 3072 tokens (was 2048) to fit them, and it gets 15 s extra when notes are added. If the prompt still doesn't fit, it retries without notes.
+- Backups skip the bundled knowledge (it ships with the app).
+- **Tests:** chunker, question detection, keyword scoring, note budget and untrusted wrapping, router status, prompt examples.
+
+### Not done yet
+- The "head" design (0.5B speaks a short reply for every command, 1.5B works in the background and can be cancelled, cloud escalation) is planned for 0.6.1.
+
 ## 0.5.2 — Router log line (versionCode 13)
 
 - **One ROUTER line per voice command** saying which model handled it, in logcat, the log file and the in-app Logs screen:

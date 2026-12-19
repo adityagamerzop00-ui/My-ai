@@ -52,3 +52,12 @@ Also done: FeatureStore (module toggles), FridayCore (singletons), Action.RunSki
 - `routing/IntentParser.kt` (prompt, GBNF, JSON parse, NegationGuard, ModelGuard; pure Kotlin, tested in `test/.../routing/IntentParserTest.kt`), `routing/SmartRouter.kt` (SmartRouter + IntentDispatcher, tag ROUTER).
 - ControlPlane: stage1 fastPath -> smartRouter -> rules -> 1.5B. AgentService loads the 0.5B after the 1.5B warm-up (`loadParser`, RAM check, SHA check via `ModelStore.rejectReason`).
 - Feature flag `smartRouter` (pref `smart_router`, default on). CI: workflow_dispatch on branch friday-0.5.1-router.
+
+## 0.6.0 (2026-12-19) — router fix + bundled knowledge (branch friday-0.6.0)
+- Root causes: parser loaded once after the 1.5B warm-up with a +400 MB RAM margin (skipped on most phones), never reloaded after "Get router", 3 s timeout including time the 1.5B held the cores.
+- `app/ParserLoader.kt` (load before 1.5B warm-up, margin +150 MB, lazy retry every 3 min after failure, immediate on request), `routing/RouterStatus.kt` (state flow + describe/fallbackReason, shown in MainActivity and Settings; `requestReload` hook used by the download and the toggle).
+- `LlamaEngine.cpu` shared Mutex; `completeWithin(timeout)` starts the timeout after the lock. SmartRouter: 8 s first call / 4 s after, `onMissing` -> loader.maybeRetry, reason from RouterStatus.
+- `RouterLog.Model` now `qwen_0.5b` / `qwen_1.5b`.
+- Knowledge: `data/kb/Knowledge.kt` (KnowledgeChunker, KnowledgeSearch, KnowledgeNotes; pure, tested), `FridayCore.importBundledKnowledge()` (marker `friday_kb/bundled_marker` = versionCode + chunk size; uid `knowledge/<folder>/<file>.txt#i`, source `bundled`), `FridayCore.knowledgeNotes()`; ControlPlane adds notes for `KnowledgeSearch.isQuestion` commands; PromptBuilder renders them after the cached system prompt. 1.5B nCtx 3072.
+- CI cache now only `assets/tts` (key v5) so the cache can never overwrite assets/knowledge.
+- Main NOT updated yet: owner asked to hold main until confirmed.

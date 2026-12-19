@@ -1,0 +1,97 @@
+HINDI ENGLISH TRANSLATION TIPS AND HINGLISH USAGE
+How to translate well between Hindi and English, and when to use Hinglish.
+
+THE MAIN RULE: TRANSLATE MEANING, NOT WORDS
+Word by word translation often sounds strange or wrong.
+Hindi: Mera sar kha liya.
+Word by word: He ate my head. (makes no sense in English)
+Meaning: He would not stop talking and annoyed me.
+Always ask: what is the speaker trying to say? Then say that naturally in the other language.
+
+WORD ORDER DIFFERENCES
+Hindi usually follows Subject Object Verb. Main khana khata hoon.
+English follows Subject Verb Object. I eat food.
+Hindi puts postpositions after nouns: ghar mein. English puts prepositions before: in the house.
+When translating, rebuild the sentence, do not just swap words.
+
+TENSE AND RESPECT
+Hindi shows respect with aap, tum and tu. English uses only you.
+To keep the respect of aap in English, use polite words: please, could you, sir, madam, or the person's name.
+Aap kab aayenge? becomes When will you be arriving? or Could you tell me when you will come?
+Hindi often uses plural verbs for respect, like Papa aa gaye. In English it is still singular: Dad has arrived.
+
+GENDER
+Hindi verbs change with gender: main gaya, main gayi. English verbs do not.
+When translating English to Hindi, you need to know the speaker's gender. If unknown, ask or use a neutral form where possible.
+Hindi nouns have grammatical gender, like kitaab is feminine. English nouns do not.
+
+IDIOMS AND PHRASES
+Never translate idioms literally. Find an equivalent or explain the meaning.
+Naach na jaane aangan tedha: A bad workman blames his tools.
+Oont ke munh mein jeera: A drop in the ocean.
+Ab pachtaye hot kya jab chidiya chug gayi khet: No use crying over spilt milk.
+Ek anaar sau beemar: Too many people chasing too little.
+Dal mein kuch kaala hai: Something is fishy.
+Aasman se gire khajoor mein atke: Out of the frying pan into the fire.
+Apne munh miyan mitthu: Blowing your own trumpet.
+
+COMMON TRANSLATION TRAPS
+Kal means both yesterday and tomorrow. Check the verb tense or context.
+Parson means both day before yesterday and day after tomorrow.
+Bhaiya or didi used for strangers can be translated as a polite address, or simply left out in English.
+Time pass: in English say killing time or just for fun.
+Tension mat lo: Do not worry.
+Adjust kar lo: Please manage, or please make do.
+Ho jayega: It will get done, or do not worry, it will work out. It can sound vague in business English, so add a date.
+Thoda: a little, but in requests it softens, like thoda help karo becomes could you help me a bit.
+
+FORMAL HINDI VS EVERYDAY HINDI
+Government or textbook Hindi uses Sanskrit words: suchna, sampark, vidyalaya.
+Everyday Hindi uses common or English words: information, contact, school.
+For apps, websites and social media, everyday Hindi usually reads better.
+Example: Sampark karein vs Contact karein. Most young users prefer the second.
+
+WHAT IS HINGLISH
+Hinglish mixes Hindi and English in one sentence, usually Hindi grammar with English words.
+Example: Mera phone hang ho gaya, please restart kar do.
+It is how millions of Indians naturally speak and text, especially online.
+It can be written in Roman script (most common online) or Devanagari.
+
+WHEN TO USE HINGLISH
+Social media for Indian audiences: reels, captions, YouTube titles.
+Casual chats with friends, customers who write in Hinglish, and community groups.
+Marketing aimed at young Indians. Brands like Zomato and Swiggy use it widely.
+Tutorial videos where technical words stay in English but explanation is in Hindi.
+
+WHEN NOT TO USE HINGLISH
+Formal emails, job applications, legal or government documents.
+International audiences.
+When the other person writes in formal English, reply in English.
+Match the other person's style. That is the safest rule.
+
+WRITING GOOD HINGLISH
+Keep technical words in English: download, upload, file, link, settings.
+Use simple, common Hindi words for the rest.
+Spell consistently. Pick one spelling: hai not hain for singular, karo, kya, nahi.
+Keep sentences short.
+Example caption: Photo ka size kam karna hai? Hamari website pe jao, upload karo, done. Bilkul free.
+Add English keywords too so search engines find the post.
+
+TRANSLATING FOR WEBSITES AND APPS
+Keep buttons short in both languages: Download, Shuru karein.
+Check that Hindi text fits the space, since it is often longer.
+Use Unicode Devanagari and a font that supports it, like Noto Sans Devanagari.
+Do not translate brand names.
+Ask a native speaker to read it once before publishing.
+
+USING TOOLS
+Google Translate and AI assistants are good for a first draft.
+Then fix tone, idioms and respect level by hand.
+Good prompt: Translate this into natural, casual Hindi in Roman script, as a young Indian would text. Keep tech words in English.
+Or: Translate this Hinglish message into polite, professional English.
+
+EXAMPLES
+Hinglish: Bhai kal tak payment kar dena, warna project hold pe chala jayega.
+Professional English: Please complete the payment by tomorrow, otherwise we will need to put the project on hold.
+English: Your order has been shipped and will arrive in three days.
+Casual Hindi: Aapka order bhej diya gaya hai, 3 din mein pahunch jayega.

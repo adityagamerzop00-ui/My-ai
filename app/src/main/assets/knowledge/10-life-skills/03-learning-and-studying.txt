@@ -1,0 +1,111 @@
+SUMMARY
+Learning well is a skill that can be trained. This file covers methods backed
+by learning research, such as active recall, spaced repetition and practice
+testing, along with practical tips for exams, self study and learning new
+skills like coding or languages. It also lists common study habits that feel
+productive but do not work well.
+
+HOW MEMORY WORKS IN SIMPLE TERMS
+New information is fragile. If it is not used, it fades quickly. Each time you
+pull information out of memory, the memory becomes stronger. This means the act
+of remembering is more powerful than the act of reading again. Sleep also helps
+the brain store what was learned during the day.
+
+ACTIVE RECALL
+Active recall means testing yourself instead of rereading.
+- After reading a section, close the book and write or say what you remember.
+- Turn headings into questions and answer them without looking.
+- Use flashcards with a question on one side and the answer on the other.
+- Explain the topic out loud as if teaching someone.
+It feels harder than rereading. That difficulty is the reason it works.
+
+SPACED REPETITION
+Review material over spread out sessions instead of cramming it all at once.
+- Review new material soon after learning it, then again after longer and
+  longer gaps.
+- Flashcard apps can schedule reviews automatically, but a paper system also
+  works.
+- Topics you find hard should come back more often; easy ones less often.
+Cramming may help for a test the next morning but most of it is forgotten soon
+after.
+
+PRACTICE TESTING
+Solve past papers, sample questions and exercises under realistic conditions.
+Practice shows what you really know, trains time management and reduces exam
+anxiety. After each practice test, spend time understanding every mistake.
+
+INTERLEAVING
+Mix different types of problems in one session instead of doing many of the
+same type in a row. For example, mix algebra, geometry and probability
+questions. It feels slower but trains you to choose the right method, which is
+what exams require.
+
+THE FEYNMAN TECHNIQUE
+Pick a concept and explain it in very simple words, as if to a young student.
+Where you get stuck or use jargon, you have found a gap. Go back to the source,
+fill the gap and explain again.
+
+UNDERSTAND BEFORE MEMORISING
+Facts stick better when they connect to ideas you already know. Ask why and
+how. Draw diagrams, make mind maps, and link new topics to real examples.
+Memorise only what truly needs memorising, such as formulas, definitions and
+dates.
+
+A SIMPLE STUDY SESSION
+- Decide one clear goal for the session, such as finish one chapter's
+  questions.
+- Remove distractions. Keep the phone away.
+- Study in focused blocks with short breaks.
+- End the session with a quick self test on what you covered.
+- Note what to review next time.
+
+MAKING NOTES THAT HELP
+- Write in your own words, not copied sentences.
+- Keep notes short. Use questions, keywords and small diagrams.
+- Leave space to add answers during review.
+- Highlighting alone does little. If you highlight, turn highlights into
+  questions later.
+
+PLANNING FOR EXAMS
+- List all topics and mark them strong, medium or weak.
+- Start early so there is time for spaced review.
+- Give more time to weak topics but keep revising strong ones lightly.
+- Finish the syllabus first, then move to revision and practice papers.
+- In the final days, revise and practice instead of starting new material.
+- Sleep properly before the exam. Staying up all night usually lowers
+  performance.
+
+LEARNING A NEW SKILL
+For practical skills such as coding, cooking, design or a language:
+- Learn the basics quickly, then start doing real small projects.
+- Learn by doing, then look up what you need. This is often called just in time
+  learning.
+- Get feedback early from a teacher, a community or by testing your work.
+- Practise a little every day rather than a lot once a week.
+- Copy good examples, then change them to make them your own.
+
+LEARNING A LANGUAGE
+- Learn the most common words and phrases first.
+- Listen daily, even for a short time, to songs, shows or podcasts.
+- Speak from the start, even with mistakes.
+- Use spaced repetition for vocabulary.
+
+STUDYING ON A PHONE
+Phones can help or hurt. Use them for flashcards, recorded lectures and quick
+quizzes, but turn off notifications while studying. Keep study apps separate
+from entertainment apps, or use focus modes.
+
+HABITS THAT FEEL GOOD BUT WORK POORLY
+- Rereading the same pages many times.
+- Highlighting most of the text.
+- Watching lecture videos without pausing to test yourself.
+- Long sessions with no breaks and no clear goal.
+- Studying with the phone buzzing nearby.
+
+MINDSET
+Struggle is a normal part of learning. Mistakes show what to fix. Compare
+yourself with your past self, not with others. Steady effort over time beats
+short bursts of intensity.
+
+ONE LINE TAKEAWAY
+Test yourself, space out reviews, practise for real, and sleep well.

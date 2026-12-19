@@ -43,6 +43,22 @@ class IntentParserTest {
         assertEquals(1.0, p.confidence, 1e-9)
     }
 
+    @Test fun promptExamplesAreValidAndRulesPresent() {
+        val sp = IntentParser.SYSTEM_PROMPT
+        assertTrue(sp.contains("<untrusted>"))
+        assertTrue(sp.contains("exactly as the user said"))
+        val examples = sp.substringAfter("Examples:").lines().filter { it.startsWith("{") }
+        assertTrue(examples.size in 3..5)
+        examples.forEach { line ->
+            val p = IntentParser.parse(line)
+            assertTrue(line, p.action in IntentParser.ACTIONS)
+        }
+        // The missing-detail example teaches unknown + low confidence (so the 1.5B asks).
+        assertTrue(IntentParser.parse(examples.last()).isUnknown)
+        // Names stay verbatim (Hinglish message text is not translated).
+        assertEquals("main late aaunga", examples.map { IntentParser.parse(it) }.first { it.action == "message" }.params["text"])
+    }
+
     @Test fun promptAndGrammarCarryTheContract() {
         assertTrue(IntentParser.prompt("open maps").contains("You are Friday's intent parser."))
         assertTrue(IntentParser.prompt("open maps").endsWith("<|im_start|>assistant\n"))

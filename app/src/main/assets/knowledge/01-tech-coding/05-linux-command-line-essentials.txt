@@ -1,0 +1,130 @@
+LINUX COMMAND LINE ESSENTIALS
+
+WHAT THE COMMAND LINE IS
+The command line (terminal, shell) lets you control a computer by typing commands.
+Bash is the most common shell on Linux. Zsh is the default on newer Macs.
+Most servers are Linux and have no graphical desktop, so the command line is essential.
+Linux is case sensitive. File.txt and file.txt are different files.
+
+COMMAND STRUCTURE
+command -options arguments
+Example: ls -l /home
+ls is the command, -l is an option, /home is the argument.
+Most commands show help with --help, and a manual page with man command.
+
+PATHS
+/ is the root of the whole file system.
+~ is your home folder, for example /home/aditya.
+. is the current folder. .. is the parent folder.
+Absolute path starts with /, such as /var/www/html.
+Relative path starts from where you are, such as docs/notes.txt.
+
+MOVING AROUND
+pwd shows the current folder.
+ls lists files. ls -la shows details and hidden files (names starting with a dot).
+cd folder moves into a folder.
+cd .. goes up one level.
+cd ~ or just cd goes home.
+cd - goes back to the previous folder.
+
+WORKING WITH FILES AND FOLDERS
+touch file.txt creates an empty file.
+mkdir projects creates a folder. mkdir -p a/b/c creates nested folders.
+cp a.txt b.txt copies a file. cp -r src dest copies a folder.
+mv old.txt new.txt renames or moves a file.
+rm file.txt deletes a file. There is no recycle bin.
+rm -r folder deletes a folder and everything in it.
+rmdir folder deletes an empty folder.
+
+VIEWING FILES
+cat file.txt prints the whole file.
+less file.txt scrolls through a file. Press q to quit.
+head -n 20 file.txt shows the first 20 lines.
+tail -n 20 file.txt shows the last 20 lines.
+tail -f app.log follows a log live. Press Ctrl+C to stop.
+
+EDITING FILES
+nano file.txt opens a simple editor.
+In nano, Ctrl+O saves, Enter confirms, Ctrl+X exits.
+vim is powerful but harder. To quit vim without saving, press Esc then type :q! and Enter.
+To save and quit vim, press Esc then type :wq and Enter.
+
+SEARCHING
+grep "error" app.log finds lines containing error.
+grep -r "TODO" . searches all files in the current folder.
+grep -i ignores case.
+find . -name "*.txt" finds files by name.
+which python3 shows where a program is installed.
+
+PERMISSIONS
+ls -l shows permissions like -rwxr-xr--.
+The three groups are owner, group and others.
+r is read, w is write, x is execute.
+chmod +x script.sh makes a script runnable.
+chmod 644 file sets owner read and write, others read only. Common for web files.
+chmod 755 folder is common for folders and scripts.
+chown user:group file changes the owner.
+Avoid chmod 777. It lets anyone change the file.
+
+SUDO AND THE ROOT USER
+root is the all powerful administrator account.
+sudo runs one command as root, for example sudo apt update.
+Be careful: a wrong command with sudo can damage the system.
+
+INSTALLING SOFTWARE (DEBIAN AND UBUNTU)
+sudo apt update refreshes the package list.
+sudo apt upgrade installs available updates.
+sudo apt install nginx installs a package.
+sudo apt remove nginx removes it.
+Fedora and RHEL use dnf. Arch uses pacman. Alpine uses apk.
+
+PROCESSES AND SYSTEM INFO
+ps aux lists running processes.
+top or htop shows live CPU and memory use. Press q to quit.
+kill 1234 stops process with ID 1234. kill -9 1234 forces it.
+df -h shows disk space.
+du -sh folder shows the size of a folder.
+free -h shows memory.
+uptime shows how long the system has run and the load.
+
+SERVICES (SYSTEMD)
+sudo systemctl status nginx shows if a service is running.
+sudo systemctl start, stop, restart, or reload nginx.
+sudo systemctl enable nginx starts it at boot.
+journalctl -u nginx shows its logs. Add -f to follow live.
+
+NETWORKING
+ping example.com checks if a host responds.
+curl https://example.com downloads a page. curl -I shows headers only.
+wget URL downloads a file.
+ip a shows network interfaces and IP addresses.
+ss -tulpn shows which ports are listening.
+ssh user@server connects to a remote machine.
+scp file.txt user@server:/path copies a file to a server.
+
+REDIRECTS AND PIPES
+command > file.txt writes output to a file (overwrites).
+command >> file.txt appends output.
+command1 | command2 sends output of one into the next.
+Example: ps aux | grep nginx
+2>&1 sends errors to the same place as normal output.
+
+ARCHIVES
+tar -czf backup.tar.gz folder creates a compressed archive.
+tar -xzf backup.tar.gz extracts it.
+zip -r site.zip folder and unzip site.zip also work if installed.
+
+USEFUL SHORTCUTS
+Tab completes file and command names.
+Up arrow repeats earlier commands.
+Ctrl+C stops the running command.
+Ctrl+R searches command history.
+history lists past commands.
+
+COMMON MISTAKES
+Running rm -rf with a wrong path. Always check with pwd and ls first.
+Forgetting sudo, then getting Permission denied.
+Using sudo for everything, including things that should run as a normal user.
+Spaces in file names without quotes. Use "my file.txt".
+Editing config files without making a backup copy first.
+Closing the SSH session while a long job runs. Use tmux or screen to keep it alive.

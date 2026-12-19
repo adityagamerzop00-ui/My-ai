@@ -30,7 +30,9 @@ class PromptBuilder(tools: List<ToolSpec> = Tools.ALL) {
         val timeOfDay: String? = null,
         val pendingClarify: String? = null,      // the question we asked last turn, if any
         val prefs: Map<String, String> = emptyMap(), // e.g. "music_app" -> "spotify", from Module A
-        val hindi: Boolean = false                 // the user spoke Hindi: reply/clarify text in Hindi
+        val hindi: Boolean = false,                // the user spoke Hindi: reply/clarify text in Hindi
+        /** 0.6.0: bundled-knowledge snippets for a question (already capped to ~600 tokens), as untrusted reference text. */
+        val notes: List<com.localagent.data.kb.KnowledgeNote> = emptyList()
     )
 
     fun build(c: Ctx): String = buildString {
@@ -41,6 +43,8 @@ class PromptBuilder(tools: List<ToolSpec> = Tools.ALL) {
         if (c.prefs.isNotEmpty()) appendLine("Prefs: " + c.prefs.entries.joinToString("; ") { "${it.key}=${it.value}" })
         if (c.pendingClarify != null) appendLine("You asked: ${c.pendingClarify}")
         // Kept out of the static part so the cached system prompt is reused for both languages.
+        // After the cached system prompt, so the notes never invalidate its KV cache.
+        if (c.notes.isNotEmpty()) append(com.localagent.data.kb.KnowledgeNotes.block(c.notes))
         if (c.hindi) appendLine("The user spoke Hindi. Write any reply or clarify text in Hindi, in Devanagari script. Keep app and contact names as in the context.")
         c.transcripts.forEachIndexed { i, t -> appendLine("$i: $t") }
         append("<|im_end|>\n<|im_start|>assistant\n")

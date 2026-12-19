@@ -39,8 +39,9 @@ jobs:
         id: models
         uses: actions/cache@v4
         with:
-          path: app/src/main/assets
-          key: models-amy-priyamvada-int8-v4
+          # Only the downloaded voice models: assets/knowledge is in git and must never be overwritten by a cache.
+          path: app/src/main/assets/tts
+          key: models-amy-priyamvada-int8-v5
 
       - name: Download voice models
         if: steps.models.outputs.cache-hit != 'true'

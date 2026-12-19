@@ -1,0 +1,94 @@
+AI VIDEO GENERATION BASICS
+
+SUMMARY
+AI video tools create short video clips from text, from an image, or from
+another video. They are useful for B roll, short social clips, ads, explainers
+and visual ideas. Well known tools include OpenAI Sora, Google Veo, Runway,
+Kling, Luma Dream Machine, Pika, Hailuo by MiniMax, and open models such as
+Wan and HunyuanVideo. Separate tools make talking avatar videos, such as
+HeyGen and Synthesia, and many editors like CapCut add AI features.
+
+HOW IT WORKS IN SIMPLE TERMS
+Video models extend image generation through time. Most use diffusion, often
+combined with transformer models. They learn from large amounts of video how
+objects move, how cameras pan, and how light changes. When you prompt them,
+they generate a sequence of frames that should stay consistent with each
+other. Keeping things consistent across frames is the hardest part, which is
+why early models showed melting faces, flickering and objects that appear or
+vanish.
+
+MAIN TYPES OF AI VIDEO
+1. Text to video. Describe a scene and get a clip.
+2. Image to video. Upload a still image and animate it. This gives more
+control over how the first frame looks and is often the most reliable method.
+3. Video to video. Restyle existing footage, for example turning live action
+into animation.
+4. Avatar and talking head video. A digital presenter reads your script with
+lip sync.
+5. Lip sync and dubbing. Match mouth movement to new audio or translate speech
+into another language.
+6. AI editing. Auto captions, silence removal, reframing for vertical video,
+picking highlights from long videos.
+
+TYPICAL LIMITS
+Clips are usually short, often a few seconds to around twenty seconds per
+generation, depending on the tool and plan. Longer videos are made by joining
+clips.
+Consistency of characters across separate clips is hard. Use reference images,
+the same starting frame, or character features in the tool.
+Physics can look wrong: hands, liquids, crowds and fast action often break.
+Text inside video is often unreadable. Add titles in an editor.
+Generation can take minutes and uses credits, so plan before generating.
+Some newer models also generate sound and speech with the video, but quality
+varies.
+
+WRITING VIDEO PROMPTS
+Include what an image prompt needs, plus motion and camera:
+Subject and action. A street food vendor flipping a dosa.
+Setting and time. Busy night market, warm lights.
+Camera movement. Slow push in, handheld, drone shot, static tripod, orbit
+around the subject.
+Shot type. Close up, medium shot, wide establishing shot.
+Style. Cinematic, documentary, anime, claymation, product commercial.
+Pacing and mood. Calm, energetic, slow motion.
+Keep one main action per clip. Many actions in one prompt usually fail.
+
+Example: Close up of a smartphone on a wooden desk, screen showing a progress
+bar filling up, soft morning light from a window, slow push in, shallow depth
+of field, cinematic, 9 by 16 vertical.
+
+A SIMPLE WORKFLOW FOR SHORT VIDEOS
+1. Write the script and split it into scenes of a few seconds each.
+2. Make a key image for each scene with an image generator.
+3. Animate each image with an image to video tool.
+4. Create voice over with a text to speech tool, or record your own.
+5. Add music that you have the right to use.
+6. Edit in CapCut, DaVinci Resolve or similar: trim, order, captions,
+transitions.
+7. Export in the right ratio, 9 by 16 for Reels, Shorts and TikTok, 16 by 9
+for YouTube.
+
+RUNNING VIDEO MODELS LOCALLY
+Some open video models run on home computers with tools such as ComfyUI. Video
+needs much more graphics memory and time than images. A powerful graphics card
+helps a lot, and smaller or compressed versions of models exist for weaker
+hardware. For most people, cloud tools are easier to start with.
+
+COSTS
+Most tools use credits or subscriptions, and video costs far more compute than
+text or images. Prices and plan limits change often, so check the tool's
+current pricing page. Generate short low resolution previews first, then make
+the final version at high quality.
+
+RIGHTS AND SAFETY
+Read the terms for commercial use, and check who owns the output.
+Do not make deepfakes of real people without consent, especially politicians,
+celebrities or private people. Many countries have laws against deceptive or
+non consensual synthetic media.
+Platforms like YouTube and Instagram ask creators to label realistic AI
+generated content. Follow their current rules.
+Use licensed music and avoid copyrighted characters and logos.
+
+ONE LINE TAKEAWAY
+Plan scene by scene, start from a strong image, ask for one clear motion per
+clip, and finish the story in a normal video editor.

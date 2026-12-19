@@ -1,0 +1,108 @@
+AI VOICE, TEXT TO SPEECH AND SPEECH TO TEXT
+
+SUMMARY
+AI voice tools work in two main directions. Speech to text, also called STT,
+transcription or ASR, turns spoken audio into written text. Text to speech,
+also called TTS, turns written text into natural sounding speech. Together
+with an LLM in the middle, they make voice assistants: you speak, the system
+transcribes it, the LLM writes a reply, and TTS speaks it back.
+
+SPEECH TO TEXT
+
+WHAT IT DOES
+Converts audio or video speech into text. Good systems add punctuation,
+timestamps, and speaker labels, which is called diarization, meaning who spoke
+when.
+
+COMMON TOOLS
+OpenAI Whisper, an open model that runs locally or through an API, and
+supports many languages.
+Cloud services such as Google Cloud Speech to Text, Amazon Transcribe,
+Microsoft Azure Speech, Deepgram and AssemblyAI.
+Apps such as Otter, and built in captions in YouTube, CapCut, Zoom and phone
+keyboards.
+
+TIPS FOR ACCURATE TRANSCRIPTS
+Use a decent microphone close to the speaker.
+Reduce background noise and echo.
+Tell the tool the language if it allows, especially for mixed language speech
+like Hindi and English.
+Provide a list of special words, names or brand terms if the tool supports
+custom vocabulary or a prompt.
+Always proofread names, numbers and technical terms.
+
+USES
+Subtitles and captions for videos.
+Meeting notes and summaries.
+Searchable archives of podcasts and lectures.
+Voice typing and voice commands.
+Accessibility for people who are deaf or hard of hearing.
+
+TEXT TO SPEECH
+
+WHAT IT DOES
+Reads text aloud in a synthetic voice. Modern neural TTS sounds very human,
+with natural pauses, emphasis and emotion.
+
+COMMON TOOLS
+ElevenLabs, OpenAI TTS voices, Google Cloud Text to Speech, Microsoft Azure
+Neural voices, Amazon Polly, and open models such as Piper, Coqui XTTS, Kokoro
+and others that can run locally. Phones and browsers also have basic built in
+TTS.
+
+KEY FEATURES
+Voice choice. Different genders, ages, accents and languages.
+Style control. Calm, cheerful, narration, news, conversational.
+SSML. Speech Synthesis Markup Language, a tag format some services support to
+control pauses, speed, pitch and pronunciation.
+Voice cloning. Creating a voice that sounds like a specific person from sample
+recordings.
+Streaming. Starting audio before the whole text is processed, which matters
+for live assistants.
+
+TIPS FOR NATURAL SPEECH
+Write for the ear: short sentences, simple words.
+Spell out tricky items: write twenty twenty six or 2026 depending on how the
+tool reads it, and test.
+Use commas and full stops to create pauses.
+Write abbreviations and brand names phonetically if they are mispronounced.
+Listen to the full output before publishing.
+
+USES
+Voice overs for Reels, Shorts and explainers.
+Audiobooks and article narration.
+Accessibility, reading screens for people with low vision.
+Language learning.
+Phone systems and customer support bots.
+
+VOICE ASSISTANTS AND REAL TIME VOICE
+A classic voice pipeline is STT, then LLM, then TTS. Each step adds delay,
+called latency. Newer speech to speech models handle audio directly, so they
+respond faster and can hear tone and interruptions. Examples include realtime
+voice modes in ChatGPT and Gemini. For a good live experience, aim for low
+latency, allow the user to interrupt, and keep replies short.
+
+VOICE CLONING ETHICS AND LAW
+Only clone a voice with clear permission from its owner. Many services require
+you to verify consent.
+Voice clones are used in scams, such as fake calls pretending to be a family
+member asking for money. Agree on a family code word and verify by calling
+back on a known number.
+Do not impersonate public figures. Laws on voice and likeness rights are
+growing in many places.
+Label synthetic voices where platforms require it.
+
+PRIVACY
+Audio can contain sensitive personal information. Check whether the service
+stores recordings or uses them for training, and whether you can turn that
+off. For private material, a local model like Whisper keeps audio on your own
+device.
+
+COSTS
+Cloud STT is usually billed per minute of audio, and TTS per character or per
+minute of output. Free tiers and prices change, so check the current pricing
+page. Local open models have no usage fee but need a capable computer.
+
+ONE LINE TAKEAWAY
+Clean audio in gives clean text out, simple writing gives natural speech, and
+never clone a voice without consent.

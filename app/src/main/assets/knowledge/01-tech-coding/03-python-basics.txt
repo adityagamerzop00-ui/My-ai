@@ -1,0 +1,180 @@
+PYTHON BASICS WITH EXAMPLES
+
+WHAT PYTHON IS
+Python is a general purpose programming language known for readable code.
+It is used for scripting, automation, web back ends, data analysis,
+machine learning, and teaching programming.
+Python 3 is the current version. Python 2 reached end of life in January 2020.
+Python uses indentation (spaces at the start of a line) to group code.
+The standard is 4 spaces per level.
+
+RUNNING PYTHON
+Check the version: python3 --version
+Start the interactive shell: python3
+Run a file: python3 script.py
+Exit the shell: type exit() or press Ctrl+D on Linux and Mac.
+
+PRINTING AND VARIABLES
+print("Hello, world")
+name = "Aisha"
+age = 30
+print(f"{name} is {age} years old")
+The f before the quotes makes an f-string, which inserts variables into text.
+Variable names are case sensitive. Name and name are different.
+
+BASIC DATA TYPES
+int: whole numbers, such as 7
+float: decimal numbers, such as 3.5
+str: text, such as "hi"
+bool: True or False (capital letters)
+None: means no value
+Check a type with type(x).
+
+CONVERTING TYPES
+int("42") gives 42
+float("2.5") gives 2.5
+str(100) gives "100"
+input() always returns a string, so convert it before doing math.
+age = int(input("Your age: "))
+
+MATH OPERATORS
++ add, - subtract, * multiply, / divide (always gives a float)
+// floor division, % remainder
+pow(2, 3) gives 8
+
+STRINGS
+s = "Python"
+len(s) gives 6
+s.upper() gives "PYTHON"
+s.lower() gives "python"
+s[0] gives "P" (indexes start at 0)
+s[-1] gives "n" (negative indexes count from the end)
+s[0:3] gives "Pyt" (a slice, end not included)
+"a,b,c".split(",") gives ["a", "b", "c"]
+" hi ".strip() gives "hi"
+"-".join(["a", "b"]) gives "a-b"
+
+LISTS
+A list is an ordered, changeable collection.
+fruits = ["apple", "banana"]
+fruits.append("mango")
+fruits.remove("apple")
+fruits[0] gives "banana"
+len(fruits) gives 2
+sorted(fruits) returns a new sorted list.
+
+TUPLES AND SETS
+A tuple is like a list but cannot be changed: point = (3, 4)
+A set holds unique items with no order: tags = {"a", "b", "a"} becomes {"a", "b"}
+
+DICTIONARIES
+A dictionary stores key and value pairs.
+user = {"name": "Ravi", "city": "Pune"}
+user["name"] gives "Ravi"
+user["age"] = 28 adds a new key
+user.get("email", "none") returns "none" instead of an error if missing.
+for key, value in user.items():
+    print(key, value)
+
+CONDITIONS
+temp = 32
+if temp > 30:
+    print("Hot")
+elif temp > 20:
+    print("Warm")
+else:
+    print("Cool")
+Comparison operators: ==, !=, <, >, <=, >=
+Logic operators: and, or, not
+
+LOOPS
+for i in range(5):
+    print(i)
+This prints 0 to 4. range(5) stops before 5.
+
+count = 0
+while count < 3:
+    print(count)
+    count += 1
+
+break exits a loop early. continue skips to the next round.
+
+LIST COMPREHENSIONS
+squares = [n * n for n in range(1, 6)]
+This gives [1, 4, 9, 16, 25].
+evens = [n for n in range(10) if n % 2 == 0]
+
+FUNCTIONS
+def greet(name, greeting="Hello"):
+    return f"{greeting}, {name}!"
+
+print(greet("Meera"))
+print(greet("Meera", "Hi"))
+greeting has a default value, so it is optional.
+A function without return gives back None.
+
+ERRORS AND EXCEPTIONS
+try:
+    number = int("abc")
+except ValueError:
+    print("That is not a number")
+finally:
+    print("Done")
+Common errors: SyntaxError, IndentationError, NameError, TypeError,
+ValueError, KeyError, IndexError, FileNotFoundError.
+Read the last line of an error message first. It names the error type.
+
+FILES
+with open("notes.txt", "w", encoding="utf-8") as f:
+    f.write("First line\n")
+
+with open("notes.txt", encoding="utf-8") as f:
+    for line in f:
+        print(line.strip())
+The with statement closes the file automatically.
+Mode "w" overwrites, "a" appends, "r" reads (the default).
+
+MODULES AND IMPORTS
+import math
+print(math.sqrt(16))
+from datetime import date
+print(date.today())
+import random
+print(random.randint(1, 6))
+
+INSTALLING PACKAGES
+pip is Python's package installer.
+Create a virtual environment so each project has its own packages:
+python3 -m venv venv
+source venv/bin/activate (Linux and Mac)
+venv\Scripts\activate (Windows)
+pip install requests
+pip freeze > requirements.txt saves the list of packages.
+pip install -r requirements.txt installs them on another machine.
+
+A SMALL REAL EXAMPLE
+import requests
+res = requests.get("https://api.github.com")
+print(res.status_code)
+print(res.json())
+
+CLASSES (SHORT INTRO)
+class Dog:
+    def __init__(self, name):
+        self.name = name
+
+    def bark(self):
+        return f"{self.name} says woof"
+
+d = Dog("Bruno")
+print(d.bark())
+
+COMMON MISTAKES
+Mixing tabs and spaces for indentation.
+Forgetting the colon at the end of if, for, while, def and class lines.
+Using = instead of == in a condition.
+Forgetting that input() returns a string.
+Changing a list while looping over it.
+Using a mutable default argument such as def f(items=[]).
+Installing packages globally instead of in a virtual environment.
+Naming your own file random.py or requests.py, which hides the real module.

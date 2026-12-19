@@ -25,6 +25,7 @@ class SettingsActivity : Activity() {
     private lateinit var store: SettingsStore
     private lateinit var ui: Ui
     private lateinit var meterText: TextView
+    private lateinit var routerText: TextView
     private val features by lazy { com.localagent.settings.FeatureStore.get(this) }
     private var scope: CoroutineScope? = null
 
@@ -129,7 +130,12 @@ class SettingsActivity : Activity() {
             addView(toggle("Remember conversations", f.memory) { on -> features.update { it.copy(memory = on) }; reschedule() })
             addView(toggle("Habit suggestions", f.habitSuggestions) { on -> features.update { it.copy(habitSuggestions = on) }; reschedule() })
             addView(toggle("Fast-path routing", f.fastPath) { on -> features.update { it.copy(fastPath = on) } })
-            addView(toggle("Smart router (Qwen 0.5B)", f.smartRouter) { on -> features.update { it.copy(smartRouter = on) } })
+            addView(toggle("Smart router (Qwen 0.5B)", f.smartRouter) { on ->
+                features.update { it.copy(smartRouter = on) }
+                if (on) com.localagent.routing.RouterStatus.requestReload?.invoke()
+            })
+            routerText = ui.text("Router: …", 12f, dim = true)
+            addView(routerText)
             addView(toggle("Workflows (experimental, restart Friday)", f.workflows) { on -> features.update { it.copy(workflows = on) } })
         })
 
@@ -214,6 +220,11 @@ class SettingsActivity : Activity() {
     override fun onStart() {
         super.onStart()
         val sc = scope ?: MainScope().also { scope = it }
+        sc.launch {
+            com.localagent.routing.RouterStatus.info.collect { i ->
+                routerText.text = "Router: " + com.localagent.routing.RouterStatus.describe(i)
+            }
+        }
         sc.launch {
             VoiceStatus.meter.collect { m ->
                 meterText.text = if (VoiceStatus.loop == null) "Room noise: wake Friday to measure."

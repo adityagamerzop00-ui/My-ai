@@ -1,0 +1,152 @@
+APIS, JSON AND REST
+
+WHAT AN API IS
+API stands for Application Programming Interface.
+It is a defined way for one program to ask another program for data or actions.
+A restaurant menu is a good comparison: you choose from a list of options,
+the kitchen does the work, and you do not need to know how it is done.
+Web APIs work over HTTP. A program sends a request to a URL and gets a response.
+Examples: a weather app asking a weather service for a forecast,
+or a site using a payment API to charge a card.
+
+WHAT JSON IS
+JSON stands for JavaScript Object Notation.
+It is a plain text format for structured data, easy for people and programs to read.
+It is the most common format for web APIs today.
+
+JSON RULES
+Objects are inside curly braces and hold key and value pairs.
+Arrays are inside square brackets and hold ordered values.
+Keys must be strings in double quotes.
+Values can be: string, number, true, false, null, object, or array.
+Strings use double quotes only, never single quotes.
+No trailing comma after the last item.
+No comments are allowed in standard JSON.
+
+JSON EXAMPLE
+{
+  "id": 42,
+  "name": "Neha",
+  "active": true,
+  "tags": ["admin", "editor"],
+  "address": {
+    "city": "Jaipur",
+    "pin": "302001"
+  },
+  "phone": null
+}
+
+READING JSON IN CODE
+JavaScript: const obj = JSON.parse(text); and JSON.stringify(obj) to go back.
+Python: import json, then json.loads(text) and json.dumps(obj).
+
+WHAT REST IS
+REST stands for Representational State Transfer.
+It is a style for designing web APIs, described by Roy Fielding in 2000.
+Main ideas:
+Everything is a resource with its own URL, such as /users/42.
+HTTP methods say what to do with the resource.
+Each request is stateless. It carries everything the server needs,
+such as an authentication token.
+Responses use standard HTTP status codes.
+
+REST METHODS AND URLS
+GET /users lists users.
+GET /users/42 gets one user.
+POST /users creates a new user.
+PUT /users/42 replaces user 42.
+PATCH /users/42 updates part of user 42.
+DELETE /users/42 deletes user 42.
+Use nouns in URLs (users, orders), not verbs (getUsers).
+Use plural names for collections.
+Nest related resources when it helps: /users/42/orders.
+
+QUERY PARAMETERS
+Extra options go after a question mark, joined with ampersands.
+GET /products?category=books&sort=price&page=2&limit=20
+Common uses: filtering, sorting, searching and pagination.
+
+STATUS CODES IN APIS
+200 OK: success with data.
+201 Created: a new resource was created.
+204 No Content: success, nothing to return, common after DELETE.
+400 Bad Request: input is invalid.
+401 Unauthorized: missing or invalid login or token.
+403 Forbidden: logged in but not allowed.
+404 Not Found: resource does not exist.
+409 Conflict: for example, the email is already taken.
+422 Unprocessable Entity: input is well formed but fails validation.
+429 Too Many Requests: rate limit hit. Wait and retry.
+500 Internal Server Error: something broke on the server.
+
+HEADERS YOU WILL SEE
+Content-Type: application/json tells the server the body is JSON.
+Accept: application/json asks for JSON back.
+Authorization: Bearer <token> sends an access token.
+
+AUTHENTICATION METHODS
+API key: a secret string sent in a header or query parameter.
+Bearer token: a token sent in the Authorization header, often a JWT.
+OAuth 2.0: lets a user grant an app limited access to their account
+without sharing their password, such as Sign in with Google.
+Basic auth: username and password encoded in a header. Only safe over HTTPS.
+Keep keys on the server. Never put secret keys in front end JavaScript,
+because anyone can read it in the browser.
+
+MAKING REQUESTS WITH CURL
+GET:
+curl https://api.example.com/users/42
+POST with JSON:
+curl -X POST https://api.example.com/users \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -d '{"name": "Neha", "email": "neha@example.com"}'
+Add -i to see the response headers.
+
+MAKING REQUESTS IN JAVASCRIPT
+const res = await fetch("https://api.example.com/users", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ name: "Neha" })
+});
+if (!res.ok) throw new Error("Request failed: " + res.status);
+const data = await res.json();
+Note: fetch does not throw on 404 or 500. Check res.ok yourself.
+
+MAKING REQUESTS IN PYTHON
+import requests
+r = requests.get("https://api.example.com/users/42", timeout=10)
+r.raise_for_status()
+print(r.json())
+
+PAGINATION
+Large lists are split into pages.
+Offset style: ?page=3&limit=50.
+Cursor style: the response gives a next cursor value to send in the next request.
+Keep requesting until there is no next page.
+
+RATE LIMITS
+Most public APIs limit how many requests you can make in a time window.
+Read the documentation and headers such as Retry-After.
+On a 429, wait and retry with increasing delays (exponential backoff).
+
+CORS
+CORS (Cross-Origin Resource Sharing) is a browser rule.
+A page on one domain can only read responses from another domain
+if that server sends the right Access-Control-Allow-Origin header.
+CORS errors appear only in browsers, not in curl or server code.
+The fix is on the API server, or by calling the API through your own back end.
+
+OTHER API STYLES
+GraphQL: one endpoint where the client asks for exactly the fields it wants.
+gRPC: fast binary protocol, common between internal services.
+Webhooks: the other service calls your URL when an event happens,
+instead of you checking again and again.
+
+COMMON MISTAKES
+Invalid JSON: single quotes, trailing commas or missing quotes on keys.
+Forgetting the Content-Type header when sending JSON.
+Exposing API keys in front end code or public Git repos.
+Not handling errors and non-200 status codes.
+Ignoring pagination and only reading the first page.
+No timeout on requests, so a slow API hangs your program.

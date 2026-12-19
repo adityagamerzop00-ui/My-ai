@@ -1,0 +1,107 @@
+INCOME TAX BASICS IN INDIA
+
+IMPORTANT FIRST
+Income tax rules in India change often, usually with the Union Budget every year.
+Tax slabs, rates, rebates, deduction limits, and deadlines can all change.
+This file explains general concepts only.
+Always check the official Income Tax Department website (incometax.gov.in)
+or consult a chartered accountant (CA) before filing or planning.
+A new Income-tax Act has been passed to replace the old 1961 Act from a set date, so section numbers and names may change. Check which law applies to the year you are filing for.
+
+WHO PAYS INCOME TAX
+Individuals, Hindu Undivided Families, firms, companies, and others pay tax on income above certain limits.
+For individuals, tax depends on total income for the year and the tax regime chosen.
+Residents are taxed on income earned in India and abroad.
+Non-residents are generally taxed only on income earned or received in India.
+
+FINANCIAL YEAR AND ASSESSMENT YEAR
+The financial year (FY) runs from 1 April to 31 March.
+The assessment year (AY) is the year after the financial year, when that income is assessed and the return is filed.
+
+FIVE HEADS OF INCOME
+All income is grouped into five categories:
+Salaries: pay, allowances, bonuses, perquisites from an employer.
+Income from house property: rent from property you own.
+Profits and gains of business or profession: freelancing, shops, online business, consulting.
+Capital gains: profit from selling assets like shares, mutual funds, property, or gold.
+Income from other sources: interest from savings and FDs, dividends, gifts above limits, prize money, and similar.
+
+THE TWO TAX REGIMES
+Individuals can usually choose between two systems.
+New tax regime: lower rates with more slabs, but most deductions and exemptions are not allowed. It is the default regime.
+Old tax regime: higher rates, but you can claim many deductions and exemptions.
+Which one is better depends on your income and how many deductions you actually have.
+Salaried people can often choose each year. People with business income face more restrictions on switching back and forth.
+
+COMMON DEDUCTIONS (MAINLY OLD REGIME)
+Investments like PPF, EPF, ELSS, life insurance premiums, and principal on home loan, under a yearly limit.
+Health insurance premiums for self, family, and parents.
+Interest on home loans, with conditions.
+Interest on education loans.
+House rent allowance (HRA) exemption for salaried people paying rent.
+Donations to approved charities.
+Some deductions, like the standard deduction for salaried people and the employer's NPS contribution, are also available under the new regime.
+Limits and eligibility change, so check before claiming.
+
+SLABS AND REBATE
+India uses a slab system. Income is split into bands and each band is taxed at a higher rate.
+You do not pay the top rate on all of your income, only on the part that falls in that slab.
+There is a rebate that can bring tax to zero for income below a certain level.
+A health and education cess is added on top of the tax.
+Surcharge applies at high income levels.
+Exact numbers change. Check the current year's slabs on the official website.
+
+PAN AND AADHAAR
+PAN (Permanent Account Number) is your tax ID. It is needed for filing returns, opening investment accounts, and large transactions.
+PAN must be linked with Aadhaar. An unlinked PAN can become inoperative.
+
+TDS AND TCS
+TDS means Tax Deducted at Source.
+Your employer deducts tax from your salary every month based on your expected income.
+Banks deduct TDS on interest above a threshold.
+Clients may deduct TDS when paying freelancers and professionals.
+TDS is not extra tax. It is an advance payment that is adjusted when you file your return.
+
+FORMS TO KNOW
+Form 16: certificate from your employer showing salary and TDS.
+Form 16A: TDS certificate for non-salary income.
+Form 26AS: statement of tax credited against your PAN.
+AIS (Annual Information Statement) and TIS: show interest, dividends, share sales, and other transactions reported about you.
+Always match your income with AIS before filing. Mismatches can trigger notices.
+
+ITR FORMS
+There are different ITR forms depending on income type.
+ITR-1 is for simpler cases, like salary and limited other income for residents within a limit.
+ITR-2 is generally for capital gains and more complex income without business income.
+ITR-3 is for business or professional income using regular books.
+ITR-4 is for presumptive business income.
+The official portal helps you pick the right form.
+
+FILING YOUR RETURN
+Filing is done online at incometax.gov.in.
+For most individuals without audit, the usual due date is around 31 July after the financial year ends, but it is sometimes extended. Check each year.
+Late filing can attract a fee and interest, and you may lose the ability to carry forward some losses.
+After filing, you must verify the return, usually by Aadhaar OTP or net banking, within the allowed time. An unverified return is treated as not filed.
+If extra tax was deducted, you get a refund after processing.
+
+ADVANCE TAX
+If your total tax due after TDS is above a set amount, you must pay advance tax in instalments during the year.
+This mainly affects freelancers, business owners, investors, and people with big interest or rental income.
+Missing instalments attracts interest.
+
+PRESUMPTIVE TAXATION
+Small businesses and some professionals can declare income as a fixed percentage of turnover or receipts, within limits.
+This reduces book-keeping. Freelancers in eligible professions should check if they qualify.
+
+GST IS DIFFERENT
+Income tax is on your income. GST is a tax on the supply of goods and services.
+Businesses above a turnover threshold, and some others, must register for GST.
+Online sellers and freelancers should check GST rules separately.
+
+BEWARE OF TAX SCAMS
+The tax department does not ask for your bank PIN, OTP, or card details by phone, SMS, or email.
+Fake refund messages with links are a common scam. Log in only through the official website.
+
+NOTE
+This is general information, not tax advice. Rules change every year.
+Check incometax.gov.in or consult a chartered accountant for your situation.

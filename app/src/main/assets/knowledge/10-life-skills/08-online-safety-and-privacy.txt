@@ -1,0 +1,117 @@
+SUMMARY
+The phone holds bank access, messages, photos and identity. This file explains
+how to secure a phone, protect accounts with strong passwords and two step
+verification, recognise common scams in India such as UPI fraud and fake calls,
+control app permissions, and what to do if something goes wrong. These are
+general safety habits; follow your bank's and phone maker's official guidance
+for specific steps.
+
+LOCK THE PHONE
+- Use a screen lock: a strong PIN, password or pattern, plus fingerprint or
+  face unlock if available.
+- Avoid simple PINs like repeated or sequential digits, or a birth year.
+- Set the screen to lock automatically after a short time.
+- Turn on the phone's find my device feature so it can be located, locked or
+  erased if lost.
+- Do not leave the phone unlocked with strangers or in repair shops without
+  backing up and logging out of sensitive apps.
+
+KEEP SOFTWARE UPDATED
+Updates fix security holes. Install system and app updates promptly. Old phones
+that no longer get security updates are riskier for banking.
+
+INSTALL APPS SAFELY
+- Install apps only from the official app store.
+- Never install apps from links sent in messages, or files with names like
+  "bank update" or "KYC".
+- Check the developer name and reviews before installing.
+- Be very careful with screen sharing or remote access apps. Scammers ask
+  people to install them to watch the screen and steal OTPs.
+- Remove apps you no longer use.
+
+APP PERMISSIONS
+- Give each app only the permissions it needs. A torch app does not need
+  contacts or SMS.
+- Review permissions in settings regularly: location, camera, microphone,
+  contacts, SMS, files.
+- Prefer "allow only while using the app" for location.
+- Be suspicious of any app asking to read SMS or to be an accessibility service
+  unless there is a clear reason.
+
+STRONG PASSWORDS
+- Use a different password for every important account, especially email and
+  banking.
+- Make passwords long. A phrase of several random words is easier to remember
+  and hard to guess.
+- Use a reputable password manager to store them.
+- Your email account is the master key, because password resets go there.
+  Protect it most.
+
+TWO STEP VERIFICATION
+Turn on two step verification for email, social media, messaging and banking.
+An authenticator app is usually safer than SMS codes. Save the backup codes
+somewhere safe and offline.
+
+OTP AND PIN RULES
+- Never share an OTP, UPI PIN, card PIN, CVV or password with anyone, including
+  people claiming to be from your bank, police, courier, telecom or a
+  government office.
+- Banks do not ask for these over calls or messages.
+- To receive money through UPI you never need to enter your PIN. If you are
+  asked to enter a PIN to receive money, it is a scam.
+- Read every payment request carefully before approving.
+
+COMMON SCAMS IN INDIA
+- Fake KYC update messages threatening to block the account.
+- Electricity bill or SIM blocking threats demanding instant payment.
+- Fake customer care numbers posted online.
+- Job offers that ask for a registration fee, or simple paid tasks like liking
+  videos that later ask you to invest.
+- Investment or trading groups promising guaranteed high returns.
+- Courier or parcel calls claiming illegal items in your name.
+- Calls claiming to be police or officials who say you are under investigation
+  and must stay on a video call or pay to clear your name. Real officials do
+  not work this way.
+- Lottery or prize messages asking for a fee.
+- QR codes sent to "receive" money.
+- Messages from unknown numbers pretending to be a relative in an emergency,
+  sometimes with cloned voices. Call the person on their known number to check.
+
+HOW TO SPOT A SCAM
+Warning signs include urgency, fear, secrecy, offers that seem too good to be
+true, requests for OTPs or remote access, and pressure to act before checking.
+Stop, hang up, and verify through an official number you found yourself.
+
+PUBLIC WIFI AND CHARGING
+- Avoid banking on public wifi. Use mobile data instead.
+- Turn off auto connect to open networks.
+- Use your own charger and plug, or a power bank, instead of unknown USB ports.
+
+PRIVACY HABITS
+- Think before posting personal details: address, travel dates, children's
+  school, ID photos.
+- Set social media profiles to private where possible and review who can see
+  posts and contact you.
+- Turn off location tags on photos you share publicly.
+- Be careful with links that ask you to log in; type the address yourself or
+  use the app.
+- Do not forward unverified messages; they spread misinformation and scams.
+
+BACKUPS
+Back up photos, contacts and important files regularly to a secure cloud
+account or another device. If the phone is lost or broken, you will not lose
+everything.
+
+IF SOMETHING GOES WRONG
+- If money is stolen through fraud, contact your bank immediately to block
+  cards or UPI, and report it to the national cyber crime helpline and
+  reporting portal run by the government. Acting fast improves the chance of
+  recovery.
+- If an account is hacked, change the password from a safe device, log out of
+  all sessions, and turn on two step verification.
+- If the phone is lost, use find my device to lock or erase it, ask the mobile
+  operator to block the SIM, and change important passwords.
+- File a police complaint where needed and keep copies of all reports.
+
+ONE LINE TAKEAWAY
+Lock the phone, use two step verification, never share OTPs, verify first.

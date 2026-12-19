@@ -1,0 +1,112 @@
+AI APIS, TOKENS, COSTS AND RATE LIMITS
+
+SUMMARY
+An AI API lets your own app or script send requests to an AI model over the
+internet and get results back. Instead of chatting in a website, your code
+sends text, images or audio and receives the model's output. Major providers
+include OpenAI, Anthropic, Google Gemini, Mistral, Cohere, and services that
+host open models such as Groq, Together AI, Fireworks, OpenRouter, Hugging
+Face and the big cloud platforms like AWS Bedrock, Google Vertex AI and Azure.
+
+HOW AN API CALL WORKS
+1. Sign up with the provider and create an API key. The key is a secret string
+that identifies you and your billing account.
+2. Your code sends an HTTPS request to the provider's endpoint. It includes
+the key in a header, the model name, and the messages or input.
+3. The provider runs the model and returns a response, usually in JSON, with
+the output text and usage details such as token counts.
+Most providers offer official SDKs for Python and JavaScript that make this
+easier. Many providers also accept the OpenAI style chat format, so switching
+between them can be simple.
+
+TYPICAL REQUEST PARTS
+Model. Which model to use.
+Messages. A list with roles such as system, user and assistant.
+Max tokens. The maximum length of the reply.
+Temperature. Randomness, lower for focused answers.
+Tools or functions. Optional definitions of actions the model may call.
+Response format. Some APIs can force valid JSON or a schema.
+Stream. Whether to send the answer piece by piece as it is generated.
+
+TOKENS
+Tokens are the unit of text the model reads and writes. A token is often a
+word or part of a word. In English, a rough guide is that 1,000 tokens are
+about 750 words, but other languages, including Hindi and other non Latin
+scripts, often use more tokens for the same meaning. Code and unusual words
+also use more tokens. Providers offer tokenizer tools to count exactly.
+
+Input tokens are everything you send: system prompt, chat history, documents
+and the user message.
+Output tokens are what the model writes back.
+Reasoning models may also use hidden thinking tokens, which are usually billed
+as output.
+Images and audio are converted into tokens too, and count toward usage.
+
+HOW COSTS WORK
+Most text APIs charge per million tokens, with separate prices for input and
+output. Output tokens usually cost more than input tokens. Larger, smarter
+models cost more per token than smaller, faster ones. Image, audio and video
+APIs may charge per image, per minute or per second instead.
+Prices change often and differ by model, so always check the provider's
+official pricing page before estimating costs. Do not rely on old blog posts.
+
+HOW TO ESTIMATE A BILL
+1. Estimate input tokens per request, including the system prompt and history.
+2. Estimate output tokens per request.
+3. Multiply each by its current price per token.
+4. Multiply by the number of requests per day or month.
+Remember that in a chat app the whole history is resent each turn, so long
+conversations get more expensive with every message.
+
+WAYS TO REDUCE COST
+Use the smallest model that does the job well. Route only hard tasks to big
+models.
+Keep system prompts short and remove unneeded history.
+Summarize long chats instead of resending everything.
+Use RAG to send only relevant chunks rather than whole documents.
+Limit max output tokens.
+Use prompt caching where offered. Repeated prompt prefixes can be billed at a
+discount.
+Use batch APIs for work that does not need an instant answer. They are often
+cheaper but slower.
+Cache your own results for repeated identical questions.
+Set spending limits and usage alerts in the provider dashboard.
+
+RATE LIMITS
+Providers limit how much you can use in a period of time to protect their
+systems. Common limits are:
+Requests per minute, or RPM.
+Tokens per minute, or TPM.
+Requests or tokens per day.
+Limits usually grow as your account spends more or moves to a higher tier.
+Free tiers have low limits.
+When you hit a limit, the API returns an error, usually HTTP status 429, too
+many requests.
+
+HANDLING RATE LIMITS AND ERRORS
+Retry with exponential backoff: wait a short time, then double the wait after
+each failed try, with a little random delay added.
+Respect any retry after header the provider sends.
+Queue requests and control how many run at once.
+Handle other errors too: 401 means a bad or missing key, 400 means a bad
+request, 500 and 503 mean a problem on the provider side that is often
+temporary.
+Set timeouts so your app does not hang.
+
+API KEY SECURITY
+Never put an API key in frontend code, a public website, a mobile app bundle
+or a public GitHub repository. Anyone can copy it and run up your bill.
+Keep keys in environment variables or a secrets manager on the server.
+Make your own backend call the AI API, and let your website call your backend.
+Use separate keys for testing and production, and rotate a key immediately if
+it leaks.
+Set budget caps so a leaked key cannot cost unlimited money.
+
+DATA AND PRIVACY
+Read the provider's data policy. Many business APIs say they do not train on
+API data by default, but retention rules vary. Avoid sending personal or
+sensitive data you do not need to send.
+
+ONE LINE TAKEAWAY
+You pay for tokens in and tokens out, limits cap how fast you can go, and your
+API key is money, so keep it secret and watch usage.

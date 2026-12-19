@@ -1,0 +1,110 @@
+RAG AND KNOWLEDGE BASES: HOW TO STRUCTURE KNOWLEDGE FILES
+
+SUMMARY
+RAG means retrieval augmented generation. Instead of relying only on what an
+AI model learned in training, the system first searches your own documents for
+relevant passages, then gives those passages to the model along with the
+question. The model answers using that material. This makes answers more
+accurate, up to date and specific to you, and lets the assistant cite where an
+answer came from.
+
+WHY RAG IS USEFUL
+The model does not know your private data, your products or recent changes.
+Retraining or fine tuning a model is slow and costly. Updating a text file is
+easy.
+Answers can be grounded in a source and checked.
+You control what the assistant knows.
+
+HOW RAG WORKS, STEP BY STEP
+1. Collect documents. Text files, PDFs, web pages, help articles, notes.
+2. Split into chunks. Each document is cut into smaller pieces, often a few
+hundred words, sometimes with a little overlap so ideas are not cut in half.
+3. Create embeddings. Each chunk is turned into a list of numbers, called a
+vector, that represents its meaning. Texts with similar meaning get similar
+vectors.
+4. Store in an index. The vectors go into a vector database or search index,
+such as Chroma, Qdrant, Pinecone, Weaviate, pgvector in Postgres, or FAISS.
+5. Retrieve. When a question arrives, it is also turned into a vector, and the
+closest chunks are found. Many systems combine this with keyword search,
+called hybrid search, and then rerank the results.
+6. Generate. The top chunks are placed in the prompt with an instruction such
+as answer only from the context below. The model writes the answer.
+
+Some simple assistants skip vectors and just load small knowledge files
+directly into the prompt. That works well when the total knowledge fits easily
+in the context window.
+
+HOW TO STRUCTURE KNOWLEDGE FILES
+Good retrieval depends mostly on good source files. Follow these rules.
+
+ONE TOPIC PER FILE
+Each file should cover one clear subject. A file named 06-refund-policy.txt is
+easier to retrieve than a giant file called everything.txt.
+
+CLEAR FILE NAMES
+Use numbers for order and words for meaning, such as 03-pricing-plans.txt.
+Lowercase and hyphens avoid problems across systems.
+
+START WITH A SUMMARY
+Put a short summary at the top that says what the file covers. Retrieval often
+grabs the first chunk, so it should stand on its own.
+
+USE PLAIN HEADINGS
+Simple CAPS headings split a file into sections that make natural chunks. Keep
+each section focused on one idea.
+
+MAKE EVERY CHUNK SELF CONTAINED
+A chunk may be read without the rest of the file. Avoid lines like as
+mentioned above or see previous section. Repeat the key noun, for example
+write the Pro plan includes, not it includes.
+
+SHORT LINES AND SIMPLE LANGUAGE
+Short sentences and plain words are easier for both search and the model.
+Define terms and abbreviations the first time.
+
+USE THE WORDS PEOPLE WILL ASK WITH
+Include common phrasings and synonyms. If users say cancel subscription, make
+sure that phrase appears, not only terminate plan.
+
+QUESTION AND ANSWER SECTIONS
+FAQ style lines, a question followed by its answer, match real user questions
+very well.
+
+FACTS OVER OPINION, AND DATE THINGS THAT CHANGE
+Mark information that can expire with a date, such as as of March 2026. Do not
+store prices or numbers that change often unless you will keep them updated.
+
+NO DUPLICATES OR CONFLICTS
+If the same fact is in two files with different values, the assistant may give
+either. Keep one source of truth and update it.
+
+PLAIN TEXT FORMAT
+UTF-8 plain text or simple markdown is ideal. Scanned PDFs and complex tables
+may extract badly. Convert tables to simple lines such as Plan: Basic.
+Storage: 10 GB.
+
+COMMON RAG PROBLEMS AND FIXES
+Wrong chunk retrieved: improve headings, add keywords, use hybrid search or a
+reranker.
+Answer missing details: chunks are too small or split badly. Use larger chunks
+or overlap.
+Answer mixes unrelated content: chunks are too big. Split by topic.
+Model ignores context and invents facts: tell it to answer only from the
+provided context and to say when the answer is not there. Ask it to cite the
+file name.
+Outdated answers: remove or update old files and re index.
+
+TESTING YOUR KNOWLEDGE BASE
+Write a list of real questions users will ask. Check which chunks are
+retrieved and whether the answers are correct. Fix the source files, not just
+the prompt. Repeat after every big update.
+
+RAG VERSUS FINE TUNING
+Use RAG for facts, documents and anything that changes.
+Use fine tuning to teach a style, format or narrow skill.
+Many real systems use both, but RAG is the simpler place to start.
+
+ONE LINE TAKEAWAY
+A RAG assistant is only as good as its knowledge files: one topic per file,
+clear headings, self contained sections, plain language and no conflicting
+facts.

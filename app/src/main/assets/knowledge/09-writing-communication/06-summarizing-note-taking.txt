@@ -1,0 +1,123 @@
+SUMMARIZING AND NOTE TAKING
+How to capture what matters and turn long content into short, useful notes.
+
+WHY IT MATTERS
+Good notes save time later. Good summaries help others decide fast.
+The goal is not to write everything. The goal is to keep what you will use.
+
+THE CORE QUESTION
+Before summarizing, ask: who will read this and what do they need to do with it?
+A summary for your boss needs decisions and deadlines.
+A summary for study needs concepts and examples.
+A summary for yourself needs actions and links.
+
+HOW TO SUMMARIZE ANYTHING
+1. Read or watch the whole thing once without writing.
+2. Write the main point in one sentence.
+3. List the three to five key supporting points.
+4. Add any numbers, dates, names or decisions that matter.
+5. Cut everything else.
+6. Check: could someone act on this without the original?
+
+THE ONE SENTENCE TEST
+If you cannot state the main idea in one sentence, you have not understood it yet.
+Example: This article says short videos under 30 seconds get more replays, so keep reels tight.
+
+SUMMARY FORMATS
+
+TLDR (Too long, did not read)
+One to three lines at the top.
+Example: TLDR: Hosting cost goes up 20 percent in January. We should switch plans by 31 December. Need your yes by Monday.
+
+BLUF (Bottom line up front)
+Start with the conclusion or request, then give background.
+Used in business and the military because readers are busy.
+
+KEY POINTS LIST
+Main idea
+Point 1
+Point 2
+Point 3
+Action needed
+
+EXECUTIVE SUMMARY
+Situation: what is happening.
+Problem: why it matters.
+Options: two or three choices.
+Recommendation: which one and why.
+Next step: who does what by when.
+
+NOTE TAKING METHODS
+
+Cornell method
+Divide the page into three parts.
+Right side (big): notes during the class or meeting.
+Left side (narrow): keywords and questions added after.
+Bottom: a two or three line summary in your own words.
+Good for study and review.
+
+Outline method
+Main topic
+  Subtopic
+    Detail
+Good for structured lectures and documents.
+
+Mind map
+Main idea in the centre, branches for subtopics.
+Good for brainstorming and seeing connections.
+
+Sentence method
+Write each new fact as a short numbered line.
+Good for fast talkers and fast meetings.
+
+Charting method
+Use a table with columns, such as Tool, Price, Pros, Cons.
+Good for comparing options.
+
+MEETING NOTES TEMPLATE
+Meeting: [topic]
+Date and time: [date, time, time zone]
+People: [names]
+Decisions:
+1. [decision]
+Action items:
+1. [task], owner [name], due [date]
+Open questions:
+1. [question]
+Next meeting: [date]
+Send these notes within 24 hours. People forget fast.
+
+VIDEO AND PODCAST NOTES
+Write timestamps with key points, like 04:12 tip on lighting.
+Note quotes word for word only when you may reuse them, and mark them as quotes.
+At the end, write the three things you will actually try.
+
+READING NOTES
+Highlight less. Highlighting everything means highlighting nothing.
+After each chapter, write two lines in your own words.
+Keep a list of ideas to apply, separate from ideas to remember.
+
+DIGITAL TOOLS
+Google Keep or Apple Notes for quick notes on a phone.
+Notion or Obsidian for linked notes and knowledge bases.
+Google Docs for shared meeting notes.
+Voice notes with automatic transcripts help when typing is slow.
+AI assistants can summarize long text. Ask for a specific format, such as: Summarize in 5 bullet points with all dates and action items. Always check names, numbers and dates against the source.
+
+ORGANIZING NOTES
+Use clear titles with dates: 2026-12-19 Hosting plan call.
+Keep one place for all notes, not five apps.
+Tag or folder by project.
+Review weekly. Turn action items into tasks.
+
+WRITING IN YOUR OWN WORDS
+Copying text is not understanding. Rewrite ideas simply.
+This also avoids plagiarism if you later publish from your notes. Always credit the source when you quote.
+
+EXAMPLE
+Original: A long 20 minute call about launching a new tool page, covering design, SEO, and timeline, with many side discussions.
+Summary:
+Main point: Launch the Word Counter page by 28 December.
+Decisions: Use the existing tool template. Target keyword word counter online free.
+Actions: Aditya builds page by 24 December. Riya writes FAQ by 26 December.
+Open question: Add a character limit checker or not?

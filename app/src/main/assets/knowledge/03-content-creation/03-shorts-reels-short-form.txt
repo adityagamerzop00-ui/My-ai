@@ -1,0 +1,129 @@
+YOUTUBE SHORTS, INSTAGRAM REELS AND SHORT-FORM STRATEGY
+
+WHAT THIS FILE COVERS
+How vertical short videos work on YouTube Shorts and Instagram Reels, how they
+are discovered, and how to use them as part of a wider content plan.
+
+THE FORMAT
+Short-form videos are vertical, made for phones, and watched in a swipe feed.
+Aspect ratio: 9:16 is standard. A common resolution is 1080 by 1920 pixels.
+YouTube Shorts: since October 2024, Shorts can be up to 3 minutes long, for
+videos with a square or vertical aspect ratio. Earlier the limit was 60
+seconds.
+Instagram Reels: Reels recorded or uploaded in the app can be up to 3 minutes
+long, after an update in early 2025. Earlier the limit was 90 seconds.
+Platform limits change often, so check the current app before relying on a
+number.
+
+HOW DISCOVERY WORKS
+Short-form feeds show videos to people who do not follow you. That is why a
+new creator can get many views quickly.
+The viewer's choice in a swipe feed is simple: keep watching or swipe away. So
+the main signals are:
+Viewed versus swiped away. YouTube Studio shows this for Shorts.
+How much of the video people watch, and whether they rewatch or loop it.
+Shares, saves, comments and likes.
+Follows or subscriptions after watching.
+On Instagram, the company has said that watch time, likes and shares
+(especially sends to friends) are among the most important signals for Reels.
+Original content is favoured over reposted content with watermarks from other
+apps.
+
+THE FIRST SECOND MATTERS MOST
+In a swipe feed, the viewer decides almost instantly. There is often no
+thumbnail to sell the click.
+Start with movement, a bold statement, a visible result, or a question on
+screen.
+Put text on screen in the first frame, because many people watch with sound
+off.
+Do not start with a logo, a slow zoom, or "hi guys".
+Keep the text inside the safe area. The bottom and right side are covered by
+captions, buttons and the username.
+
+STRUCTURE OF A GOOD SHORT
+Hook. One line or one visual that stops the scroll.
+Value or tension. The tip, the joke, the reveal, the challenge.
+Payoff. Deliver what the hook promised.
+Loop or ending. End in a way that makes rewatching feel natural, or with a
+quick reason to follow.
+Cut every pause, every "umm", and every second that does not move the video
+forward.
+
+IDEAS THAT FIT SHORT-FORM
+Quick tips: one setting, one trick, one tool.
+Before and after.
+Mini tutorials in three or four steps.
+Gaming highlights: clutch moments, funny fails, one-trick clips.
+Reactions and opinions on trends in your niche.
+Behind the scenes of making your content.
+Answers to comments.
+Clips cut from your own long videos or live streams.
+
+REPURPOSING ACROSS PLATFORMS
+One vertical video can often be posted to YouTube Shorts, Instagram Reels and
+other short platforms.
+Export a clean version without another app's watermark. Instagram has said it
+may show watermarked reposts to fewer people.
+Adjust captions and hashtags for each platform.
+Native features help. Use each platform's own trending audio, text tools, or
+remix features where they fit.
+Be careful with music. Songs available inside one app's library may not be
+cleared for use on another platform. If you add popular music in an outside
+editor, you can get copyright claims.
+
+SHORTS AND LONG-FORM TOGETHER
+Shorts viewers and long video viewers often behave differently. A Short going
+viral does not always bring subscribers who watch your long videos.
+Ways to connect them:
+Use the "related video" link feature on YouTube Shorts to point to a long
+video.
+Make Shorts on the same topics as your long videos, so the audience is the
+same.
+Cut the best moment of a long video into a Short as a trailer.
+YouTube studies the performance of Shorts and long videos separately, so a
+weak Short does not directly harm a long video's chances.
+
+MONETISATION NOTES
+YouTube Shorts are part of the YouTube Partner Program. Shorts ad revenue is
+pooled and shared; creators receive 45 percent of the revenue allocated to
+them, according to YouTube's Shorts monetisation terms. Music used in a Short
+can reduce the share that goes to the creator.
+Shorts views can also count toward YPP eligibility through the Shorts path
+(see the monetisation file).
+Instagram's monetisation programmes for Reels change over time and differ by
+country. Check what is available in your account under professional tools.
+
+POSTING RHYTHM
+Short-form rewards volume and practice more than long-form does, because each
+video is quick to make and quick to test.
+A steady routine, such as one Short a day or a few per week, is common. Pick a
+pace you can keep without dropping quality.
+Look at patterns over many videos, not one. A single Short can flop or explode
+for reasons that are hard to predict.
+
+READING SHORT-FORM ANALYTICS
+YouTube Shorts: check "viewed vs swiped away", average view duration, average
+percentage viewed, and subscribers gained.
+Instagram Reels: check plays, average watch time, likes, comments, shares,
+saves, and accounts reached that do not follow you.
+If many people swipe away, fix the first second.
+If people watch the start but leave halfway, cut the middle shorter or make
+the payoff come sooner.
+If people watch but never follow, make the channel promise clearer and post
+more of what that viewer liked.
+
+COMMON MISTAKES
+Horizontal video with black bars.
+Text placed under the buttons or caption area.
+Long build-up before anything happens.
+Reposting with another app's watermark.
+Using copyrighted music from outside the app.
+Chasing trends that have nothing to do with your niche.
+
+QUICK CHECKLIST
+Vertical 9:16, clear and well lit.
+Hook in the first second, visible and readable with sound off.
+Every second earns its place.
+Payoff matches the hook.
+Clean export, no foreign watermark.
+Music is licensed for that platform.

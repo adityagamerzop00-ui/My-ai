@@ -1,0 +1,102 @@
+AI IMAGE GENERATION BASICS
+
+SUMMARY
+AI image generators create pictures from a text description, called a prompt.
+Many can also edit an existing image, extend it, or change its style. Popular
+tools include Midjourney, OpenAI image models inside ChatGPT, Google Imagen
+and Gemini image models, Adobe Firefly, Ideogram, Flux from Black Forest Labs,
+and Stable Diffusion, which is open and can run on your own computer.
+
+HOW IT WORKS IN SIMPLE TERMS
+Most modern image generators use diffusion. During training, the model sees
+millions of images with captions. Noise is added to each image step by step
+until it is pure static, and the model learns to reverse that, removing noise
+a little at a time while following the caption. To make a new image, it starts
+from random noise and removes noise in many steps, guided by your prompt,
+until a clear picture appears. Some newer models use other methods, such as
+generating images token by token like a language model, but the user
+experience is similar.
+
+Because the starting noise is random, the same prompt gives different images
+each time. A number called the seed controls that randomness. Using the same
+seed and settings can reproduce an image in tools that expose it.
+
+WHAT YOU CAN DO
+Text to image. Create a new picture from words.
+Image to image. Use a picture as a starting point and change its style or
+details.
+Inpainting. Select part of an image and replace only that part, such as
+changing a shirt or removing an object.
+Outpainting. Extend the image beyond its borders.
+Upscaling. Increase resolution and sharpen details.
+Style and character reference. Some tools let you upload reference images to
+keep a consistent look or person across many images.
+Background removal and product shots.
+
+WRITING GOOD IMAGE PROMPTS
+Describe these parts:
+1. Subject. Who or what, with key details. A young woman reading on a balcony.
+2. Setting. Where and when. Mumbai at sunset, monsoon clouds.
+3. Style. Photo, watercolour, 3D render, anime, flat vector, oil painting.
+4. Lighting. Soft morning light, neon, studio lighting, golden hour.
+5. Camera and composition. Close up, wide shot, top down, shallow depth of
+field.
+6. Mood and colour. Calm, pastel colours, high contrast.
+7. Aspect ratio. Square for posts, 9 by 16 for reels and stories, 16 by 9 for
+thumbnails and banners.
+
+Example: A flat vector illustration of a smartphone showing a speed meter,
+clean white background, blue and orange colour palette, minimal style,
+centered, 16 by 9.
+
+Some tools support a negative prompt, a list of things to avoid, such as
+blurry, extra fingers, watermark. Chat based tools understand plain sentences,
+so you can just say no text in the image.
+
+TEXT IN IMAGES
+Older models produced garbled lettering. Newer models are much better at
+writing words, but spelling can still fail, especially for long text or non
+English scripts. For logos, thumbnails and posters, it is often safer to
+generate the image without text and add the words yourself in an editor like
+Canva or Photopea.
+
+COMMON PROBLEMS AND FIXES
+Hands, fingers and teeth look wrong: regenerate, use inpainting on that area,
+or choose a pose where hands are hidden.
+Faces change between images: use the tool's character reference feature or the
+same seed.
+Image ignores part of the prompt: put the most important detail first,
+simplify, and remove conflicting words.
+Too busy: ask for a plain background and fewer objects.
+Low resolution: use an upscaler.
+
+RUNNING IT YOURSELF
+Stable Diffusion and Flux style open models can run locally with apps such as
+ComfyUI, Automatic1111 or Forge. This needs a graphics card with enough video
+memory. It gives full control, privacy and no per image fees, but it takes
+setup time. Fine tuning methods such as LoRA let you train a small add on file
+to teach a specific face, product or style from a handful of images.
+
+USES THAT WORK WELL
+YouTube thumbnails and blog headers.
+Social media posts and story backgrounds.
+Mockups and concept art.
+Icons and simple illustrations.
+Product photos on clean backgrounds.
+Storyboards before making a video.
+
+RIGHTS, SAFETY AND ETHICS
+Read each tool's terms. Commercial use rules differ between free and paid
+plans and between tools.
+Copyright law for AI images is still developing and differs by country. Avoid
+copying a living artist's exact style or recreating brands, logos and
+characters you do not own.
+Do not make realistic images of real people without consent, and never create
+deceptive or sexual content of real people. Many tools block this.
+Some tools add invisible watermarks or content credentials, such as C2PA, so
+AI images can be identified. Platforms may require you to label AI content.
+
+ONE LINE TAKEAWAY
+Describe subject, style, light, framing and ratio clearly, generate several
+options, then fix details with editing tools instead of fighting the prompt
+forever.

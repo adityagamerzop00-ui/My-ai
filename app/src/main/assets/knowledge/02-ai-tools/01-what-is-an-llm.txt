@@ -1,0 +1,106 @@
+WHAT IS AN LLM AND HOW IT WORKS
+
+SUMMARY
+A large language model, or LLM, is a computer program trained to predict the
+next piece of text. By doing that prediction very well, over and over, it can
+answer questions, write, summarize, translate, explain code and hold a
+conversation. Well known examples include GPT models from OpenAI, Claude from
+Anthropic, Gemini from Google, and open models such as Llama, Mistral, Qwen
+and DeepSeek.
+
+THE CORE IDEA: NEXT TOKEN PREDICTION
+An LLM reads text as tokens. A token is a chunk of text, often a word, part of
+a word, or a punctuation mark. In English, one token is roughly three quarters
+of a word on average, but this varies by language and model. Given all the
+tokens so far, the model calculates a probability for every possible next
+token. It picks one, adds it to the text, and repeats. A long answer is just
+this loop running many times.
+
+The model does not look up answers in a database. It produces text that fits
+the patterns it learned. This is why it can be fluent and helpful, and also
+why it can be confidently wrong.
+
+HOW IT IS BUILT
+1. Architecture. Almost all modern LLMs use the transformer design, introduced
+in 2017. Its key part is called attention, which lets every token look at
+every other token in the input to decide what matters for the next prediction.
+2. Parameters. The model is a huge set of numbers called parameters or
+weights. Small models have a few billion parameters. Large ones have hundreds
+of billions or more. More parameters usually means more knowledge and skill,
+but also more cost to run.
+3. Pretraining. The model is trained on a very large amount of text, such as
+public web pages, books, code and other sources. During training it keeps
+guessing the next token and adjusting its weights when it is wrong. This stage
+gives it general language ability and broad knowledge.
+4. Fine tuning. After pretraining, the model is trained further on examples of
+good conversations and instructions. Methods include supervised fine tuning
+and reinforcement learning from human feedback, often called RLHF. This turns
+a raw text predictor into a helpful assistant that follows instructions and
+refuses harmful requests.
+
+KEY TERMS
+Context window. The maximum number of tokens the model can consider at once,
+including your prompt, any documents, the chat history and its own answer. If
+a conversation goes beyond it, older parts get cut or summarized.
+Knowledge cutoff. The date after which the model has no training data. It will
+not know about later events unless given tools like web search or the
+information is pasted in.
+Temperature. A setting that controls randomness. Low temperature gives
+focused, repeatable answers. High temperature gives more varied and creative
+ones.
+System prompt. Hidden instructions given before the user message that set the
+model's role, rules and style.
+Inference. Running the trained model to produce an answer. Training happens
+once and is very expensive. Inference happens every time someone uses it.
+Multimodal. A model that can also take in or produce images, audio or video,
+not just text.
+Reasoning models. Some models are trained to think step by step internally
+before answering. They are usually better at maths, logic and coding, but
+slower and use more tokens.
+
+WHAT LLMS ARE GOOD AT
+Drafting and editing text, emails and posts.
+Summarizing long documents.
+Explaining concepts at different levels.
+Writing, explaining and fixing code.
+Translating and changing tone.
+Brainstorming ideas and outlines.
+Turning messy notes into structured data.
+
+WHAT LLMS ARE WEAK AT
+Exact facts they were not given, especially niche or recent ones.
+Precise arithmetic without a calculator or code tool.
+Counting letters or characters, because they see tokens, not letters.
+Knowing what they do not know. They may invent sources, links or numbers. This
+is called hallucination.
+Remembering past chats, unless the app adds a memory feature.
+
+HOW APPS EXTEND LLMS
+On its own, an LLM only turns text into text. Real products add tools around it:
+Web search for current information.
+Retrieval from your own files, known as RAG.
+Code execution for maths and data work.
+Memory that saves facts between sessions.
+Function calling, where the model asks the app to run an action such as
+sending an email or checking a calendar.
+These tools make the assistant far more reliable and useful than the bare model.
+
+CHOOSING A MODEL
+Use a large frontier model for hard reasoning, long documents and important
+writing.
+Use a smaller, faster model for simple tasks like classification, short
+replies or high volume work, because it is cheaper and quicker.
+Use an open model when you need privacy, offline use or full control.
+Always test a few models on your real task. Benchmarks are a guide, not a
+guarantee.
+
+PRACTICAL TIPS
+Give clear context and the goal, not just a short question.
+Paste the source material when accuracy matters.
+Ask the model to say when it is unsure.
+Check important facts, numbers and links yourself.
+Start a fresh chat when a long conversation starts drifting.
+
+ONE LINE TAKEAWAY
+An LLM is a very skilled pattern predictor for text. Treat it like a fast,
+well read helper whose work you still check.

@@ -1,0 +1,120 @@
+TITLES, THUMBNAILS AND HOOKS
+
+WHAT THIS FILE COVERS
+How to package a video so people click, and how to open it so they stay. Title
+and thumbnail win the click. The hook wins the first 30 seconds. All three
+must tell the same story.
+
+THE PACKAGING MINDSET
+Many experienced creators decide the title and thumbnail before they film. If
+you cannot describe the video in one clear, exciting line, the idea may not be
+strong yet.
+Ask: who is this for, what do they want, and why would they click this instead
+of the other videos on their screen?
+The title and thumbnail are a promise. The video must keep that promise.
+Misleading packaging may give a short spike in clicks but leads to early
+drop-off, dislikes and "not interested" signals.
+
+TITLE BASICS
+YouTube allows up to 100 characters in a title, but on phones and in suggested
+lists the title is often cut off after roughly the first 40 to 60 characters,
+depending on screen and layout. Put the most important words first.
+Keep it simple and easy to read at a glance.
+Use words your audience actually uses, not jargon.
+Be specific. "I Played Free Fire for 24 Hours" is clearer than "Crazy Gaming
+Day".
+Create a curiosity gap: give enough to make people interested, but leave the
+answer to the video.
+Avoid all caps for the whole title. Using capitals on one word for emphasis is
+fine.
+Do not stuff keywords. A title is for humans first.
+
+TITLE PATTERNS THAT OFTEN WORK
+How to: "How to Edit Videos on Your Phone for Free"
+Result or transformation: "I Fixed My Slow Phone in 10 Minutes"
+Challenge: "Can I Win Using Only Pistols?"
+Comparison: "Free vs Paid Video Editor, Which Is Better?"
+Mistakes: "Beginner Mistakes That Ruin Your Thumbnails"
+List: "Five Settings Every Mobile Gamer Should Change"
+Story: "The Day My Channel Got a Copyright Strike"
+Use these as starting points, not formulas. Write many options, often ten or
+more, and pick the clearest.
+
+THUMBNAIL BASICS
+Technical requirements set by YouTube: recommended size 1280 by 720 pixels, a
+16:9 ratio, minimum width 640 pixels, file types JPG, GIF or PNG, and a file
+size limit of 2 MB. Custom thumbnails need a verified account.
+Design for a tiny screen. Most viewers see your thumbnail on a phone, often
+smaller than a postage stamp. Check it zoomed out.
+One clear subject. A face, an object, or a scene. Too many elements become
+noise.
+Strong contrast. The subject should stand out from the background. Bright
+versus dark, warm versus cool.
+Few words. If you use text, keep it to a few words and do not repeat the
+title. Text should add something the title does not say.
+Emotion. Clear facial expressions tend to draw attention, but they should
+match the video's real tone.
+Consistency. A recognisable style helps returning viewers spot your videos,
+but each thumbnail should still be clear on its own.
+Avoid clutter in the bottom right corner, because the video length label
+covers it.
+
+TESTING
+YouTube Studio offers a "Test and Compare" feature on many channels that lets
+you upload more than one thumbnail, and in some cases titles, and YouTube
+shows them to viewers and picks the one with the best watch time share.
+Availability can vary by account and device.
+Without that tool, you can change the thumbnail after a few days if
+performance is weak and watch whether CTR improves. Change one thing at a time
+so you can learn from it.
+
+WHAT A HOOK IS
+The hook is the opening of the video, usually the first 5 to 30 seconds. Its
+job is to confirm the click was worth it and give a reason to keep watching.
+Look at your retention graphs. The biggest drop on most videos happens at the
+start. Improving the intro is often the fastest way to improve retention.
+
+HOOK PRINCIPLES
+Start fast. Skip long greetings, channel intros, and "before we start, please
+subscribe".
+Confirm the promise. Show or say what the title and thumbnail promised, within
+the first few seconds.
+Raise a question. Make the viewer want to see the answer or outcome.
+Show stakes. Why does this matter, what could go wrong, what is at risk?
+Show the payoff early, then explain how you got there.
+Keep visuals moving. A static screen with talking can feel slow in the first
+seconds.
+
+HOOK EXAMPLES
+Result first: "This thumbnail got three times more clicks than my old one.
+Here is exactly what I changed."
+Problem: "If your phone videos look blurry on YouTube, it is probably one
+setting."
+Challenge: "I have ten minutes to win this match with the worst gun in the
+game. Let us see."
+Contrast: "Everyone says you need a PC to stream. I am streaming from this
+cheap phone."
+Story: "Last week my channel got a strike, and I almost lost everything."
+
+AFTER THE HOOK
+Retention is not only about the start. Keep re-hooking. Every minute or so,
+give a new reason to stay: a new question, a reveal coming up, a change of
+scene, or a quick preview of the best part.
+Use open loops carefully. Saying "I will show the best trick at the end" works
+only if the end truly delivers.
+Cut anything that does not serve the viewer.
+
+COMMON MISTAKES
+Clickbait that the video does not deliver.
+Thumbnails with tiny, unreadable text.
+Titles that only make sense to people who already know the channel.
+Long intros, logo animations and recaps of the previous video.
+Changing title and thumbnail too often, so you cannot learn what worked.
+
+QUICK CHECKLIST
+Can you state the video's promise in one line?
+Is the title clear in the first few words?
+Is the thumbnail readable at tiny size, with one clear subject?
+Do title and thumbnail complement, not repeat, each other?
+Does the first 10 seconds deliver on the promise?
+Is there a reason to keep watching after the first minute?

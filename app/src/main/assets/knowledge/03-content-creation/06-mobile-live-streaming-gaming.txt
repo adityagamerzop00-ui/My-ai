@@ -1,0 +1,123 @@
+LIVE STREAMING FROM A PHONE (GAMING)
+
+WHAT THIS FILE COVERS
+How to live stream mobile games from a smartphone to YouTube and other
+platforms, what you need, the requirements, settings, and how to keep a stream
+smooth and engaging.
+
+YOUTUBE REQUIREMENTS FOR LIVE STREAMING
+For any live stream, YouTube Help says you need a verified channel, no live
+streaming restrictions in the past 90 days, and you must be at least 16 years
+old. Turning on live streaming the first time can take up to 24 hours.
+Going live from the YouTube app on a phone (mobile live) also needs at least
+50 subscribers and an Android 8.0 or newer, or iOS 8 or newer, device. It used
+to be 1,000 subscribers, so older guides are out of date.
+Between 50 and 1,000 subscribers, YouTube may limit how many viewers a mobile
+stream reaches, and the saved replay is private by default.
+The webcam and encoder methods list no subscriber minimum. A third-party app
+that sends your phone screen to YouTube with a stream key uses the encoder
+route.
+Rules change, so check the YouTube Help page "Create a live stream on mobile".
+Live streams follow the same community guidelines and copyright rules as
+uploads. Copyrighted music can get a stream interrupted or blocked.
+
+WAYS TO STREAM A MOBILE GAME
+1) YouTube app built-in mobile live. Tap Create, then Go Live. Choose to
+stream your screen. Simple, but has fewer controls and requires meeting the
+mobile requirement.
+2) Streaming apps with a stream key. Apps such as Streamlabs mobile, Prism
+Live Studio, and others let you add overlays, a camera bubble, alerts and
+chat. You copy the stream key and server URL from YouTube Studio's live
+control room (stream tab) into the app.
+3) Game-built-in streaming. Some games and phone gaming modes offer their own
+live options.
+4) PC setup with phone mirroring or a capture card. Better quality and
+control, but needs a computer.
+For a phone-only creator, option 1 or 2 is the usual choice.
+
+WHAT YOU NEED
+A phone strong enough to run the game and the stream together. Streaming adds
+load to the processor and battery.
+A stable internet connection. Upload speed matters more than download speed.
+Wi-Fi is usually more stable than mobile data. Run an internet speed test and
+look at the upload number.
+A charger. Streaming drains the battery fast, and the phone heats up. Avoid
+charging and streaming in a hot room for long periods if the phone overheats.
+Earphones or a headset with a mic, so your voice is clear and game audio does
+not echo.
+Optional: a phone cooler fan, a stand for a front camera view, and a ring
+light.
+
+SETTINGS THAT MATTER
+Resolution. 720p is a safe start for most phones and connections. Go to 1080p
+only if your phone and upload speed handle it without lag.
+Frame rate. 30 fps is lighter. 60 fps looks smoother for fast games but needs
+more power and bandwidth.
+Bitrate. This is how much data per second the stream sends. Higher bitrate
+means better quality but needs more upload speed. YouTube publishes
+recommended bitrates for each resolution and frame rate in its encoder
+settings help page. Keep the bitrate comfortably below your real upload speed.
+Game graphics. Lowering in-game graphics can reduce lag while streaming.
+Do Not Disturb. Turn it on so calls, messages and notifications do not appear
+on stream. This also protects your privacy.
+Latency. YouTube offers normal, low and ultra-low latency options. Lower
+latency means faster chat interaction but can be less stable.
+
+PRIVACY AND SAFETY
+Your full screen is visible. Before going live, close apps with personal
+information.
+Never show passwords, OTP codes, phone numbers, UPI IDs or addresses on
+stream.
+Mute personal notifications.
+You must be 16 or older to stream. Streams showing 13 to 15 year olds
+without a visible adult may have live chat turned off.
+Use moderators and chat filters to block spam, abuse and links.
+
+STREAM SETUP IN YOUTUBE STUDIO
+Title. Clear and searchable, for example the game name and what you are doing.
+Thumbnail. Make a custom thumbnail for the stream; it shows in feeds and later
+in the replay.
+Description. Game name, your schedule, rules for chat, and links.
+Category. Gaming, and add the game title so it appears on the game's page.
+Audience setting. Mark whether it is made for kids. Most gaming streams are
+not.
+Schedule. You can schedule a stream in advance so viewers get a reminder.
+
+MAKING STREAMS ENGAGING
+Talk constantly. Explain what you are doing and thinking. Silence makes new
+viewers leave.
+Greet people by name in chat and answer questions.
+Have a goal for the stream, such as reaching a rank or completing a challenge.
+Stream on a regular schedule so people know when to come.
+Play with subscribers or viewers in custom rooms when the game allows it.
+Use polls and pinned messages to involve chat.
+Keep the stream to a length you can keep energetic.
+
+AFTER THE STREAM
+The stream is saved as a video on your channel unless you choose otherwise.
+Check that the archive processed correctly.
+Watch back short parts to learn what to improve: audio level, lag, dead
+moments.
+Clip the best moments into Shorts or a highlights video. This often brings new
+viewers to the next stream.
+Check analytics: peak concurrent viewers, average watch time, chat messages,
+and new subscribers.
+
+TROUBLESHOOTING
+Stream lagging or buffering: lower resolution or bitrate, move closer to
+Wi-Fi, close other apps.
+Game lagging: lower in-game graphics or stream frame rate.
+No game audio: check the app permissions and whether internal audio capture is
+supported on your phone.
+Echo: use earphones.
+Phone too hot: take breaks, lower settings, use a cooler, avoid direct
+sunlight.
+
+QUICK CHECKLIST
+Live streaming enabled and requirements met.
+Phone charged, connected and cool.
+Do Not Disturb on, personal apps closed.
+Test stream or short private stream first.
+Title, thumbnail, category and schedule set.
+Moderation ready.
+Clip highlights after.

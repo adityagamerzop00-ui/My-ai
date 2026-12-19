@@ -1,0 +1,86 @@
+MATH ESSENTIALS: PERCENT, RATIOS AND ALGEBRA
+
+ORDER OF OPERATIONS
+When a calculation has several steps, do them in this order:
+Brackets first, then Orders (powers and roots), then Division and Multiplication from left to right, then Addition and Subtraction from left to right.
+This is often remembered as BODMAS or PEMDAS.
+Example: 3 + 4 x 2 = 3 + 8 = 11, not 14.
+Example: (3 + 4) x 2 = 14.
+
+FRACTIONS
+A fraction is a part of a whole: numerator on top, denominator on the bottom.
+To add or subtract fractions, give them the same denominator first. 1/2 + 1/3 = 3/6 + 2/6 = 5/6.
+To multiply, multiply tops and bottoms. 2/3 x 3/4 = 6/12 = 1/2.
+To divide, flip the second fraction and multiply. 1/2 divided by 1/4 = 1/2 x 4/1 = 2.
+To simplify, divide top and bottom by their biggest common factor.
+
+
+PERCENTAGES
+Percent means per hundred. 25 percent = 25/100 = 0.25.
+To find a percent of a number, turn the percent into a decimal and multiply.
+Example: 18 percent of 250 = 0.18 x 250 = 45.
+Quick trick: 10 percent is the number divided by 10. 5 percent is half of that. 1 percent is the number divided by 100.
+Example: 15 percent tip on 840 = 84 + 42 = 126.
+
+WHAT PERCENT IS ONE NUMBER OF ANOTHER
+Divide the part by the whole and multiply by 100.
+Example: 30 out of 120 = 30/120 x 100 = 25 percent.
+
+PERCENT CHANGE
+Percent change = (new minus old) divided by old, times 100.
+Example: price rises from 400 to 500. Change is 100, divided by 400 = 25 percent increase.
+Example: price falls from 500 to 400. Change is 100, divided by 500 = 20 percent decrease.
+Notice the base matters, so a rise and fall of the same amount give different percents.
+
+COMMON PERCENT TRAPS
+A 50 percent drop followed by a 50 percent rise does not get you back. 100 becomes 50, then 75.
+Two discounts of 20 percent are not 40 percent off. 100 becomes 80, then 64, which is 36 percent off.
+Adding 18 percent GST to a price: multiply by 1.18. 1000 becomes 1180.
+Removing 18 percent GST from a total that already includes it: divide by 1.18, do not subtract 18 percent. 1180 divided by 1.18 = 1000.
+Percentage points vs percent: an interest rate going from 5 percent to 6 percent is a rise of 1 percentage point, but a 20 percent increase in the rate.
+
+RATIOS AND PROPORTIONS
+A ratio compares quantities. 3:2 means for every 3 of one thing there are 2 of another.
+To split an amount in a ratio, add the parts and divide.
+Example: split 1000 in the ratio 3:2. Total parts = 5. One part = 200. Shares are 600 and 400.
+A proportion says two ratios are equal. If 4 pens cost 60, then 7 pens cost 60/4 x 7 = 105. This is the unitary method: find the value of one, then multiply.
+Direct proportion: one goes up, the other goes up at the same rate (more items, more cost).
+Inverse proportion: one goes up, the other goes down (more workers, fewer days). If 6 workers take 10 days, 12 workers take 5 days.
+
+RATES AND UNITS
+Speed = distance / time. Time = distance / speed. Distance = speed x time.
+Example: 180 km at 60 km per hour takes 3 hours.
+To convert km per hour to meters per second, multiply by 5/18.
+Unit price helps compare deals: divide price by quantity.
+
+SIMPLE AND COMPOUND INTEREST
+Simple interest = principal x rate x time. 10,000 at 8 percent for 3 years = 2,400 interest.
+Compound interest grows on the interest too. Amount = principal x (1 + rate) to the power of years.
+10,000 at 8 percent for 3 years compounded yearly = 10,000 x 1.08 x 1.08 x 1.08, about 12,597.
+Rule of 72: divide 72 by the yearly percent rate to estimate how many years money takes to double. At 8 percent, about 9 years.
+
+POWERS AND ROOTS
+A power is repeated multiplication. 2 to the power 5 = 32.
+Any number to the power 0 is 1. A negative power means one over: 10 to the power minus 2 = 1/100.
+Scientific notation writes big and small numbers compactly: 3,000,000 = 3 x 10 to the power 6.
+The square root of a number is the value that, multiplied by itself, gives it. Square root of 81 = 9.
+
+ALGEBRA BASICS
+Algebra uses letters to stand for unknown numbers.
+An equation says two sides are equal. Whatever you do to one side, you must do to the other.
+Example: 3x + 5 = 20. Subtract 5: 3x = 15. Divide by 3: x = 5. Check: 3 x 5 + 5 = 20.
+Example: 2(x minus 4) = 10. Expand: 2x minus 8 = 10. Add 8: 2x = 18. So x = 9.
+Like terms can be combined: 4a + 3a = 7a. But 4a + 3b cannot be combined.
+Expanding brackets: a(b + c) = ab + ac.
+Useful identities:
+(a + b) squared = a squared + 2ab + b squared.
+(a minus b) squared = a squared minus 2ab + b squared.
+(a + b)(a minus b) = a squared minus b squared.
+
+
+GEOMETRY QUICK REFERENCE
+Rectangle area = length x width. Perimeter = 2 x (length + width).
+Triangle area = half x base x height.
+Circle area = pi x r squared. Circumference = 2 x pi x r. Pi is about 3.14159.
+Pythagoras: in a right triangle, a squared + b squared = c squared, where c is the longest side. A 3, 4, 5 triangle is a classic example.
+Box volume = length x width x height. Cylinder volume = pi x r squared x height.

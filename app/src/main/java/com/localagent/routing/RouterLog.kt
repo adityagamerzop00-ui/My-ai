@@ -5,7 +5,7 @@ import java.util.Locale
 /**
  * 0.5.2: one ROUTER line per voice command saying which model handled it. Pure Kotlin (no Android) so it is unit-tested.
  *
- * ROUTER cmd="<text, max 60>" model=<fast-path|Qwen 0.5B|Qwen 1.5B|rules> action=<action|chat> route=<local|cloud_gemini|->
+ * ROUTER cmd="<text, max 60>" model=<fast-path|qwen_0.5b|qwen_1.5b|rules> action=<action|chat> route=<local|cloud_gemini|->
  *        status=<ok|failed|needs_confirm|fallback> conf=<0.00> parse_ms=<n> exec_ms=<n> reason=<why fallback|->
  *
  * FridayLog writes the area "ROUTER" in front of [RouterLine.format] and runs its PII redaction over the whole line.
@@ -16,8 +16,8 @@ object RouterLog {
 
     object Model {
         const val FAST_PATH = "fast-path"
-        const val QWEN_05B = "Qwen 0.5B"
-        const val QWEN_15B = "Qwen 1.5B"
+        const val QWEN_05B = "qwen_0.5b"
+        const val QWEN_15B = "qwen_1.5b"
         const val RULES = "rules"
     }
 

@@ -1,0 +1,107 @@
+ENGLISH GRAMMAR ESSENTIALS
+A practical guide to the grammar that matters most in everyday writing.
+
+WHY GRAMMAR MATTERS
+Good grammar makes your message easy to read and makes you look careful.
+You do not need to know every rule. You need to avoid the common mistakes
+that confuse readers or make writing look rushed.
+
+THE BASIC SENTENCE
+Every complete sentence needs a subject and a verb.
+Subject = who or what. Verb = what they do or are.
+Example: Riya writes. (subject: Riya, verb: writes)
+Example: The website loads fast.
+A sentence without a verb is a fragment.
+Wrong: Because the server was down.
+Right: The site failed because the server was down.
+
+SUBJECT VERB AGREEMENT
+A singular subject takes a singular verb. A plural subject takes a plural verb.
+He works. They work.
+The list of tools is long. (the subject is list, not tools)
+Each of the users has an account. (each is singular)
+Everyone is welcome. (everyone is singular)
+
+THE MAIN TENSES
+Simple present: habits and facts. I upload videos every Friday.
+Present continuous: happening now. I am editing the video.
+Simple past: finished action. I uploaded the video yesterday.
+Present perfect: past action linked to now. I have uploaded three videos this week.
+Future: I will upload the video tomorrow.
+Common mistake: I have uploaded it yesterday.
+Fix: I uploaded it yesterday. Use simple past with a finished time like yesterday or last week.
+Common mistake: I am knowing the answer.
+Fix: I know the answer. Verbs like know, want, like, need, believe are rarely used in the continuous form.
+
+ARTICLES: A, AN, THE
+Use a or an for one thing that is not specific. I need a laptop.
+Use an before a vowel sound. an hour, an idea, a user, a university.
+Use the for something specific or already mentioned. The laptop I bought is fast.
+No article for general plural or uncountable nouns. Tools save time. Information is useful.
+Common mistake: He is engineer. Fix: He is an engineer.
+
+PREPOSITIONS THAT CONFUSE PEOPLE
+In for months, years, cities: in March, in 2026, in Delhi.
+On for days and dates: on Monday, on 19 December.
+At for exact times and points: at 5 pm, at the office.
+Since for a starting point: since 2020. For for a duration: for three years.
+Discuss something, not discuss about something.
+Married to, not married with.
+Good at something, interested in something, depend on something.
+
+COMMON CONFUSED WORDS
+Its means belonging to it. It's means it is. The app updated its design. It's free.
+Your means belonging to you. You're means you are.
+Their means belonging to them. There means a place. They're means they are.
+Then is about time. Than is for comparison. Faster than before.
+Affect is usually a verb. Effect is usually a noun. The update affected speed. The effect was big.
+Lose means to not have. Loose means not tight.
+Advice is a noun. Advise is a verb.
+
+PUNCTUATION BASICS
+Full stop ends a sentence.
+Comma separates items in a list and joins clauses with and, but, so.
+Example: I tested the tool, but it crashed.
+Do not join two full sentences with only a comma.
+Wrong: The site is live, check it now.
+Right: The site is live. Check it now.
+Apostrophe shows ownership or a missing letter. Aditya's site. Don't.
+Do not use an apostrophe for plurals. Wrong: tool's are ready. Right: tools are ready.
+Question mark only for direct questions. Can you help?
+Use one exclamation mark at most, and rarely in professional writing.
+
+CAPITAL LETTERS
+Capitalise the first word of a sentence, names, places, days, months, brands, and I.
+Do not write whole sentences in capitals in messages. It reads as shouting.
+
+ACTIVE VS PASSIVE VOICE
+Active: The team fixed the bug. Clear and direct.
+Passive: The bug was fixed by the team. Longer and weaker.
+Prefer active voice. Use passive only when the doer is unknown or not important.
+
+COMMON INDIAN ENGLISH PATTERNS TO WATCH
+These are understood in India but may confuse global readers.
+Do the needful. Better: Please handle this.
+Revert back. Better: Reply. (revert means go back to an old state)
+Prepone. Better: Move it earlier.
+Kindly do the needful at the earliest. Better: Please do this by Friday.
+Same to same. Better: Exactly the same.
+Myself Aditya. Better: I am Aditya, or My name is Aditya.
+I have a doubt. Better: I have a question.
+Out of station. Better: Out of town.
+
+QUICK SELF CHECK BEFORE SENDING
+1. Does every sentence have a subject and verb?
+2. Do subjects and verbs agree?
+3. Is the tense consistent?
+4. Did you check its, your, their, then?
+5. Are sentences short, ideally under 20 words?
+6. Read it aloud once. If you stumble, rewrite.
+
+FREE TOOLS THAT HELP
+Grammarly free version, LanguageTool, and Hemingway Editor catch most errors.
+An AI assistant can also proofread: paste your text and ask to fix grammar only, keep my tone.
+
+PRACTICE EXAMPLE
+Before: Myself Rahul, I am having doubt regarding the payment, kindly revert back.
+After: Hi, I am Rahul. I have a question about the payment. Could you please reply when you can?

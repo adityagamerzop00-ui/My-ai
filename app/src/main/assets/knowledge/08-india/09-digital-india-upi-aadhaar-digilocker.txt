@@ -1,0 +1,117 @@
+DIGITAL INDIA: UPI, AADHAAR, DIGILOCKER AND STAYING SAFE
+
+ABOUT THIS FILE
+A practical guide to India's main digital services and how to use them safely.
+Apps, limits and rules change often. Use only official apps and websites, and check
+the latest rules there.
+
+WHAT IS DIGITAL INDIA
+A government programme launched on 1 July 2015 to bring services online,
+spread internet access and improve digital skills.
+Together, Aadhaar, UPI, DigiLocker and related systems are often called India Stack
+or Digital Public Infrastructure.
+
+AADHAAR
+What: a 12-digit unique identity number for residents of India.
+Issued by: UIDAI (Unique Identification Authority of India). Website: uidai.gov.in.
+Linked to your biometrics (fingerprints, iris, photo) and basic details.
+Aadhaar is proof of identity. It is not proof of citizenship.
+In 2018 the Supreme Court upheld Aadhaar but limited where it can be made compulsory.
+Common uses: bank KYC, SIM cards, PAN linking, government benefits, DigiLocker sign-up.
+To update your address or details, use the official myAadhaar portal or an Aadhaar
+Seva Kendra.
+Download an e-Aadhaar from the official portal. Use the official UIDAI Aadhaar app.
+
+AADHAAR SAFETY
+Use a Masked Aadhaar where possible. It shows only the last 4 digits.
+Lock your biometrics on the myAadhaar portal or app, and unlock only when needed.
+Check your Aadhaar authentication history on the portal for unknown use.
+Keep the mobile number linked to Aadhaar active and in your control.
+Never share an Aadhaar OTP with anyone who calls you.
+
+UPI (UNIFIED PAYMENTS INTERFACE)
+What: an instant bank-to-bank payment system, available 24 hours a day.
+Run by: NPCI (National Payments Corporation of India), launched in 2016.
+Apps: BHIM (government), PhonePe, Google Pay, Paytm, bank apps and others.
+UPI handles many billions of payments every month. It is the most used digital
+payment method in India.
+Your UPI ID looks like name@bankhandle. You can also pay by scanning a QR code or
+using a mobile number.
+UPI PIN: a 4 or 6 digit secret code that approves payments. Set it in your UPI app
+with your debit card or Aadhaar OTP.
+UPI Lite: small payments without entering the PIN each time, from a small wallet balance.
+UPI 123PAY: UPI for feature phones (non-smartphones).
+RuPay credit cards can be linked to UPI in many apps.
+Transaction limits are set by NPCI and your bank and change over time. Check your app.
+
+HOW TO SEND MONEY BY UPI (SIMPLE STEPS)
+1. Open your UPI app.
+2. Scan the QR code, or enter the UPI ID or mobile number.
+3. Check the name that appears. Make sure it is the person or shop you want.
+4. Enter the amount and check it again.
+5. Enter your UPI PIN only on your own app's PIN screen.
+6. Wait for the success message. Save the transaction ID if needed.
+
+UPI SAFETY RULES
+You never need your UPI PIN to RECEIVE money. If someone asks you to enter a PIN to
+"receive" money, it is a scam.
+Do not approve unknown "collect" or payment requests.
+Do not scan QR codes sent by strangers to "receive" a prize or refund.
+Never share your PIN, OTP or screen with anyone, including people claiming to be from
+a bank or a company.
+Do not install screen-sharing apps (like AnyDesk or TeamViewer) on a stranger's
+instruction.
+Search for customer care only on official websites, not search ads or social media.
+If money goes to the wrong person, raise a complaint in your UPI app and with your
+bank at once.
+
+DIGILOCKER
+What: a free government app and website (digilocker.gov.in) to store and get official
+documents digitally.
+Documents available include Aadhaar, PAN, driving licence, vehicle RC, CBSE and many
+board marksheets, and some insurance policies.
+Documents issued into DigiLocker by the issuing authority are treated as valid under
+the IT Rules, 2016.
+Sign up with your mobile number and Aadhaar.
+Use "Issued Documents" for verified copies. Uploaded scans are only for your own storage.
+Use DigiLocker or mParivahan to show your driving licence and RC to traffic police.
+Turn on app lock, and do not share your DigiLocker login or OTP.
+
+OTHER USEFUL SERVICES
+UMANG: one app for many central and state government services.
+ABHA (Ayushman Bharat Health Account): a 14-digit health ID for your digital health
+records.
+Sanchar Saathi (sancharsaathi.gov.in): check SIM cards in your name, block a lost
+phone, and report fraud calls and messages through "Chakshu".
+Income tax filing at incometax.gov.in. Passport services at passportindia.gov.in.
+
+COMMON SCAMS TO WATCH FOR
+"Digital arrest": callers pretend to be police, CBI or customs and say you are under
+arrest on a video call. There is no such thing as a digital arrest. Hang up.
+Fake KYC update messages asking you to click a link or your account will be blocked.
+Fake job and "work from home, like videos and earn" offers that ask for a deposit.
+Fake loan apps that steal contacts and harass users. Use only lenders listed by RBI-
+regulated banks or NBFCs.
+Wrong-transfer calls asking you to "send the money back".
+Investment and stock tips in WhatsApp or Telegram groups promising high returns.
+
+IF YOU ARE A VICTIM OF FRAUD
+1. Call the National Cyber Crime Helpline 1930 as soon as possible. Speed helps
+freeze money.
+2. File a complaint at cybercrime.gov.in.
+3. Inform your bank and block your card or UPI.
+4. Change passwords and PINs. Keep screenshots and transaction IDs as proof.
+5. Report the fraud number on Sanchar Saathi (Chakshu).
+
+GENERAL DIGITAL SAFETY TIPS
+Download apps only from the official Play Store or App Store, and check the developer
+name.
+Turn on two-step verification for email, WhatsApp and social media.
+Do not share photos of your Aadhaar, PAN, cards or cheque books on social media.
+Banks, RBI and government offices never ask for your PIN, OTP, CVV or password.
+
+FACTS THAT MAY CHANGE
+UPI limits and features, Aadhaar app versions, helpline numbers, document types in
+DigiLocker and new scam patterns.
+Official sources: uidai.gov.in, npci.org.in, digilocker.gov.in, cybercrime.gov.in,
+rbi.org.in.

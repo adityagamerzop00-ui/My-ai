@@ -1,0 +1,133 @@
+VIDEO EDITING BASICS ON A PHONE
+
+WHAT THIS FILE COVERS
+How to record and edit good videos using only a smartphone. Covers recording
+settings, the basic editing steps, audio, text, export settings, and common
+mobile editing apps.
+
+PHONE EDITING IS ENOUGH TO START
+Many successful Shorts, Reels and even long videos are edited fully on a
+phone. What matters most is clear audio, good light, tight cuts, and a story
+that holds attention. Fancy effects are optional.
+
+BEFORE YOU EDIT: RECORD WELL
+Editing cannot fully fix bad footage. Get these right while recording.
+Light. Face a window or a light source. Avoid strong light behind you, which
+makes your face dark.
+Stability. Use a tripod, a stand, or rest the phone on something steady.
+Lens. Wipe the camera lens. A smudged lens makes everything look soft.
+Resolution. 1080p is enough for most content. 4K files look sharper but are
+larger and heavier for a phone to edit.
+Frame rate. 30 frames per second is standard for talking videos. 60 is
+smoother for gaming and fast motion.
+Orientation. Vertical for Shorts and Reels, horizontal for regular YouTube
+videos. Decide before you record.
+Audio. Record close to the mic. A cheap clip-on mic often improves quality
+more than a better camera.
+Quiet room. Turn off fans if possible. Soft things like curtains and beds
+reduce echo.
+
+SCREEN RECORDING FOR GAMING AND TUTORIALS
+Most Android phones and iPhones have a built-in screen recorder. Check its
+settings for resolution, frame rate and whether it records internal audio,
+microphone, or both.
+Turn on Do Not Disturb so notifications do not appear in the recording.
+Close background apps to reduce lag.
+
+THE BASIC EDITING WORKFLOW
+1) Import. Add all your clips to the project in order.
+2) Rough cut. Trim the start and end of each clip. Remove mistakes, long
+pauses, and repeated takes.
+3) Tight cut. Cut out breaths, filler words, and dead air. Jump cuts are
+normal and accepted on YouTube.
+4) B-roll and overlays. Add extra clips, screenshots, or screen recordings
+over your talking to show what you mean.
+5) Text and captions. Add titles, key words, and subtitles.
+6) Audio. Balance voice, music and sound effects.
+7) Colour. Small adjustments to brightness, contrast and saturation.
+8) Review. Watch the whole video once without stopping, as a viewer would.
+9) Export with the right settings.
+
+CUTTING TIPS
+Use the split tool at the playhead, then delete the unwanted part.
+Zoom in on the timeline to cut precisely.
+Cut on action or on a natural pause so cuts feel smooth.
+A small zoom-in between two cuts of the same shot hides a jump cut and adds
+energy.
+If a section feels slow while you edit, it will feel slower to the viewer. Cut
+it.
+
+AUDIO TIPS
+Viewers forgive average video, but bad audio makes them leave.
+Keep voice clearly louder than music. Lower background music under speech.
+Use the app's noise reduction or voice enhance feature if available, but do
+not overdo it, or your voice sounds robotic.
+Keep levels consistent across the video so the viewer does not need to change
+volume.
+Use sound effects lightly to mark transitions or jokes.
+Music must be licensed. Use the app's royalty-free library or the YouTube
+Audio Library. Popular songs from elsewhere can cause copyright claims.
+
+TEXT AND CAPTIONS
+Many people watch without sound, especially on short-form. Captions help.
+Many apps offer auto captions. Always check and fix spelling, names and wrong
+words.
+Use a clear font, large enough for a small screen, with contrast or an
+outline.
+Keep text away from edges, and for vertical video away from the bottom and
+right side where buttons appear.
+Do not put too many words on screen at once.
+
+COLOUR AND LOOK
+Fix exposure first, then contrast, then colour.
+Keep skin tones natural.
+Use the same look across clips so the video feels consistent.
+Filters are optional. Subtle is usually better.
+
+EXPORT SETTINGS
+Resolution: export at the same resolution you recorded, often 1080p.
+Frame rate: match the original footage.
+Aspect ratio: 16:9 for regular YouTube, 9:16 for Shorts and Reels.
+Quality or bitrate: choose high if the app allows. YouTube compresses uploads,
+so a higher quality upload looks better after processing.
+Check the exported file plays correctly before uploading.
+
+COMMON PHONE EDITING APPS
+CapCut. Popular free editor with auto captions, effects and templates. Its
+availability depends on the country; it is banned in India along with other
+apps restricted by the government in 2020, so Indian users usually choose
+alternatives.
+VN Video Editor. Free, timeline-based, no watermark in its standard export,
+good for beginners and intermediate users.
+InShot. Simple and popular for quick edits; the free version adds a watermark
+that can be removed by paying or watching an ad.
+Kinemaster. Feature-rich with layers; the free version adds a watermark.
+YouTube Create. A free editor made by YouTube for Android, available in many
+countries including India.
+Adobe Premiere Rush and other options also exist.
+iMovie on iPhone. Free and simple.
+App features, prices and availability change, so check the current version in
+your app store.
+
+PERFORMANCE TIPS
+Keep enough free storage. Video projects use a lot of space.
+Close other apps while editing.
+If the phone lags, edit at lower preview quality if the app allows, then
+export at full quality.
+Back up project files and raw footage to cloud storage or a computer.
+
+COMMON MISTAKES
+Music louder than the voice.
+Captions full of errors.
+Text under the Shorts or Reels buttons.
+Exporting at low quality to save space.
+Leaving in long pauses and repeated takes.
+Using a free app's watermark on a professional video.
+
+QUICK CHECKLIST
+Good light, steady shot, clean lens, clear audio.
+Rough cut, then tight cut.
+Captions checked.
+Voice louder than music, music licensed.
+Correct aspect ratio and export quality.
+Watched once fully before uploading.

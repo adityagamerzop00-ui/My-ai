@@ -1,0 +1,142 @@
+SERVERS, VPS, NGINX AND DEPLOYING A SITE
+
+WHAT A SERVER IS
+A server is a computer that runs programs which answer requests from other computers.
+A web server answers requests from browsers and sends back pages, files or data.
+Any computer can be a server. Most real servers run Linux in a data center.
+
+HOSTING OPTIONS
+Shared hosting: many sites share one server. Cheap and simple, little control.
+VPS (Virtual Private Server): a virtual machine with its own operating system,
+fixed CPU, memory and disk, and full root access. Good control at a low price.
+Dedicated server: a whole physical machine for you. More power, more cost.
+Cloud platforms: AWS, Google Cloud, Azure. Very flexible, more complex billing.
+Static hosts: GitHub Pages, Netlify, Cloudflare Pages, Vercel.
+Best for sites that are only HTML, CSS and JavaScript.
+Common VPS providers include DigitalOcean, Linode (Akamai), Vultr, Hetzner and AWS Lightsail.
+
+WHAT YOU NEED TO PUT A SITE ONLINE
+1. A domain name from a registrar.
+2. A server or hosting account.
+3. DNS records that point the domain to the server's IP address.
+4. A web server program such as nginx or Apache.
+5. An SSL certificate for HTTPS.
+6. Your site files or application.
+
+FIRST STEPS ON A NEW VPS (UBUNTU)
+1. Log in: ssh root@SERVER_IP
+2. Update: apt update && apt upgrade -y
+3. Create a normal user: adduser deploy
+4. Give it sudo: usermod -aG sudo deploy
+5. Set up SSH key login for that user and test it in a new window.
+6. Disable root login and password login in /etc/ssh/sshd_config
+   by setting PermitRootLogin no and PasswordAuthentication no,
+   then sudo systemctl restart ssh. Test before closing your old session.
+7. Turn on the firewall:
+   sudo ufw allow OpenSSH
+   sudo ufw allow 'Nginx Full'
+   sudo ufw enable
+
+WHAT NGINX IS
+nginx (pronounced engine-x) is a fast web server and reverse proxy.
+It can serve static files directly.
+It can pass requests to an app running on another port, such as Node.js on 3000
+or a Python app on 8000. This is called a reverse proxy.
+It can also handle HTTPS, compression, caching and load balancing.
+
+INSTALLING NGINX
+sudo apt install nginx
+sudo systemctl enable --now nginx
+Visit http://SERVER_IP to see the default welcome page.
+
+IMPORTANT NGINX PATHS (UBUNTU AND DEBIAN)
+/etc/nginx/nginx.conf: main configuration.
+/etc/nginx/sites-available/: one config file per site.
+/etc/nginx/sites-enabled/: links to the sites that are active.
+/var/www/: common place for site files.
+/var/log/nginx/access.log and error.log: logs.
+
+A STATIC SITE CONFIG
+Create /etc/nginx/sites-available/example.com with:
+server {
+    listen 80;
+    server_name example.com www.example.com;
+    root /var/www/example.com;
+    index index.html;
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+Enable it:
+sudo ln -s /etc/nginx/sites-available/example.com /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl reload nginx
+Always run nginx -t to test the config before reloading.
+
+A REVERSE PROXY CONFIG
+server {
+    listen 80;
+    server_name app.example.com;
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+ADDING HTTPS WITH LET'S ENCRYPT
+sudo apt install certbot python3-certbot-nginx
+sudo certbot --nginx -d example.com -d www.example.com
+Certbot gets a free certificate, edits the nginx config and can add an HTTP to HTTPS redirect.
+Certificates last 90 days. Certbot sets up automatic renewal.
+Test renewal with: sudo certbot renew --dry-run
+DNS must already point to the server before Certbot can verify the domain.
+
+DNS SETUP FOR A VPS
+Add an A record for example.com pointing to the server's IPv4 address.
+Add an A record or CNAME for www.
+Add an AAAA record if the server has IPv6.
+
+KEEPING AN APP RUNNING
+An app started in a terminal stops when you log out.
+Use a process manager:
+systemd service file for any app.
+PM2 for Node.js: pm2 start app.js, then pm2 save and pm2 startup.
+Gunicorn or Uvicorn for Python apps, managed by systemd.
+
+DEPLOYING UPDATES
+Simple method: git pull on the server, install dependencies, restart the app.
+For static files, copy new files with rsync or scp.
+rsync -avz ./dist/ deploy@SERVER_IP:/var/www/example.com/
+Automated method: GitHub Actions or another CI tool runs tests and deploys on each push.
+Keep a way to roll back, such as the previous Git commit or a backup folder.
+
+FILE PERMISSIONS FOR WEB FILES
+nginx runs as the www-data user on Ubuntu.
+Files usually need 644 and folders 755 so nginx can read them.
+A 403 Forbidden error often means wrong permissions or a missing index file.
+
+TROUBLESHOOTING
+502 Bad Gateway: nginx cannot reach the app. Check the app is running and the port is right.
+504 Gateway Timeout: the app is too slow to respond.
+404 Not Found: wrong root path or file name.
+Site not loading at all: check DNS, firewall (sudo ufw status), and systemctl status nginx.
+Read logs: sudo tail -f /var/log/nginx/error.log
+
+BACKUPS AND MAINTENANCE
+Take regular backups of site files and databases, stored off the server.
+Many VPS providers offer paid snapshot or backup features.
+Install security updates regularly.
+Consider unattended-upgrades for automatic security patches.
+Install fail2ban to block repeated failed login attempts.
+
+COMMON MISTAKES
+Locking yourself out by disabling password login before SSH keys work.
+Enabling the firewall without allowing SSH first.
+Reloading nginx without running nginx -t.
+Running Certbot before DNS points to the server.
+Running the app as root.
+Leaving database ports open to the internet.
+Having no backups.

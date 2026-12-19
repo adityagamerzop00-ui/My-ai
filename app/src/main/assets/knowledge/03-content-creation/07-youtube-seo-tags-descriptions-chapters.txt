@@ -1,0 +1,134 @@
+YOUTUBE SEO, TAGS, DESCRIPTIONS AND CHAPTERS
+
+WHAT THIS FILE COVERS
+How to help YouTube and Google understand your videos so they appear in search
+and suggestions. Covers keyword research, titles, descriptions, tags,
+hashtags, chapters, captions and playlists.
+
+WHAT SEO MEANS ON YOUTUBE
+SEO stands for search engine optimisation. On YouTube, it means making the
+topic of your video clear through its title, description, spoken words,
+captions and other metadata, so it can be matched to what people search for.
+Metadata helps YouTube understand what a video is about. But ranking and
+recommendations depend heavily on how viewers respond: whether they click and
+keep watching. Good SEO gets a video into the race; viewer satisfaction
+decides how far it goes.
+Search traffic is most important for tutorials, how-to videos, reviews and
+evergreen topics. Entertainment and vlogs rely more on browse and suggested
+traffic.
+
+KEYWORD RESEARCH
+Start with what your viewer would actually type.
+YouTube search suggestions. Type the start of a phrase in the YouTube search
+bar and look at the autocomplete list. These come from real searches.
+Research tab in YouTube Studio analytics (labelled Inspiration or Research on
+some channels). Shows what your audience and viewers in general search for,
+including content gaps where there are few good videos.
+Google Trends. Compare interest in terms, and filter to YouTube search.
+Look at the top videos for a search. See how they title and describe things,
+and find what they miss.
+Comments on your videos and others' videos. Questions people ask are search
+phrases.
+Pick one main keyword phrase per video, plus a few related phrases.
+
+TITLES FOR SEARCH
+Include the main keyword naturally, ideally near the start.
+It must still read as a good title for humans, not a list of keywords.
+Titles can be up to 100 characters.
+Write in the language your audience searches in. Many Indian viewers search in
+Hinglish or in Hindi written in English letters. Match that if it fits your
+audience.
+
+DESCRIPTIONS
+The description can be up to 5,000 characters.
+Only the first few lines show before "more", so put the most important
+information there: a clear summary of the video with the main keyword.
+After that, add more detail: what is covered, steps, resources mentioned, and
+links.
+Useful sections: summary, chapters, links mentioned, related videos or
+playlists, social links, gear or affiliate links with disclosure, and credits
+for music or clips used.
+Write for people, in plain sentences. Do not paste long lists of keywords.
+YouTube's spam policies prohibit misleading metadata and keyword stuffing.
+A reusable description template can be set in upload defaults to save time.
+
+TAGS
+Tags are added in the video details under "Show more".
+YouTube says tags play a minimal role in discovery and are mostly useful when
+a word is commonly misspelled.
+The total tag field is limited to 500 characters.
+Add a few relevant tags: the main keyword, common misspellings, and the
+channel name. Spending a lot of time on tags is not worth it.
+
+HASHTAGS
+Hashtags can be added in the title or description. The first three hashtags
+from the description may appear above the title.
+YouTube's policy says that if a video has more than 60 hashtags, all of its
+hashtags are ignored. Using unrelated or misleading hashtags can lead to the
+video being removed from search or taken down.
+A few relevant hashtags are enough.
+
+CHAPTERS
+Chapters split a video into labelled sections on the progress bar. They help
+viewers jump to what they need and can appear in Google search results as key
+moments.
+To add chapters manually, put a list of timestamps with titles in the
+description.
+Rules set by YouTube:
+The first timestamp must be 00:00.
+There must be at least three timestamps, listed in order.
+Each chapter must be at least 10 seconds long.
+Example lines in a description:
+00:00 Intro
+00:45 Best settings
+02:30 Common mistakes
+04:10 Final result
+YouTube can also create automatic chapters. You can turn this off in advanced
+settings if you prefer manual chapters.
+Name chapters clearly using words people search for.
+
+CAPTIONS AND TRANSCRIPTS
+YouTube creates automatic captions for many languages. Review them in YouTube
+Studio under Subtitles and fix mistakes, especially names and technical terms.
+Accurate captions help accessibility, help viewers who watch without sound,
+and give YouTube clear text about the video.
+You can add subtitles in other languages to reach more viewers.
+
+PLAYLISTS
+Group related videos in playlists with clear, searchable titles and
+descriptions.
+Playlists can appear in search results and help viewers watch several videos
+in a row, which increases watch time.
+Series playlists can help viewers watch videos in order.
+
+END SCREENS AND CARDS
+End screens can be added in the last 5 to 20 seconds of a video. Point to the
+next best video or a playlist.
+Cards can link to related videos during the video. Use them where the topic
+connects naturally.
+These do not directly change ranking, but they guide viewers to more of your
+content.
+
+EVERGREEN VERSUS TRENDING
+Evergreen videos answer questions that stay relevant for a long time and can
+get search views for years.
+Trending videos can bring a fast burst but fade quickly.
+A mix of both is common. Update old evergreen videos' descriptions and links
+when information changes.
+
+COMMON MISTAKES
+Keyword stuffing in titles, descriptions or tags.
+Misleading metadata that does not match the video.
+Too many or unrelated hashtags.
+Chapters that do not start at 00:00 or are too short.
+Ignoring auto caption errors.
+Thinking tags are the main ranking factor.
+
+QUICK CHECKLIST
+One clear main keyword based on real searches.
+Keyword in the title, naturally.
+First two lines of description summarise the video.
+A few tags, a few hashtags.
+Chapters starting at 00:00, at least three, each 10 seconds or longer.
+Captions checked.
+Added to a relevant playlist, end screen set.

@@ -1,0 +1,127 @@
+COPYRIGHT, FAIR USE AND COMMUNITY GUIDELINES
+
+WHAT THIS FILE COVERS
+How copyright works on YouTube, the difference between a Content ID claim and
+a copyright strike, what fair use and fair dealing mean, and how community
+guidelines strikes work. This is general information, not legal advice.
+
+WHAT COPYRIGHT PROTECTS
+Copyright protects original creative works such as music, videos, films, TV
+shows, images, artwork, video games, software and writing. The owner controls
+who can copy, share, or adapt the work.
+Copyright does not protect ideas or facts by themselves, only the specific way
+they are expressed.
+Crediting the owner ("credit goes to...") does not give you permission. A
+disclaimer like "no copyright infringement intended" also does not protect
+you.
+Buying a song or game does not give you the right to use it in your videos.
+
+TWO DIFFERENT THINGS ON YOUTUBE: CLAIMS AND STRIKES
+
+CONTENT ID CLAIMS
+Content ID is YouTube's automated system. Rights holders upload reference
+files, and YouTube scans uploads for matches.
+When a match is found, the owner's chosen policy applies. They can block the
+video, monetise it by running ads and taking the revenue, or track its viewing
+statistics.
+A Content ID claim is not a strike. It does not count against your channel
+standing by itself.
+You can respond to a claim in YouTube Studio: trim out the claimed part,
+replace or mute the song using YouTube's tools, or dispute the claim if you
+believe you have the rights or it is fair use. Only dispute if you are
+confident; abusive disputes can lead to strikes.
+
+COPYRIGHT STRIKES
+A copyright strike happens when a rights holder sends a formal legal takedown
+request, and YouTube removes the video.
+Under YouTube's policy:
+One strike: you must complete Copyright School.
+A strike expires after 90 days, provided you complete Copyright School and do
+not get more strikes.
+Three active copyright strikes within 90 days lead to channel termination,
+removal of all its videos, and a ban on creating new channels.
+Ways to resolve a strike: wait for it to expire, ask the person who claimed it
+to retract it, or file a counter notification if you believe the removal was a
+mistake or the use was fair. A counter notification is a legal process and
+shares your contact information with the claimant.
+Strikes can also affect monetisation and live streaming.
+
+FAIR USE (UNITED STATES)
+Fair use is a US legal doctrine that allows limited use of copyrighted
+material without permission in some situations, such as commentary, criticism,
+news reporting, teaching and parody.
+Courts weigh four factors:
+1) The purpose and character of the use, including whether it is
+transformative and whether it is commercial.
+2) The nature of the original work.
+3) The amount and importance of the part used.
+4) The effect of the use on the market for the original work.
+There is no fixed safe rule, such as "under 10 seconds is fine". That is a
+myth. Fair use is decided case by case, and only a court can make the final
+decision.
+Transformative use means adding new meaning, commentary or purpose, not just
+reposting or adding background music to someone else's clip.
+
+FAIR DEALING (INDIA AND OTHER COUNTRIES)
+Many countries, including India, the UK and Canada, use a narrower concept
+called fair dealing.
+In India, Section 52 of the Copyright Act, 1957 lists acts that are not
+infringement, including fair dealing for private or personal use including
+research, criticism or review, and reporting current events.
+Fair dealing is usually limited to the specific purposes the law lists.
+YouTube is a global platform, and rights holders in many countries use its
+systems. When in doubt, get permission or use licensed material.
+
+GAMEPLAY VIDEOS
+Many game publishers allow gameplay videos and streams, often with conditions.
+Check the publisher's video or content policy. Some allow monetisation, others
+do not, and in-game music may still be claimed.
+YouTube's reused content policy for YPP also expects added value, such as
+commentary or editing, rather than raw uploads of others' content.
+
+COMMUNITY GUIDELINES
+YouTube's Community Guidelines cover what is allowed on the platform at all.
+Main areas include:
+Spam, deceptive practices and scams, including fake engagement and misleading
+metadata.
+Sensitive content, including child safety, nudity and sexual content, and
+self-harm.
+Violent or dangerous content, including harassment, hate speech, harmful or
+dangerous acts, and violent extremism.
+Regulated goods, such as firearms and illegal sales.
+Misinformation in certain areas, such as harmful medical misinformation.
+Privacy: do not share other people's personal information without consent.
+These rules apply to videos, Shorts, live streams, thumbnails, titles,
+descriptions, comments and community posts.
+
+HOW COMMUNITY GUIDELINES STRIKES WORK
+According to YouTube's policy:
+First violation: usually a warning, with no penalty besides removal of the
+content. You may be offered policy training; completing it lets the warning
+expire after 90 days.
+After a warning, further violations give strikes.
+First strike: a one-week freeze on uploading, live streaming and other
+actions.
+Second strike within 90 days: a two-week freeze.
+Third strike within 90 days: channel termination.
+Each strike expires 90 days after it was issued.
+Severe abuse, or a channel dedicated to violating policy, can be terminated
+after a single case.
+You can appeal a warning or strike if you think it was a mistake.
+
+AGE RESTRICTIONS AND MADE FOR KIDS
+Some content is allowed but age-restricted, which limits who can see it and
+can reduce monetisation.
+Every channel must say whether its videos are made for kids, as required for
+laws like the US Children's Online Privacy Protection Act (COPPA). Made for
+kids videos have limited features, such as no personalised ads and no
+comments.
+
+QUICK CHECKLIST
+Do you own or have a licence for every clip, image and song?
+If using others' work, is your use clearly transformative commentary or
+review?
+Music from a safe library, with licence saved?
+Title, thumbnail and content follow community guidelines?
+Made for kids setting correct?
+Know how to respond to claims and strikes in YouTube Studio.

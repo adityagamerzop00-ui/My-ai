@@ -8,6 +8,7 @@ import android.view.KeyEvent
 import com.localagent.accessibility.UiDriver
 import com.localagent.exec.AgentAccessibilityService
 import com.localagent.intent.FastResult
+import com.localagent.intent.LlamaEngine
 import com.localagent.intent.LlmEngine
 import com.localagent.log.FridayLog
 import com.localagent.security.ConfirmPrompt
@@ -17,6 +18,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 /**
  * 0.5.1 two-stage router. Stage A: Qwen2.5-0.5B-Instruct turns the command into one JSON intent (GBNF-constrained).
  * Stage B: [IntentDispatcher] (deterministic Kotlin) runs it with the existing local functions.
+ * 0.6.0: the parser call waits for the shared CPU lock without spending its timeout (8 s on the first call after a
+ * load, 4 s after), and a missing parser triggers a background (re)load instead of silently staying on the 1.5B.
  * Returns null to fall through to the rules and the 1.5B conversational model (unknown, low confidence,
  * cloud questions, blocked by the negation guard, parser not loaded).
  */
@@ -24,25 +27,42 @@ class SmartRouter(
     private val parser: () -> LlmEngine?,
     private val dispatcher: IntentDispatcher,
     private val enabled: () -> Boolean,
-    private val timeoutMs: Long = 3_000
+    /** 0.6.0: first call after a (re)load gets longer (cold caches); later calls the normal budget. */
+    private val firstTimeoutMs: Long = 8_000,
+    private val timeoutMs: Long = 4_000,
+    /** Called (without waiting) when a command arrives and the parser isn't loaded, so it can be loaded for the next one. */
+    private val onMissing: () -> Unit = {},
+    /** Why the parser isn't loaded, for the ROUTER line (parser_not_downloaded, parser_low_memory…). */
+    private val missingReason: () -> String = { "parser_not_loaded" }
 ) {
+    @Volatile private var warmEngine: LlmEngine? = null
+
     /** Fills [trace] (which model, action, timings, why it fell back); ControlPlane emits the single ROUTER line. */
     suspend fun route(text: String, trace: RouterTrace? = null): FastResult? {
         if (!enabled()) { trace?.fallback("toggle_off"); return null }
-        val llm = parser()?.takeIf { it.isLoaded } ?: run { trace?.fallback("parser_not_loaded"); return null }
+        val llm = parser()?.takeIf { it.isLoaded } ?: run {
+            runCatching { onMissing() }
+            trace?.fallback(missingReason()); return null
+        }
+        val first = warmEngine !== llm
+        val budget = if (first) firstTimeoutMs else timeoutMs
         val t0 = SystemClock.elapsedRealtime()
+        var waited = 0L
         var errored = false
         val raw = try {
-            withTimeoutOrNull(timeoutMs) { llm.complete(IntentParser.prompt(text), IntentParser.GRAMMAR, 96) }
+            if (llm is LlamaEngine) llm.completeWithin(budget, IntentParser.prompt(text), IntentParser.GRAMMAR, 96) { waited = it }
+            else withTimeoutOrNull(budget) { llm.complete(IntentParser.prompt(text), IntentParser.GRAMMAR, 96) }
         } catch (e: CancellationException) { throw e } catch (t: Throwable) {
             FridayLog.w("PARSE", "parser error: ${t.message}"); errored = true; null
         }
-        val tParse = SystemClock.elapsedRealtime() - t0
+        val tParse = SystemClock.elapsedRealtime() - t0 - waited
         trace?.parseMs = tParse
+        if (waited > 200) FridayLog.i("PARSE", "waited $waited ms for the CPU (other model busy)")
         if (raw == null) {
-            FridayLog.w("PARSE", "parser gave nothing in $tParse ms -> fallback")
+            FridayLog.w("PARSE", "parser gave nothing in $tParse ms (budget $budget ms${if (first) ", first call" else ""}) -> fallback")
             trace?.fallback(if (errored) "parser_error" else "timeout"); return null
         }
+        warmEngine = llm
         val intent = IntentParser.parse(raw)
         trace?.apply { conf = intent.confidence; parsedRoute = intent.route }
         FridayLog.i("PARSE", "parsed in $tParse ms: ${intent.action} ${intent.params} route=${intent.route} neg=${intent.negated} conf=${intent.confidence}")

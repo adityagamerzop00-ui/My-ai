@@ -1,0 +1,116 @@
+PROMPT WRITING TECHNIQUES
+
+SUMMARY
+A prompt is the instruction you give an AI model. The model only knows what is
+in the prompt plus what it learned in training. Better prompts give better
+results. Good prompting is mostly clear communication: say who it is for, what
+you want, what to include, and what the output should look like.
+
+THE BASIC FORMULA
+A strong prompt usually has these parts:
+1. Role or context. Who is speaking and what situation this is.
+2. Task. The exact thing you want done.
+3. Input. The material to work with, pasted in full.
+4. Constraints. Length, tone, language, what to avoid.
+5. Output format. A list, a table, JSON, an email, a script.
+6. Example. One sample of a good answer, if you have one.
+
+Weak prompt: Write about my app.
+Strong prompt: You are writing for Indian college students on their phones.
+Write a 120 word description of a free online tool that compresses images. Use
+simple English, a friendly tone, and end with one call to action. No emojis.
+
+CORE TECHNIQUES
+
+BE SPECIFIC
+Vague words like short, good or professional mean different things to
+different people. Replace them with numbers and examples. Say under 100 words,
+or 5 bullet points, or reading level of a 12 year old.
+
+GIVE CONTEXT AND THE WHY
+Tell the model the purpose. Explain this to my customer who is upset about a
+late refund gives better results than explain the refund policy. When the
+model understands the goal, it makes better choices you did not spell out.
+
+USE DELIMITERS
+Separate instructions from the material. Put the text inside clear markers
+such as triple quotes or tags like START OF ARTICLE and END OF ARTICLE. This
+stops the model from confusing your data with your commands.
+
+SHOW EXAMPLES, CALLED FEW SHOT PROMPTING
+Give one to three examples of input and the output you want. The model copies
+the pattern. This is the fastest way to lock in a format or style. Make
+examples varied so it does not copy one too closely.
+
+ASK FOR STEP BY STEP THINKING
+For maths, logic, planning or debugging, ask the model to work through the
+problem step by step before giving the final answer. This is called chain of
+thought. Reasoning models do this on their own, so with them you can simply
+state the problem clearly.
+
+BREAK BIG TASKS INTO STEPS
+Instead of one giant request, chain smaller prompts. First make an outline.
+Then write each section. Then edit the whole. Each step is easier to check and
+fix.
+
+SPECIFY THE OUTPUT FORMAT
+If a program will read the answer, ask for strict JSON with named fields and
+say no extra text. If a person will read it, say the headings or structure you
+want.
+
+SAY WHAT TO DO, NOT ONLY WHAT TO AVOID
+Write in plain sentences without markdown works better than don't use markdown
+alone. Positive instructions are clearer.
+
+ALLOW UNCERTAINTY
+Add a line like: if the answer is not in the text, say I don't know. This
+reduces made up answers.
+
+ASSIGN A ROLE CAREFULLY
+Act as a senior Python developer reviewing code for security can focus the
+answer. A role helps most when paired with a clear task. A role alone does
+little.
+
+ITERATE
+The first answer is a draft. Tell the model exactly what to change: make the
+second paragraph shorter, use the word tool instead of utility, add a table
+comparing prices. Keep good parts and fix specific parts.
+
+SYSTEM PROMPTS
+In apps and APIs, the system prompt sets lasting rules for every reply, such
+as persona, language, safety rules and format. Put stable rules there and the
+changing request in the user message. Keep system prompts organized with clear
+sections and avoid contradicting rules.
+
+PROMPTS FOR DIFFERENT TASKS
+Writing: audience, tone, length, structure, one example of your voice.
+Summaries: who will read it, what to focus on, length, keep numbers and names
+exact.
+Code: language and version, what the code should do, inputs and outputs, error
+handling, and paste the existing code and the full error message.
+Data extraction: list the exact fields, the format, and what to do when a
+field is missing.
+Images: subject, style, lighting, composition, colours, aspect ratio.
+
+COMMON MISTAKES
+Too short, with no context.
+Many unrelated tasks in one prompt.
+Contradicting instructions, such as be detailed and keep it under 50 words.
+Not pasting the source, then trusting the answer as fact.
+Very long chats where early instructions get lost. Restate key rules or start
+fresh.
+Shouting in all caps to force rules. Calm, clear instructions with reasons
+usually work better.
+
+A REUSABLE TEMPLATE
+Context: who I am and what this is for.
+Task: what I want you to do.
+Material: the text or data, between markers.
+Rules: tone, length, language, things to avoid.
+Format: exactly how the answer should look.
+If unsure: say so instead of guessing.
+
+ONE LINE TAKEAWAY
+Write prompts the way you would brief a smart new teammate who knows nothing
+about your project: clear goal, full context, exact format, and one good
+example.

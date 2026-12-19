@@ -1,0 +1,139 @@
+CONTENT CALENDAR AND ANALYTICS REVIEW
+
+WHAT THIS FILE COVERS
+How to plan content in advance with a simple calendar, how to build a routine
+you can sustain, and how to review analytics regularly so each video teaches
+you something.
+
+WHY A CALENDAR HELPS
+Without a plan, creators often post in bursts, then stop for weeks. A calendar
+turns content into a routine. It also helps you batch work, see gaps, prepare
+for events and festivals, and avoid last-minute stress.
+A calendar is a guide, not a prison. Move things when needed, but always know
+what is next.
+
+CHOOSE A REALISTIC RHYTHM
+The best schedule is the one you can keep for months.
+Estimate honestly how long one video takes you: idea, script, record, edit,
+thumbnail, upload.
+Count the hours you actually have each week.
+Pick a pace that fits, for example one long video per week and three Shorts,
+or one long video every two weeks.
+It is better to post less and keep quality than to post more and burn out.
+Tell your audience your schedule only if you are confident you can keep it.
+
+CONTENT PILLARS
+Pillars are the few main themes your channel covers. Three or four is common.
+Example for a mobile gaming channel: tips and settings, challenge videos, live
+streams, news and updates.
+Example for a tech tools channel: tool tutorials, comparisons, quick tips,
+behind the scenes.
+Rotate pillars so the channel stays focused but varied.
+
+BUILDING THE CALENDAR
+A simple spreadsheet or notes app is enough. Useful columns:
+Publish date.
+Platform: YouTube long, Shorts, Reels, live.
+Pillar.
+Working title.
+Status: idea, scripted, filmed, edited, scheduled, published.
+Thumbnail done: yes or no.
+Notes and links.
+Plan about two to four weeks ahead. Keep an "idea bank" list for everything
+else.
+
+BATCHING
+Batching means doing the same type of task together.
+Write several scripts in one session.
+Record several videos on the same day, especially if setup takes time.
+Make a set of thumbnails together.
+Cut several Shorts from one long video or stream.
+Batching saves setup time and helps you build a buffer of ready videos for
+busy weeks.
+
+PLANNING AROUND EVENTS
+Mark dates that matter to your audience: game updates and seasons, big
+tournaments, product launches, exams and holidays, and festivals such as
+Diwali or Holi.
+Prepare topical videos in advance so they are ready when interest peaks.
+Mix in evergreen videos that keep working all year.
+
+REPURPOSING PLAN
+For each long video, plan the Shorts and Reels you will cut from it, a
+community post, and any clips for other platforms. One idea can become several
+pieces.
+
+YOUTUBE SCHEDULING TOOLS
+You can schedule uploads in YouTube Studio by setting visibility to Scheduled
+and choosing a date and time.
+Premieres let viewers watch a new video together with live chat at a set time.
+YouTube Studio's audience tab shows "When your viewers are on YouTube", which
+can help you choose a posting time.
+
+ANALYTICS REVIEW: WHEN
+After 48 hours: a quick check of early CTR, views versus your usual, and the
+retention graph start.
+After 7 days: a deeper look at the video.
+Monthly: review the whole channel and plan the next month.
+Do not refresh analytics every hour. It creates stress and very little useful
+information.
+
+ANALYTICS REVIEW: WHAT TO CHECK FOR EACH VIDEO
+Impressions and CTR. Were people shown the video, and did they click? Compare
+with your channel's usual range.
+Average view duration and percentage viewed. Did people stay?
+Retention graph. Where did people leave or rewatch?
+Traffic sources. Search, browse, suggested, Shorts feed or external?
+Subscribers gained.
+Comments. What did viewers say, ask, or complain about?
+For Shorts, also check viewed versus swiped away.
+
+HOW TO DIAGNOSE
+Low impressions: the topic may have little demand, or the video is not yet
+matched to an audience. Consider topic choice and metadata.
+Good impressions but low CTR: packaging problem. Test a new title or
+thumbnail.
+Good CTR but low retention: the video did not deliver the promise, or the
+intro was slow.
+Good retention but few views: the topic may be too narrow, or the packaging
+needs work.
+Good everything but few subscribers: the channel promise may be unclear. Make
+the next video obvious.
+Always compare a video with your own past videos, not with big channels.
+
+MONTHLY CHANNEL REVIEW
+Which videos performed best and why? Look for patterns in topic, title style,
+thumbnail style, length and format.
+Which performed worst and why?
+Which traffic sources are growing?
+How are returning viewers and subscribers changing?
+What are viewers asking for in comments?
+What will you do more of, less of, and test next month?
+Write down three short lessons and one experiment. Put them in your calendar.
+
+TRACK YOUR OWN LOG
+Keep a simple log of each video: date, title, thumbnail style, length, main
+idea, and results after 7 and 28 days. Over time this becomes your own data,
+more useful than any general advice.
+
+AVOIDING BURNOUT
+Build buffer videos for weeks when life is busy.
+Take planned breaks and tell your audience if needed. A short break rarely
+hurts a channel as much as people fear.
+Focus on improvement over time rather than one video's numbers.
+Celebrate small wins, like a better retention graph or a helpful comment.
+
+COMMON MISTAKES
+Planning too many videos per week and quitting after a month.
+Copying big channels' schedules without their team.
+Judging a video only by views in the first hours.
+Changing the channel's direction after one bad video.
+Never reviewing old videos for lessons.
+
+QUICK CHECKLIST
+Realistic upload rhythm chosen.
+Three or four content pillars.
+Calendar planned two to four weeks ahead, with an idea bank.
+Batch tasks where possible.
+Review at 48 hours, 7 days, and monthly.
+Three lessons and one experiment each month.

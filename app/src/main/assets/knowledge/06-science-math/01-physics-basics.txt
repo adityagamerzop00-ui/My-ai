@@ -1,0 +1,100 @@
+PHYSICS BASICS
+
+WHAT PHYSICS IS
+Physics is the study of matter, energy, motion, and the forces that act between things.
+It tries to describe nature with a small number of general laws.
+Most of physics uses measurement and math to make predictions that can be tested.
+
+UNITS OF MEASUREMENT
+Scientists use the SI system, often called the metric system.
+Length is measured in meters (m).
+Mass is measured in kilograms (kg).
+Time is measured in seconds (s).
+Temperature is measured in kelvin (K), though Celsius is common in daily life.
+Force is measured in newtons (N). One newton is about the weight of a small apple.
+Energy is measured in joules (J).
+Power is measured in watts (W). One watt is one joule per second.
+
+MASS AND WEIGHT
+Mass is how much matter an object contains. It does not change from place to place.
+Weight is the force of gravity pulling on that mass.
+On Earth, weight equals mass times about 9.8 meters per second squared.
+An astronaut on the Moon has the same mass but weighs about one sixth as much.
+
+SPEED, VELOCITY AND ACCELERATION
+Speed is how fast something moves: distance divided by time.
+Velocity is speed with a direction, such as 60 km per hour heading north.
+Acceleration is how quickly velocity changes. Speeding up, slowing down, and turning are all acceleration.
+Near Earth's surface, a falling object (ignoring air) speeds up by about 9.8 m/s every second.
+
+NEWTON'S THREE LAWS OF MOTION
+First law (inertia): an object stays at rest or keeps moving in a straight line at steady speed unless a force acts on it. This is why passengers lurch forward when a bus brakes suddenly.
+Second law: force equals mass times acceleration (F = m x a). A heavier object needs more force to speed it up by the same amount.
+Third law: for every action there is an equal and opposite reaction. A rocket pushes gas backward, and the gas pushes the rocket forward.
+
+GRAVITY
+Gravity is the attraction between any two masses.
+Newton's law of gravitation says the force grows with the masses and weakens with the square of the distance between them.
+Double the distance and the pull becomes one quarter as strong.
+Gravity keeps the Moon orbiting Earth and Earth orbiting the Sun.
+Einstein's general relativity describes gravity more precisely as the bending of space and time by mass and energy. GPS satellites must correct for this effect.
+
+FRICTION AND AIR RESISTANCE
+Friction is a force that resists sliding between surfaces.
+It lets us walk, lets tires grip roads, and lets brakes work.
+Air resistance, or drag, is friction with the air. It grows quickly with speed.
+Without air, a feather and a hammer fall at the same rate. Astronauts showed this on the Moon in 1971.
+
+ENERGY
+Energy is the ability to do work or cause change.
+Kinetic energy is the energy of motion. It grows with the square of speed, so doubling speed means four times the energy. This is why fast car crashes are so much more dangerous.
+Potential energy is stored energy, such as a raised weight, a stretched spring, or chemical energy in food and fuel.
+Other forms include heat (thermal), light, sound, electrical, and nuclear energy.
+
+CONSERVATION OF ENERGY
+Energy cannot be created or destroyed, only changed from one form to another.
+A falling ball turns potential energy into kinetic energy.
+In real machines some energy always ends up as waste heat, so no machine is 100 percent efficient.
+A perpetual motion machine is impossible.
+
+WORK AND POWER
+Work is force times the distance moved in the direction of the force.
+Power is how fast work is done.
+A 100 watt bulb uses 100 joules every second.
+Electricity bills use kilowatt hours. One kilowatt hour is 1000 watts used for one hour.
+
+
+HEAT AND TEMPERATURE
+Temperature measures how fast the particles in a substance move on average.
+Heat is energy that flows from a hotter object to a colder one.
+Heat moves in three ways.
+Conduction: through direct contact, like a hot pan handle.
+Convection: through moving fluids, like warm air rising.
+Radiation: through electromagnetic waves, like sunlight warming your skin.
+Absolute zero, minus 273.15 degrees Celsius, is the lowest possible temperature.
+Water freezes at 0 C (32 F) and boils at 100 C (212 F) at sea level. At high altitude it boils at a lower temperature.
+
+WAVES
+A wave carries energy from place to place without carrying matter along with it.
+Wavelength is the distance between peaks. Frequency is how many peaks pass per second, measured in hertz (Hz).
+Sound is a pressure wave that needs a medium like air or water. It cannot travel through empty space.
+Sound travels about 343 meters per second in air at room temperature.
+
+LIGHT AND THE ELECTROMAGNETIC SPECTRUM
+Light is an electromagnetic wave and can travel through a vacuum.
+Its speed in a vacuum is about 300,000 kilometers per second. Nothing with mass can reach it.
+The electromagnetic spectrum, from long to short wavelength, is: radio, microwaves, infrared, visible light, ultraviolet, X rays, gamma rays.
+Visible light runs from red (longer wavelength) to violet (shorter).
+Shorter wavelengths carry more energy, which is why UV can cause sunburn and X rays can damage cells.
+Light bends when it passes between materials. This is refraction, and it is how lenses and eyes focus.
+
+
+THE ATOM AND MODERN PHYSICS
+All matter is made of atoms, with a nucleus of protons and neutrons surrounded by electrons.
+Quantum mechanics describes the behavior of very small particles, where energy comes in tiny packets called quanta.
+Einstein's E = mc squared says mass and energy are equivalent. A small amount of mass holds a huge amount of energy, which is the basis of nuclear power and the Sun's energy.
+
+QUICK FACTS
+Gravity on Earth: about 9.8 m/s squared.
+Speed of light: about 300,000 km/s.
+Speed of sound in air: about 343 m/s.

@@ -43,6 +43,7 @@ class MainActivity : Activity() {
     private lateinit var permState: TextView
     private lateinit var a11yState: TextView
     private lateinit var brainState: TextView
+    private lateinit var routerText: TextView
     private lateinit var startButton: TextView
     private var paletteId = ""
     private var scope: CoroutineScope? = null
@@ -114,6 +115,8 @@ class MainActivity : Activity() {
         ui.stepRow("Screen control (accessibility)") { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }.also { (row, s) -> card.addView(row); a11yState = s }
         card.addView(ui.divider())
         ui.stepRow("AI brain · ${ModelStore.QWEN_1_5B.label}") { downloadModel() }.also { (row, s) -> card.addView(row); brainState = s }
+        routerText = ui.text("", 12f, dim = true).apply { setPadding(0, ui.px(4), 0, ui.px(4)) }
+        card.addView(routerText)
         startButton = ui.pill("Wake Friday") { toggleAssistant() }
         card.addView(startButton)
         column.addView(card)
@@ -140,6 +143,9 @@ class MainActivity : Activity() {
             confirmText.text = r?.let { "Confirm: ${it.summary}?" } ?: ""
         } }
         s.launch { VoiceStatus.meter.collect { orb.setLevel(it.levelDb, it.noiseDb) } }
+        s.launch { com.localagent.routing.RouterStatus.info.collect { i ->
+            routerText.text = "Router (Qwen 0.5B): " + com.localagent.routing.RouterStatus.describe(i)
+        } }
     }
 
     override fun onStop() { scope?.cancel(); scope = null; super.onStop() }
@@ -206,6 +212,8 @@ class MainActivity : Activity() {
                     ModelStore.download(this, ModelStore.QWEN_0_5B) { pct -> runOnUiThread { brainState.text = "Router $pct%" } }
             }.exceptionOrNull()?.message
             downloading = false
+            // 0.6.0: a running Friday loads the router right away (no restart needed for it).
+            if (err == null) com.localagent.routing.RouterStatus.requestReload?.invoke()
             runOnUiThread {
                 messageText.text = err ?: if (VoiceStatus.mode.value != VoiceStatus.Mode.OFF) "AI brain ready. Put Friday to sleep and wake it again to use it." else "AI brain ready."
                 refreshSetup()

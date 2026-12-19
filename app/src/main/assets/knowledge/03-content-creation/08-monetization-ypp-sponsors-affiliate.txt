@@ -1,0 +1,122 @@
+MONETISATION: YPP, SPONSORSHIPS AND AFFILIATE
+
+WHAT THIS FILE COVERS
+The main ways creators earn money: the YouTube Partner Program, sponsorships,
+affiliate marketing, and other sources. This is general information, not
+financial or legal advice. Rules and numbers change, so check official pages
+before deciding.
+
+THE YOUTUBE PARTNER PROGRAM (YPP)
+YPP lets creators earn from YouTube features. To join you need to live in a
+country where YPP is available, follow YouTube's monetisation policies, have
+no active community guidelines strikes, have 2-step verification turned on for
+your Google account, and link an AdSense account.
+YouTube has two eligibility levels, as listed on its help pages at the time of
+writing. Check the current YouTube Help article "YouTube Partner Program
+overview and eligibility" because thresholds can change.
+Level one, for fan funding features (available in certain countries including
+India):
+500 subscribers,
+3 public uploads in the last 90 days,
+and either 3,000 valid public watch hours in the last 12 months, or 3 million
+valid public Shorts views in the last 90 days.
+This unlocks features like channel memberships, Super Chat, Super Stickers,
+Super Thanks and YouTube Shopping, but not ad revenue sharing.
+Level two, for ad revenue sharing:
+1,000 subscribers,
+and either 4,000 valid public watch hours in the last 12 months, or 10 million
+valid public Shorts views in the last 90 days.
+Watch hours from Shorts do not count toward the 4,000 hours, and Shorts views
+do not count toward the long-form path.
+After you apply, YouTube reviews the channel as a whole. Reviews typically
+take about a month, according to YouTube, but can take longer.
+
+REVENUE SHARE
+Long-form videos: under YouTube's standard terms, creators receive 55 percent
+of net ad revenue from ads shown on their videos.
+Shorts: ad revenue from the Shorts feed is pooled. Creators receive 45 percent
+of the revenue allocated to them. Using licensed music in Shorts can reduce
+the creator's portion.
+YouTube Premium: members' subscription revenue is shared with creators based
+on how much Premium members watch their content.
+Earnings depend on many factors: viewer country, topic, time of year, ad
+types, video length (mid-roll ads are possible on videos 8 minutes or longer),
+and how many viewers use ad blockers. There is no fixed amount per 1,000
+views.
+
+FAN FUNDING FEATURES
+Channel memberships: viewers pay monthly for perks such as badges, emojis and
+member-only posts or videos.
+Super Chat and Super Stickers: paid highlighted messages during live streams
+and premieres.
+Super Thanks: viewers pay to show appreciation on uploaded videos.
+YouTube takes a share of these; check the current terms in YouTube Studio.
+These features have minimum age requirements.
+
+ADVERTISER-FRIENDLY GUIDELINES
+Even in YPP, a video can get limited or no ads if it has content advertisers
+avoid, such as strong profanity, violence, adult themes, or controversial
+topics. A yellow dollar icon in YouTube Studio means limited ads. You can
+request a human review if you think it is wrong.
+
+SPONSORSHIPS AND BRAND DEALS
+A brand pays you to feature or mention its product. Types include a short
+dedicated segment, an integration in the video, a full dedicated video, or a
+series.
+Brands care about audience fit, engagement, and trust, not only subscriber
+count. Small channels with a focused audience can get deals.
+How to start:
+Create a simple media kit: who your audience is, views per video, audience
+location and age from analytics, and examples of your work.
+Use a business email in your channel's About section.
+Reach out to brands that fit your niche, or use influencer marketplaces.
+Negotiate deliverables in writing: length of mention, number of revisions,
+usage rights, deadlines, payment terms, and exclusivity.
+Only promote products you would honestly recommend. Your audience's trust is
+your real asset.
+Pricing varies widely by niche, audience and region. There is no standard
+rate.
+
+DISCLOSURE RULES
+YouTube requires you to tick the "includes paid promotion" box in video
+details when a video has paid product placements, endorsements or
+sponsorships.
+Many countries also have their own rules. In India, the Advertising Standards
+Council of India (ASCI) guidelines and the Department of Consumer Affairs
+"Endorsements Know-hows!" guidelines (2023) require clear disclosure of
+material connections, such as payment, free products or relationships with a
+brand, using clear words like "advertisement", "ad", "sponsored" or "paid
+promotion". In the United States, the Federal Trade Commission (FTC) has
+similar rules.
+Disclosure should be clear, in the video itself, and easy to notice, not
+hidden only at the bottom of a description.
+
+AFFILIATE MARKETING
+You share a special link to a product. If someone buys through it, you earn a
+commission.
+Common programmes include Amazon Associates (Amazon.in has its own programme),
+Flipkart's affiliate programme, and programmes run by software, hosting and
+gear companies.
+Commission rates differ by programme and category and change over time. Check
+the programme's own page.
+Follow each programme's rules. Some do not allow links in certain places or
+require specific disclosure wording.
+Always disclose affiliate links, for example "Some links are affiliate links,
+I may earn a commission at no extra cost to you."
+Affiliate links work best in tutorials, reviews, and "what I use" videos.
+
+TAXES AND PAYMENTS
+YouTube pays through AdSense. You need to submit tax information in AdSense.
+For creators outside the US, YouTube may withhold US tax on earnings from US
+viewers, depending on the tax information submitted and any tax treaty.
+Income from YouTube and brand deals is usually taxable in your own country. In
+India, creator income is taxable and GST rules may apply above certain limits.
+Talk to a qualified tax professional.
+
+QUICK CHECKLIST
+Know which YPP level you are aiming for and the current thresholds.
+2-step verification on, AdSense ready.
+Content is original and advertiser friendly.
+Media kit and business email ready for brands.
+Every sponsorship and affiliate link clearly disclosed.
+Tax information submitted and records kept.

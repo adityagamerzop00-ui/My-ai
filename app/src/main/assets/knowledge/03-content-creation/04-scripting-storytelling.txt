@@ -1,0 +1,123 @@
+SCRIPTING AND STORYTELLING
+
+WHAT THIS FILE COVERS
+How to plan what to say in a video, how to structure it so people keep
+watching, and simple storytelling tools that work for tutorials, gaming, vlogs
+and reviews.
+
+WHY PLAN AT ALL
+Unplanned videos often ramble, repeat points and lose viewers. A plan does not
+have to be a full script. It can be a list of bullet points. What matters is
+that you know the beginning, the key points in order, and the ending before
+you hit record.
+Planning also makes editing faster, because there is less to cut.
+
+THREE LEVELS OF PREPARATION
+Full script. Every word written. Good for tutorials, explainers, and
+voice-over videos. Risk: sounding robotic if you read it flatly.
+Outline. Key points and examples in order, with the hook and ending written
+word for word. Good for most talking videos.
+Shot list. A list of moments or clips to capture. Good for vlogs, gaming and
+challenges.
+Many creators write the hook and the ending in full, and outline the middle.
+
+START WITH ONE SENTENCE
+Before writing, finish this sentence: "This video helps or entertains a viewer
+who wants to (goal) by showing (method)."
+If you cannot fill it in, the idea is not clear yet. Everything in the video
+should serve that sentence.
+
+A SIMPLE STRUCTURE FOR MOST VIDEOS
+Hook. Grab attention and confirm the promise of the title.
+Setup. Give just enough context. Who, what, why it matters.
+Body. The main points, steps, or events, in a logical order.
+Peak. The most important reveal, result or best moment.
+Ending. A short wrap-up and a reason to watch the next video.
+Keep the setup short. Viewers clicked for the main thing, not the background.
+
+STORYTELLING BASICS
+A story is a character who wants something, faces obstacles, and ends up
+changed or with a result.
+Character. Often you, or your viewer, or the subject of the video.
+Goal. What are we trying to do? Win the match, fix the bug, grow a channel.
+Conflict. What makes it hard? Time limits, mistakes, bad luck, a strong
+opponent.
+Stakes. What happens if it fails?
+Resolution. What happened, and what did we learn?
+Even a tutorial can use this. "I wanted my videos to look sharp, but they kept
+looking blurry. Here is what I tried, and what finally worked."
+
+TENSION AND OPEN LOOPS
+An open loop is a question you raise and answer later. "There is one setting
+that matters more than all of these. We will get to it."
+Open loops keep people watching, but only if you deliver. Never leave a loop
+unanswered.
+Use "but" and "therefore" to connect events, instead of "and then". This idea,
+popularised by the creators of South Park, turns a list of events into a chain
+of cause and effect, which feels more like a story.
+Example of weak flow: "I dropped in, and then I found a gun, and then I
+fought."
+Stronger flow: "I dropped in, but there were no guns, so I had to run, but the
+zone was closing..."
+
+PACING
+Change something every so often: a new point, a new camera angle, a graphic, a
+clip, a sound effect. Small changes reset attention.
+Cut repetition. If you said it once clearly, do not say it again.
+Front-load value. Do not save all the good parts for the end.
+Watch your retention graph after publishing. Dips show where pacing failed.
+
+WRITING FOR THE EAR
+People listen to videos, they do not read them. Write the way you talk.
+Use short sentences.
+Use simple words.
+Use "you" to speak directly to the viewer.
+Read the script out loud before recording. If you stumble on a line, rewrite
+it.
+Writing in your natural language mix is fine. If your audience speaks Hindi
+and English together, a script in that mix will sound more natural than formal
+language.
+
+TUTORIAL SCRIPTS
+Show the end result first so viewers know it is worth it.
+List what they need before starting.
+One step at a time, in order, with the exact button or setting named.
+Mention common mistakes at the step where they happen.
+Recap the steps quickly at the end.
+
+GAMING VIDEOS
+Most gaming videos are built around a clear goal or challenge, so plan that
+before playing.
+Record more than you need, then build the story in the edit.
+Add commentary that explains your thinking: why you made a move, what you
+expected, what went wrong.
+Keep the best moment as the peak, near the end but with smaller wins along the
+way.
+
+REVIEWS AND OPINIONS
+Give the verdict early, then the reasons.
+Be fair. Say who the product is good for and who should skip it.
+Be honest about sponsorships or free products. This is also a legal
+requirement in many countries (see the monetisation file).
+
+ENDINGS
+End when the value is delivered. Long goodbyes cause viewers to leave before
+the end screen.
+Point to one specific next video that continues the story or topic. "If you
+want to fix the audio too, watch this one next."
+A short call to subscribe works better when tied to a reason. "I post one
+phone editing tip every week."
+
+TOOLS
+Any notes app on your phone is enough for scripts and outlines.
+A teleprompter app can help if you read a full script on camera.
+AI tools can help brainstorm titles or outlines, but rewrite in your own voice
+and check facts.
+
+QUICK CHECKLIST
+Can you say the video's promise in one sentence?
+Is the hook written word for word?
+Are the points in a logical order, with the best one not buried?
+Are there "but" and "therefore" moments, not just "and then"?
+Did you read it out loud?
+Does the ending point to a next video?

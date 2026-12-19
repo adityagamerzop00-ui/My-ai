@@ -1,0 +1,102 @@
+RUNNING OPEN SOURCE AI MODELS LOCALLY AND HARDWARE NEEDS
+
+SUMMARY
+Many AI models can be downloaded and run on your own computer instead of using
+a cloud service. These are called open weight or open source models. Running
+locally gives privacy, offline use, no per request fees and full control. The
+trade offs are setup effort, hardware limits, and usually lower quality than
+the biggest cloud models.
+
+OPEN SOURCE VERSUS OPEN WEIGHT
+Open source in the strict sense means the code, weights and ideally training
+details are freely available under an open license. Many popular models are
+open weight: you can download and run the weights, but the license may have
+conditions, such as limits on very large commercial use. Always read the
+license before using a model in a product.
+
+POPULAR OPEN MODEL FAMILIES
+Text: Meta Llama, Mistral and Mixtral, Alibaba Qwen, DeepSeek, Google Gemma,
+Microsoft Phi, and OpenAI gpt-oss.
+Images: Stable Diffusion versions and Flux.
+Speech: Whisper for transcription, and Piper, Kokoro and similar for text to
+speech.
+Video: Wan, HunyuanVideo and others.
+Hugging Face is the main website for finding and downloading open models.
+
+EASY TOOLS TO RUN MODELS
+Ollama. Simple command line and background service. Run a model with one
+command and use it from other apps through a local API.
+LM Studio. Desktop app with a friendly interface to search, download and chat
+with models.
+llama.cpp. The fast engine behind many tools. Runs models on CPU, GPU and
+Apple Silicon.
+GPT4All and Jan. Beginner friendly desktop chat apps.
+Open WebUI. A ChatGPT style web interface on top of Ollama or other backends.
+vLLM. For serving models to many users on servers with strong GPUs.
+ComfyUI. Node based tool for image and video models.
+
+HOW BIG IS A MODEL
+Model size is measured in parameters, written like 7B for seven billion or 70B
+for seventy billion. More parameters usually means smarter but heavier.
+Memory needed depends on parameters and precision. A useful rule of thumb:
+Full 16 bit precision needs about 2 bytes per parameter.
+8 bit quantization needs about 1 byte per parameter.
+4 bit quantization needs about half a byte per parameter.
+So a 7B model at 4 bit needs roughly 4 to 5 GB, and a 70B model at 4 bit needs
+roughly 40 GB or more. Add extra memory for the context window and the app
+itself. Longer context uses more memory.
+
+QUANTIZATION
+Quantization shrinks a model by storing its numbers with fewer bits. It makes
+models much smaller and faster with a modest loss in quality. GGUF is the
+common file format for quantized models used by llama.cpp, Ollama and LM
+Studio. Labels like Q4_K_M or Q5_K_M describe the method. Q4 to Q5 is a
+popular balance of size and quality for home use.
+
+HARDWARE GUIDE
+GPU and VRAM. The graphics card's video memory is the most important factor.
+If the whole model fits in VRAM, it runs fast. NVIDIA cards are the best
+supported because of CUDA. AMD cards work with ROCm or Vulkan in some tools.
+Intel GPUs have growing support.
+Apple Silicon Macs. M series chips share memory between CPU and GPU, called
+unified memory, so a Mac with a lot of RAM can run fairly large models well.
+CPU only. Possible with llama.cpp and small models, but much slower. Fine for
+testing small models.
+System RAM. If a model does not fully fit in VRAM, part can run from system
+RAM, which works but is slower.
+Storage. Models take several GB to tens of GB each. An SSD helps loading speed.
+Phones. Small models, often 1B to 4B parameters, can run on recent phones with
+apps that support on device models, but they are limited.
+
+ROUGH EXPECTATIONS
+Small models around 1B to 4B: simple chat, summaries, classification. Run on
+modest laptops and some phones.
+Medium models around 7B to 14B: good everyday assistants and coding help.
+Comfortable with a GPU that has 8 to 16 GB VRAM, or a Mac with 16 GB or more.
+Large models around 30B to 70B: much stronger reasoning. Need 24 GB or more of
+VRAM, multiple GPUs, or a high memory Mac.
+Very large models above that are mostly for servers.
+Speed is measured in tokens per second. Reading speed for people is roughly 5
+to 10 tokens per second, so anything above that feels usable for chat.
+
+IMAGE AND VIDEO LOCALLY
+Image models are smaller than big text models but need a GPU for good speed.
+Older Stable Diffusion versions run on cards with modest VRAM. Newer and
+larger models such as Flux want more VRAM, though quantized versions help.
+Video models are the most demanding.
+
+CLOUD GPU AS A MIDDLE OPTION
+If your computer is too weak, you can rent GPUs by the hour from cloud
+providers and run open models there. This keeps control over the model without
+buying hardware. Free notebook services such as Google Colab can be used for
+experiments within their limits.
+
+SECURITY TIPS
+Download models only from trusted sources. Prefer the safetensors format over
+older pickle based files, which can contain harmful code.
+If you expose a local model server to the internet, add authentication. By
+default keep it on localhost.
+
+ONE LINE TAKEAWAY
+Pick a model that fits your memory, use a 4 or 5 bit quantized version, start
+with Ollama or LM Studio, and upgrade VRAM if you want bigger, faster models.

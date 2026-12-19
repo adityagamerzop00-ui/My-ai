@@ -1,0 +1,106 @@
+HOW INVESTING WORKS
+
+WHY INVEST AT ALL
+Money kept idle loses value over time because of inflation.
+Inflation means prices rise, so the same amount buys less in the future.
+Investing means putting money into something that can grow faster than inflation.
+Every investment balances three things: return, risk, and liquidity.
+Return is how much it can grow.
+Risk is how much the value can go up and down, or be lost.
+Liquidity is how quickly you can turn it back into cash.
+No investment gives high return, zero risk, and instant liquidity all together.
+Anyone promising that is likely running a scam.
+
+FIXED DEPOSITS (FD)
+You give a bank a lump sum for a fixed period at a fixed interest rate.
+You know in advance exactly what you will get at maturity.
+Low risk, especially at large banks.
+Bank deposits in India are insured by DICGC up to a set limit per depositor per bank. Check the current limit on the DICGC website.
+Interest earned is taxable as per your income slab.
+Breaking an FD early usually means a small penalty.
+Recurring deposits (RD) work the same way, but you deposit a fixed amount every month.
+Good for: emergency funds, short-term goals, and money you cannot risk.
+
+STOCKS (SHARES)
+A share is a small piece of ownership in a company.
+If the company grows and earns more, the share price can rise and it may pay dividends.
+If the company does badly, the price can fall a lot, even to near zero.
+In India, shares trade on stock exchanges like NSE and BSE.
+You need a demat account and a trading account with a SEBI-registered broker.
+Stock prices move every day based on news, results, and market mood.
+Over long periods, a diversified basket of good companies has historically beaten FDs,
+but past performance never guarantees future results.
+Picking individual stocks well needs time, research, and emotional control.
+Most beginners do better with mutual funds or index funds.
+
+MUTUAL FUNDS
+A mutual fund pools money from many investors.
+A professional fund manager invests that money in stocks, bonds, or both.
+You own units of the fund. The price of one unit is called NAV (net asset value).
+Main types:
+Equity funds invest mainly in shares. Higher risk, higher long-term growth potential.
+Debt funds invest in bonds and fixed-income instruments. Lower risk, steadier returns.
+Hybrid funds mix both.
+ELSS funds are equity funds with a 3-year lock-in that offer a tax deduction under the old tax regime.
+Mutual funds in India are regulated by SEBI.
+Every fund charges a yearly fee called the expense ratio.
+Direct plans have lower expense ratios than regular plans because no distributor commission is paid.
+Over many years, that small difference adds up to a lot.
+
+INDEX FUNDS AND ETFS
+An index is a list of companies that represents a market, like the Nifty 50 or Sensex.
+An index fund simply buys all the companies in that index in the same proportion.
+There is no manager trying to pick winners, so costs are usually very low.
+You get the market's return, minus a small fee.
+ETFs (exchange traded funds) are similar but trade on the stock exchange like a share, so you need a demat account.
+For a beginner wanting long-term growth, a low-cost broad index fund is a simple, sensible starting point.
+
+SIP (SYSTEMATIC INVESTMENT PLAN)
+A SIP is not a product. It is a way of investing.
+You invest a fixed amount in a mutual fund automatically every month.
+Benefits:
+It builds discipline because it happens automatically.
+You buy more units when prices are low and fewer when prices are high. This is called rupee cost averaging.
+You do not need to guess the right time to invest.
+You can start with a small amount and increase it as income grows (step-up SIP).
+SIPs work best when continued for many years, including through market falls.
+Stopping a SIP when the market drops is one of the most common and costly mistakes.
+
+COMPOUNDING
+Compounding means earning returns on your earlier returns.
+In the early years growth looks slow. In later years it speeds up a lot.
+This is why starting early matters more than starting with a big amount.
+
+OTHER COMMON OPTIONS IN INDIA
+PPF (Public Provident Fund): government-backed, long lock-in of 15 years, tax benefits. Rate is set by the government and reviewed periodically.
+EPF: retirement savings for salaried employees, deducted from salary.
+NPS (National Pension System): long-term retirement product with market-linked returns.
+Gold: through gold ETFs or gold mutual funds, which avoid making charges and storage worries.
+
+MATCH THE INVESTMENT TO THE GOAL
+Under 1 year: savings account, FD, liquid fund.
+1 to 3 years: FD, RD, short-term debt funds.
+3 to 5 years: mix of debt and some equity, like hybrid funds.
+5 years or more: equity mutual funds and index funds through SIP.
+Money you need soon should not be in the stock market.
+
+RISKS AND MISTAKES TO AVOID
+Investing based on tips from WhatsApp, Telegram, or social media influencers.
+Trading futures and options without deep knowledge. SEBI studies have found most individual traders in this segment lose money.
+Chasing last year's top-performing fund.
+Panicking and selling during a crash.
+Investing money you will need in the next year or two.
+Buying insurance-cum-investment plans without comparing costs.
+Ignoring taxes on gains. Rules for capital gains differ for equity and debt and for short-term and long-term holding, and they change. Check current rules.
+
+HOW TO START
+Complete KYC with your PAN and Aadhaar.
+Build an emergency fund first.
+Choose a goal and time frame.
+Start a SIP in a low-cost index fund or diversified equity fund, direct plan.
+Review once or twice a year, not every day.
+
+NOTE
+This is general education, not investment advice.
+Returns are never guaranteed. Mutual fund investments are subject to market risks.
+For personal advice, consult a SEBI-registered investment adviser.

@@ -1,0 +1,91 @@
+AVOIDING SCAMS AND FRAUD ONLINE
+
+THE BASIC TRUTH
+Scammers do not usually hack you. They trick you into helping them.
+They create urgency, fear, greed, or trust so you act before thinking.
+The best protection is a simple habit: slow down and verify before you click, pay, or share.
+
+RED FLAGS IN ANY MESSAGE OR CALL
+Urgency: "Your account will be blocked in 2 hours."
+Fear: "A case has been registered against you."
+Too good to be true: "You have won a lottery," "Guaranteed double returns."
+Secrecy: "Do not tell anyone about this call."
+Requests for OTP, PIN, CVV, passwords, or remote access to your phone.
+Payment through gift cards, crypto, or to a personal account for an official matter.
+Links from unknown numbers or slightly misspelled websites.
+Pressure to install an app or an APK file from outside the official app store.
+
+NEVER SHARE THESE
+OTPs, UPI PIN, ATM PIN, CVV, card expiry with card number, net banking passwords, or Aadhaar OTP.
+No genuine bank, government office, courier company, or support team needs them over the phone.
+An OTP is your signature. Sharing it means approving the transaction.
+
+UPI SCAMS
+You never need to enter your UPI PIN to receive money. Entering it always means money is leaving your account.
+Be careful with "collect requests". Read the screen before approving.
+Scanning a QR code is usually for paying, not receiving.
+Fake "sent by mistake, please return" messages: check your actual bank balance in your bank app, not the SMS.
+Only use official apps downloaded from trusted app stores.
+
+COMMON SCAMS IN INDIA
+Digital arrest scam: callers pretend to be police, CBI, customs, or court officials, often on video calls with fake uniforms and offices.
+They claim your parcel or Aadhaar is linked to a crime and demand money to "clear" your name.
+Real agencies do not arrest people on video calls or ask for money transfers. Disconnect and report.
+KYC update scam: messages saying your bank or SIM KYC is expiring with a link. Banks ask you to visit the branch or use the official app.
+Electricity bill scam: messages saying power will be cut tonight unless you call a number.
+Courier and parcel scam: fake delivery messages asking for a small fee through a link.
+Job and task scam: offers to earn money by liking videos or rating hotels. They pay small amounts at first, then ask you to deposit money for bigger tasks and never return it.
+Investment and trading scam: WhatsApp or Telegram groups showing fake profits, fake trading apps, and "expert" tips. Withdrawals are blocked once you invest more.
+Loan app scam: illegal apps give small loans, charge huge fees, and harass you using your contacts and photos.
+Customer care scam: fake helpline numbers on search results or social media. Get support numbers only from the official website or app.
+Sextortion: a video call from a stranger is recorded and used for blackmail. Do not pay. Report immediately.
+Fake shopping sites and social media shops: very low prices, no real address, payment only upfront.
+SIM swap: fraudsters get a duplicate SIM to receive your OTPs. If your phone suddenly loses network for a long time, contact your operator immediately.
+
+PROTECT YOUR ACCOUNTS
+Use a strong, unique password for every important account. A password manager helps.
+Turn on two-factor authentication for email, banking, social media, and payment apps.
+Your email account is the master key to everything else. Protect it most.
+Keep your phone and apps updated.
+Do not install screen-sharing apps when someone on a call asks you to.
+Set daily transaction limits on UPI and cards, and turn off international or online card use when not needed.
+Turn on SMS and email alerts for every transaction.
+
+CHECK BEFORE YOU TRUST
+Verify a caller by hanging up and calling the official number yourself.
+Check website addresses letter by letter. Look for the official domain, not just a padlock.
+Search the company name with words like "scam" or "fraud" and read reviews.
+For investment advisers and platforms, check registration on the SEBI website.
+For lenders and loan apps, check that they are linked to an RBI-regulated bank or NBFC.
+Ask a trusted friend or family member before making any unusual payment.
+
+PROTECT FAMILY MEMBERS
+Elderly parents and young users are frequent targets.
+Teach them the rules: never share OTP or PIN, never pay to receive money, and always call you first if someone creates urgency.
+Agree on a family code word to confirm real emergencies, since voice cloning with AI is becoming a risk.
+
+IF YOU ARE SCAMMED, ACT FAST
+Speed matters. The sooner you report, the better the chance of stopping the money.
+Call the national cybercrime helpline 1930 immediately.
+File a complaint on the National Cyber Crime Reporting Portal: cybercrime.gov.in.
+Call your bank using the official number and ask them to block cards, UPI, and net banking.
+Change passwords for affected accounts and log out of all devices.
+Report fraud calls, SMS, and WhatsApp messages using the Chakshu facility on the Sanchar Saathi portal (sancharsaathi.gov.in).
+Use Sanchar Saathi to check how many mobile connections are registered in your name and report ones you do not recognise.
+Keep screenshots, transaction IDs, numbers, and links as evidence.
+Under RBI rules, reporting an unauthorised electronic transaction to your bank quickly can limit your liability. Delays can increase your loss.
+
+BEWARE OF RECOVERY SCAMS
+After you are scammed, others may contact you promising to recover your money for a fee.
+These are usually scams too. Only work through the police, cybercrime portal, and your bank.
+
+KEY TAKEAWAYS
+Slow down when you feel urgency, fear, or excitement.
+Never share OTP, PIN, CVV, or passwords.
+No PIN is needed to receive money.
+Verify through official numbers and websites.
+Use strong passwords and two-factor authentication.
+If something goes wrong, call 1930 and report on cybercrime.gov.in immediately.
+
+NOTE
+Helplines and portals were correct at the time of writing. Check official government sites for current details.

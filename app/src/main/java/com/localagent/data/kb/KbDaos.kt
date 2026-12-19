@@ -31,6 +31,9 @@ interface KnowledgeDao {
     @Query("SELECT k.* FROM knowledge k JOIN knowledge_fts ON k.id = knowledge_fts.rowid WHERE knowledge_fts MATCH :match AND k.deleted = 0 LIMIT :limit")
     suspend fun search(match: String, limit: Int): List<KnowledgeEntity>
     @Query("SELECT * FROM knowledge") suspend fun all(): List<KnowledgeEntity>
+    @Query("SELECT * FROM knowledge WHERE source = :source") suspend fun bySource(source: String): List<KnowledgeEntity>
+    @Query("SELECT * FROM knowledge WHERE source != :source") suspend fun exceptSource(source: String): List<KnowledgeEntity>
+    @Query("DELETE FROM knowledge WHERE uid = :uid") suspend fun deleteByUid(uid: String): Int
     @RawQuery suspend fun raw(q: SupportSQLiteQuery): List<KnowledgeEntity>
 }
 

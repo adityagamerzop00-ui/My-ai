@@ -32,6 +32,10 @@ Also done: FeatureStore (module toggles), FridayCore (singletons), Action.RunSki
 - Helper: /workspace/work/cilog.sh JOB_ID prints compile errors (needs github credentials).
 - Run 50457266150 (wip 3e51af8): 2 errors, fixed (Embedder `ushr` on UInt -> shr; ControlPlane fastPath smart cast).
 
-## Next steps
-1. Dispatch CI on friday-0.5.0-wip, fix errors until green.
-2. Squash onto main (3c619e1) as one commit, push, confirm green.
+- Run 50457602563 (wip 035fd05): green (unit tests + release APK).
+- 0.5.0 squashed onto main as one commit on top of 3c619e1.
+
+## Next steps (0.5.x)
+- Enforce speaker verification on voice "yes" (needs a short mic capture after STT releases the mic).
+- Wire FallbackChain into ActionExecutor; cloud engine choice (ProviderLlmEngine) in AgentService; PiiRedactor in FridayLog.
+- MiniLM embedder; default assets/manifests/*.json; unit tests for the new modules.

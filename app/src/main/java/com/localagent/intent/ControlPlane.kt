@@ -151,8 +151,9 @@ class ControlPlane(
             }
         }
         // 2b. Smart router: 0.5B intent parser -> deterministic dispatcher. Unknown / low confidence falls through.
-        if (pendingClarify == null && smartRouter != null) {
-            val hit = runCatching { smartRouter.route(texts[0]) }.getOrElse {
+        val sr = smartRouter
+        if (pendingClarify == null && sr != null) {
+            val hit = runCatching { sr.route(texts[0]) }.getOrElse {
                 if (it is kotlinx.coroutines.CancellationException) throw it
                 FridayLog.e("ROUTER", "smart router failed", it); null
             }

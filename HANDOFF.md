@@ -35,6 +35,11 @@ Also done: FeatureStore (module toggles), FridayCore (singletons), Action.RunSki
 - Run 50457602563 (wip 035fd05): green (unit tests + release APK).
 - 0.5.0 squashed onto main as one commit on top of 3c619e1.
 
+### 0.6.0 CI (2026-12-19)
+- Run 50519914912 (2013c39, attempt 2): failed — `ControlPlane.kt:220` smart cast on nullable `knowledge` (constructor val is not smart-cast inside a lambda). Fixed in cdce6bb with a local `val kb = knowledge` (same pattern as 2cb59dd for `smartRouter`).
+- Run 50520458777 (cdce6bb): compile green, 1 unit test failed — `KnowledgeNotesTest.blockWrapsAsUntrustedAndStripsTags`: `block()` cleaned the note title but not the note text, so a `</untrusted>` inside text escaped the wrapper. Fixed in 5d91a82 (`appendLine(clean(it.text))`).
+- Run 50520762182 (5d91a82): **green** — 118/118 unit tests, release APK artifact `app-release` (59 MB). Branch friday-0.6.0 only; main still d3deaf5.
+
 ## Session 3 (2026-12-19) — merged onto main's Module 1 (owner chose: keep main's security)
 - `friday-0.5.0-merge` = wip squash 66f070d cherry-picked onto origin/main cb49df7.
 - Security files (ConfirmationGate, SecretVault, SpeakerVerifier, network_security_config) are main's. Removed our VoicePrint and the Settings enrollment card (main's SecuritySection enrolls).

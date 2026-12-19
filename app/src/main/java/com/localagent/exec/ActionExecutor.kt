@@ -62,6 +62,7 @@ class ActionExecutor(
             }
             repo.finishTask(taskId, ok = true, step = steps.size - 1)
             FridayLog.i("EXEC", "task done, ${steps.size} step(s)")
+            com.localagent.skills.TeachMode.recordExecuted(steps)
             ControlPlane.Outcome(true, spokenResult)
         } catch (c: CancellationException) {
             FridayLog.w("EXEC", "task cancelled at step $i (barge-in)")

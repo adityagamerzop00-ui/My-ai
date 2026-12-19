@@ -25,6 +25,8 @@ class SettingsActivity : Activity() {
     private lateinit var store: SettingsStore
     private lateinit var ui: Ui
     private lateinit var meterText: TextView
+    private val features by lazy { com.localagent.settings.FeatureStore.get(this) }
+    private val verifier by lazy { com.localagent.security.SpeakerVerifier(this) }
     private var scope: CoroutineScope? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -106,11 +108,87 @@ class SettingsActivity : Activity() {
             addView(slider("Keep listening after a reply", 0, VoiceSettings.FOLLOW_UP_MAX, s.followUpSec,
                 { v -> if (v == 0) "Off" else "$v s" }) { v -> store.update { it.copy(followUpSec = v) } })
             addView(ui.text("Answer follow-ups without saying the wake word again.", 12f, dim = true))
+            addView(ui.divider())
+            addView(ui.text("Extra wake words (comma separated, up to 8)", 14f))
+            val extra = EditText(this@SettingsActivity).apply {
+                hint = "e.g. jarvis, computer"; setHintTextColor(p.textDim); setTextColor(p.text); isSingleLine = true
+                setText(s.wakeWords.filter { it != s.wakeWord }.joinToString(", "))
+            }
+            addView(extra)
+            addView(ui.pill("Save wake words", filled = false) {
+                val words = extra.text.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                val bad = words.filterNot { WakeWord.isValid(it) }
+                if (bad.isNotEmpty()) extra.error = "Not valid: ${bad.joinToString()}"
+                else { store.update { it.copy(wakeWords = listOf(it.wakeWord) + words.map { w -> WakeWord.normalize(w) }) }; toast("Wake words saved") }
+            })
+        })
+
+        // Security & voice enrollment
+        col.addView(ui.card().apply {
+            addView(ui.sectionTitle("Voice enrollment"))
+            val state = ui.text(if (verifier.enrolled) "Your voice is enrolled." else "Not enrolled.", 13f, dim = true)
+            addView(state)
+            addView(ui.pill("Enroll my voice (3 × 3 s)", filled = false) { enroll(state) })
+            addView(ui.pill("Clear voiceprint", filled = false) { verifier.clear(); state.text = "Not enrolled." })
+            addView(ui.text("Experimental: stored encrypted on this phone. Not yet used to block voice approvals.", 12f, dim = true))
+        })
+
+        // Memory & automation
+        col.addView(ui.card().apply {
+            addView(ui.sectionTitle("Memory & automation"))
+            val f = features.current
+            addView(toggle("Remember conversations", f.memory) { on -> features.update { it.copy(memory = on) }; reschedule() })
+            addView(toggle("Habit suggestions", f.habitSuggestions) { on -> features.update { it.copy(habitSuggestions = on) }; reschedule() })
+            addView(toggle("Fast-path routing", f.fastPath) { on -> features.update { it.copy(fastPath = on) } })
+            addView(toggle("Workflows (experimental, restart Friday)", f.workflows) { on -> features.update { it.copy(workflows = on) } })
+        })
+
+        // Backup
+        col.addView(ui.card().apply {
+            addView(ui.sectionTitle("Backup"))
+            addView(ui.text("Encrypted with this phone's key. Saved to Downloads/Friday_Backups.", 12f, dim = true))
+            addView(ui.pill("Backup now", filled = false) {
+                MainScope().launch {
+                    val r = runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { FridayCore.get(this@SettingsActivity).backupNow() } }
+                    toast(r.getOrElse { "Backup failed: ${it.message}" })
+                }
+            })
+            addView(ui.pill("Restore from file…", filled = false) {
+                startActivityForResult(android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT)
+                    .addCategory(android.content.Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_RESTORE)
+            })
+            addView(toggle("Daily automatic backup", features.current.autoBackup) { on ->
+                features.update { it.copy(autoBackup = on) }; com.localagent.sync.SyncWorker.schedule(this@SettingsActivity, on) })
+        })
+
+        // Providers
+        col.addView(ui.card().apply {
+            addView(ui.sectionTitle("Provider API keys"))
+            val names = ui.text(keyList(), 12f, dim = true)
+            addView(names)
+            val keyName = EditText(this@SettingsActivity).apply { hint = "Name (e.g. openai)"; setHintTextColor(p.textDim); setTextColor(p.text); isSingleLine = true }
+            val keyValue = EditText(this@SettingsActivity).apply {
+                hint = "API key"; setHintTextColor(p.textDim); setTextColor(p.text); isSingleLine = true
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            }
+            addView(keyName); addView(keyValue)
+            addView(ui.pill("Save key", filled = false) {
+                val n = keyName.text.toString().trim().lowercase()
+                val v = keyValue.text.toString().trim()
+                if (n.isEmpty() || n.startsWith("_") || v.isEmpty()) toast("Enter a name and a key")
+                else { com.localagent.security.SecretVault.get(this@SettingsActivity).put(n, v); keyValue.setText(""); names.text = keyList(); toast("Saved \"$n\"") }
+            })
+            addView(toggle("Allow LAN endpoints (e.g. Ollama on a PC)", features.current.allowLan) { on -> features.update { it.copy(allowLan = on) } })
         })
 
         // Voice
         col.addView(ui.card().apply {
             addView(ui.sectionTitle("Voice"))
+            addView(ui.pill("Test voice", filled = true) { testVoice() })
+            addView(ui.text("Speaks a sample and logs which output it used (see Logs, tag TTS).", 12f, dim = true))
+            addView(ui.divider())
+            addView(toggle("Barge-in (talk over Friday to interrupt)", features.current.bargeIn) { on -> features.update { it.copy(bargeIn = on) } })
+            addView(ui.divider())
             addView(slider("Speaking speed", (VoiceSettings.SPEED_MIN * 10).roundToInt(), (VoiceSettings.SPEED_MAX * 10).roundToInt(),
                 (s.ttsSpeed * 10).roundToInt(), { v -> "%.1f×".format(v / 10f) }) { v -> store.update { it.copy(ttsSpeed = v / 10f) } })
         })
@@ -186,6 +264,69 @@ class SettingsActivity : Activity() {
             addView(bar)
         }
     }
+
+    private fun keyList(): String = com.localagent.security.SecretVault.get(this).names()
+        .let { if (it.isEmpty()) "No keys saved." else "Saved: " + it.joinToString() }
+
+    private fun reschedule() = runCatching {
+        com.localagent.memory.MemoryScheduler.apply(this, features.current.memory, features.current.habitSuggestions)
+    }
+
+    private fun testVoice() {
+        val sample = "Hi, I'm Friday. This is how I sound."
+        val t = VoiceStatus.tts
+        if (t != null) {
+            com.localagent.log.FridayLog.i("TTS", "test voice requested (piper)")
+            t.speak(sample) {
+                val route = t.lastRoute
+                com.localagent.log.FridayLog.i("TTS", "test voice route: $route")
+                runOnUiThread { toast("Voice route: $route") }
+            }
+        } else {
+            com.localagent.log.FridayLog.i("TTS", "test voice requested, service off: using system TTS")
+            val sys = com.localagent.voice.SystemTts(this, android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            sys.speak(sample, null) {
+                com.localagent.log.FridayLog.i("TTS", "test voice route: system TTS (service not running)")
+                runOnUiThread { toast("Voice route: system TTS (Friday not running)") }
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ sys.release() }, 500)
+            }
+        }
+    }
+
+    private fun enroll(state: TextView) {
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            toast("Microphone permission needed"); return
+        }
+        state.text = "Recording… say a sentence three times when prompted (stop Friday first for best results)."
+        Thread {
+            val samples = (1..3).map { i ->
+                runOnUiThread { state.text = "Sample $i of 3: speak now…" }
+                verifier.record(3000)
+            }
+            val n = verifier.enroll(samples)
+            runOnUiThread { state.text = if (n > 0) "Enrolled from $n sample(s)." else "Couldn't hear enough speech. Try again." }
+        }.start()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (requestCode != REQ_RESTORE || resultCode != RESULT_OK || uri == null) return
+        MainScope().launch {
+            val r = runCatching {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("can't read file")
+                    FridayCore.get(this@SettingsActivity).restore(bytes)
+                }
+            }
+            toast(r.fold({ "Restored: $it" }, { "Restore failed: ${it.message}" }))
+        }
+    }
+
+    private companion object { const val REQ_RESTORE = 41 }
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
 }

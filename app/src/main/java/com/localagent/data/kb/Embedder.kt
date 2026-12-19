@@ -33,7 +33,7 @@ class HashingEmbedder(override val dim: Int = 384) : Embedder {
 
     private fun add(v: FloatArray, feature: String, w: Float) {
         val h = fnv1a(feature)
-        val idx = ((h ushr 1) % dim.toUInt()).toInt()
+        val idx = (h.shr(1) % dim.toUInt()).toInt()
         v[idx] += if ((h and 1u) == 0u) w else -w
     }
 

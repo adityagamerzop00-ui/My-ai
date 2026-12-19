@@ -20,12 +20,18 @@ Local compile check: /tmp/tools (aarch64 JDK 17, SDK platform 34, aapt2 override
 
 Also done: FeatureStore (module toggles), FridayCore (singletons), Action.RunSkill, build.gradle (0.5.0 / 10, security-crypto 1.1.0-alpha06, work-runtime-ktx 2.9.1).
 
-## Left
-- Wiring listed above, SettingsActivity sections, MainActivity confirm buttons, manifest (REQUEST_DELETE_PACKAGES, WRITE_EXTERNAL_STORAGE maxSdk 28, network security config for LAN http), unit tests, CHANGELOG 0.5.0, README.
+## Session 2 (2026-12-19) — wiring done
+- AgentService: FastPathRouter (stage 1) + SkillExecutor + WorkflowEngine (runs nodes only if Features.workflows) wired into ControlPlane; MemorySink records turns (WorkingMemory + episodic MemoryStore); onExecuted -> HabitScheduler; MemoryScheduler + SyncWorker scheduled; ManifestWatcher only when workflows toggle on; ConfirmationGate.announcer -> loop.announce; VoiceStatus.tts exposed; barge-in from Features.
+- ActionExecutor -> TeachMode.recordExecuted; AgentAccessibilityService -> TeachMode (app switch/click/text) + TreeWatcher.
+- Settings: Test voice (logs TTS route), barge-in, extra wake words, voice enrollment, memory/fast-path/workflow toggles, Backup now / Restore (SAF), auto-backup, provider API keys -> vault, LAN toggle. MainActivity: Yes/No confirm row.
+- Manifest + network_security_config.xml + a11y event types. PiperTts.drain fixed. SystemTts waits up to 2.5 s for init.
+- CHANGELOG 0.5.0 written with the "Not implemented / simplified" list.
+- Not wired (listed in changelog): voiceCheck/speaker verification, FallbackChain in executor, cloud engine choice, PiiRedactor in FridayLog.
 
-## Known compile issues
-- None confirmed yet (first local compile pending).
+## CI
+- Helper: /workspace/work/cilog.sh JOB_ID prints compile errors (needs github credentials).
+- Run 50457266150 (wip 3e51af8): 2 errors, fixed (Embedder `ushr` on UInt -> shr; ControlPlane fastPath smart cast).
 
 ## Next steps
-1. Finish wiring, compile locally, fix.
-2. Squash to one commit on main, push, watch Actions run, fix until green.
+1. Dispatch CI on friday-0.5.0-wip, fix errors until green.
+2. Squash onto main (3c619e1) as one commit, push, confirm green.

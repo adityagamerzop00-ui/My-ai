@@ -70,7 +70,7 @@ class ControlPlane(
         //    Stage 1 (skills, memory, teach mode, deletes) runs before the rules so "start teaching" isn't "open teaching".
         if (pendingClarify == null && fastPath != null) {
             for (t in texts.take(2)) {
-                val hit = runCatching { fastPath.route(t, lang) }.getOrElse {
+                val hit = runCatching { fastPath!!.route(t, lang) }.getOrElse {
                     if (it is kotlinx.coroutines.CancellationException) throw it
                     FridayLog.e("ROUTE", "stage1 failed", it); null
                 } ?: continue

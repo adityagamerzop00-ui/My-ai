@@ -220,7 +220,8 @@ class PiperTts(context: Context, assets: AssetManager, voices: Map<SpeechLanguag
             if (w.stalled(t)) return false
             Thread.sleep(20)
         }
-        return w.advanced || w.stalled(t).not() && t.playbackHeadPosition != 0
+        if (gen != generation.get()) return true          // interrupted (barge-in / new reply), not a stall
+        return w.advanced || t.playbackHeadPosition != 0   // false = the head never left 0
     }
 
     private fun splitSentences(s: String) =

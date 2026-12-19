@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.0 — Skills, memory, security, backups (versionCode 10)
+- **Routing:** stage-1 fast path (teach mode, remember/recall/forget, skill triggers, delete/uninstall with disambiguation, workflows) runs before the rules and the LLM. Toggle: Settings › Memory & automation › Fast-path routing.
+- **Skills:** "start teaching" records your taps, typing and app switches through the accessibility service plus Friday's own successful steps; "save skill as <name>" stores it; saying the name runs it through the normal executor (destructive steps ask first).
+- **Memory:** every turn goes to working memory and (when on) to an encrypted-at-rest local store as an episodic memory; habits are counted per hour. WorkManager jobs: consolidation every 6 h, habit suggestions hourly (off by default), daily backup (off by default).
+- **Security:** confirmation gate for delete / uninstall / send / call / cancel with on-screen Yes / No buttons and voice yes/no; secret vault (EncryptedSharedPreferences) for provider API keys; URL guard; voice enrollment (MFCC voiceprint).
+- **Voice:** extra wake words, barge-in toggle, "Test voice" button (speaks a sample and logs the TTS route), system TTS now waits briefly for its engine instead of dropping the first reply, cleaner AudioTrack drain check.
+- **Accessibility:** also listens to view clicks / text changes / focus / scroll (teach mode) and re-hashes the screen on content changes (tree watcher).
+- **Backup:** Backup now / Restore from file in Settings; AES-GCM encrypted, HLC last-writer-wins merge.
+- **Manifest:** REQUEST_DELETE_PACKAGES, storage permission for Android 8–9 (maxSdkVersion 28), network security config (HTTPS everywhere; cleartext only for localhost, 10.0.2.2 and LAN host names such as *.local / *.lan / *.home.arpa).
+
+### Not implemented / simplified
+- Embeddings use a hashed bag-of-n-grams embedder (384-d), not MiniLM.
+- Voice enrollment is stored but **not enforced**: there is no true liveness check, and the speech recognizer owns the mic, so a voice "yes" is not speaker-verified yet.
+- Google Drive backup is experimental and needs your own OAuth client; local backups go to Downloads/Friday_Backups.
+- Workflow engine and manifest hot reload are off by default (Settings › Workflows, experimental; restart Friday after turning on). Workflow nodes that need confirmation are skipped in the background.
+- Cloud providers: API keys can be saved, but Friday still uses the on-device model (or simple commands); choosing a cloud engine is not wired yet. FallbackChain (system API → deep link → macro → accessibility) is written but not wired into the executor.
+- PII redaction is not yet applied to the app log.
+- LAN http to raw IPs (e.g. 192.168.1.10) is blocked by Android's config: use a .local host name or https.
+
 ## 0.4.5 — TTS silent while "speaking" fixed
 - Root cause: Google's speech recognizer mutes the media stream on many phones (to hide its beeps) and doesn't always unmute it, so Piper audio played into a muted stream. TTS now unmutes STREAM_MUSIC before every reply.
 - Any Piper error (model, AudioTrack, generate) is caught and logged; previously an exception before playback left Friday stuck in "speaking" with no audio.

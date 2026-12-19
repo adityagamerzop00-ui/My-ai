@@ -16,7 +16,8 @@ data class Features(
     val memory: Boolean = true,              // memory: keep conversation memories and consolidate them
     val habitSuggestions: Boolean = false,   // memory: time-of-day suggestions as notifications
     val autoBackup: Boolean = false,         // sync: daily encrypted backup
-    val cloudLlm: Boolean = false,           // providers: use a configured cloud provider when no local model
+    val cloudLlm: Boolean = false,
+    val workflows: Boolean = false,          // workflow engine + manifest hot reload (experimental, off by default)           // providers: use a configured cloud provider when no local model
     val driveAccount: String = ""            // sync: Google account for Drive appDataFolder upload (experimental)
 ) {
     fun sanitized() = copy(speakerThreshold = speakerThreshold.coerceIn(0.5f, 0.99f))
@@ -36,6 +37,7 @@ class FeatureStore private constructor(ctx: Context) {
             .putBoolean("barge_in", f.bargeIn).putBoolean("fast_path", f.fastPath)
             .putBoolean("memory", f.memory).putBoolean("habit_suggestions", f.habitSuggestions)
             .putBoolean("auto_backup", f.autoBackup).putBoolean("cloud_llm", f.cloudLlm)
+            .putBoolean("workflows", f.workflows)
             .putString("drive_account", f.driveAccount)
             .apply()
         _flow.value = f
@@ -54,6 +56,7 @@ class FeatureStore private constructor(ctx: Context) {
             habitSuggestions = prefs.getBoolean("habit_suggestions", d.habitSuggestions),
             autoBackup = prefs.getBoolean("auto_backup", d.autoBackup),
             cloudLlm = prefs.getBoolean("cloud_llm", d.cloudLlm),
+            workflows = prefs.getBoolean("workflows", d.workflows),
             driveAccount = prefs.getString("drive_account", d.driveAccount) ?: ""
         ).sanitized()
     }

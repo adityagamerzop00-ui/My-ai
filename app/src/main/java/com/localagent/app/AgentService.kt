@@ -24,6 +24,12 @@ import com.localagent.research.PiiScrubber
 import com.localagent.research.ResearchService
 import com.localagent.settings.SettingsStore
 import com.localagent.voice.*
+import com.localagent.memory.MemoryScheduler
+import com.localagent.routing.FastPathRouter
+import com.localagent.skills.SkillExecutor
+import com.localagent.sync.SyncWorker
+import com.localagent.workflow.ManifestWatcher
+import com.localagent.workflow.WorkflowEngine
 import android.app.PendingIntent
 import com.localagent.R
 import kotlinx.coroutines.*
@@ -78,13 +84,35 @@ class AgentService : Service() {
         val executor = ActionExecutor(this, repo, research::research, runHabit = { false })
         executor.reconcileAfterRestart()
 
+        // 0.5 modules: stage-1 router, skills, memory, habits, workflows (off unless toggled on).
+        val core = FridayCore.get(this)
+        val features = core.features
+        val validator = Validator(apps, contacts, habits, prefs = { key -> repo.pref("global", key) })
+        val skillExec = SkillExecutor(this, validator, executor)
+        val workflows = WorkflowEngine(core.workflows, scope, runNode = { node ->
+            if (!features.current.workflows) { FridayLog.w("FLOW", "workflows are off in Settings"); false }
+            else runWorkflowNode(node, core, validator, skillExec, executor)
+        })
+        val router = FastPathRouter(this, core.skills, skillExec,
+            memory = { if (features.current.memory) core.memory else null },
+            workflows = workflows, embedder = core.embedder,
+            installedApps = { apps.pairs() }, hlc = { core.hlc.nowString() },
+            enabled = { features.current.fastPath })
+        if (features.current.workflows) startManifestWatcher(core, workflows)
+        scheduleWorkers(features.current)
+        scope.launch { runCatching { core.syncKnowledge() }.onFailure { FridayLog.w("DATA", "knowledge sync failed: ${it.message}") } }
+
         val llm: LlmEngine =
             if (ModelStore.isReady(this) && LlamaEngine.cpuSupported()) LlamaEngine(ModelStore.file(this)) else StubLlmEngine()
         val control = ControlPlane(
             llm = llm,
             llmTimeoutMs = 10_000,
-            validator = Validator(apps, contacts, habits, prefs = { key -> repo.pref("global", key) }),
+            validator = validator,
             executor = executor,
+            fastPath = router,
+            onExecuted = { action, ok ->
+                if (ok && features.current.memory) core.habits.record(action::class.simpleName ?: "action", action.toString().take(60))
+            },
             context = {
                 PromptBuilder.Ctx(transcripts = emptyList(),
                     foregroundApp = AgentAccessibilityService.foreground.value.ifEmpty { null },
@@ -114,9 +142,13 @@ class AgentService : Service() {
                 entities = apps.labels().associateWith { 0.5f } + contacts.names(200).associateWith { 0.7f },
                 foregroundApp = AgentAccessibilityService.foreground.value.ifEmpty { null })
         }
-        val l = GoogleVoiceLoop(this, reranker, tts!!, ctxProvider, control, settings = { settings.current }, scope = scope)
+        val sink = MemorySink(control, core)
+        val l = GoogleVoiceLoop(this, reranker, tts!!, ctxProvider, sink, settings = { settings.current }, scope = scope,
+            bargeIn = { features.current.bargeIn })
         loop = l
         VoiceStatus.loop = l
+        VoiceStatus.tts = tts
+        com.localagent.security.ConfirmationGate.announcer = { text -> l.announce(text) }
         // Mirror the loop into the UI and apply setting changes live.
         scope.launch { l.state.collect { VoiceStatus.mode.value = VoiceStatus.from(it) } }
         scope.launch { l.partial.collect { VoiceStatus.partial.value = it } }
@@ -126,6 +158,37 @@ class AgentService : Service() {
         FridayLog.i("APP", "voice engine started (llm=${if (llm is LlamaEngine) "llama" else "stub"})")
         if (llm !is LlamaEngine) VoiceStatus.message.value = "Simple commands only until the AI brain is downloaded."
     }
+
+    /** Runs one workflow node: a saved skill by id, or a tool call through the validator + planner. */
+    private suspend fun runWorkflowNode(node: com.localagent.workflow.WfNode, core: FridayCore, validator: Validator,
+                                        skillExec: SkillExecutor, executor: ActionExecutor): Boolean {
+        node.skill?.let { id ->
+            val sk = core.skills.byId(id) ?: return false
+            return skillExec.run(sk, node.params, "workflow ${node.id}", approved = false) is SkillExecutor.Result.Done
+        }
+        val tool = node.tool ?: return false
+        val action = validator.toAction(Validator.Raw(0, tool, node.params))
+        val steps = Planner.plan(action)
+        if (steps.isEmpty()) return action !is Action.Unsupported && action !is Action.Clarify
+        if (com.localagent.security.ConfirmationGate.classify(action) != null || action.risk == Risk.CONFIRM) {
+            FridayLog.w("FLOW", "node ${node.id} needs confirmation, skipped in background"); return false
+        }
+        return executor.run(Decision(action, "workflow ${node.id}", Decision.Source.RULE, 0), steps).ok
+    }
+
+    private var watcher: ManifestWatcher? = null
+    private fun startManifestWatcher(core: FridayCore, engine: WorkflowEngine) {
+        val dirs = listOf(core.manifests.root)
+        watcher = ManifestWatcher(dirs) { name ->
+            FridayLog.i("FLOW", "manifest changed: $name")
+            scope.launch { core.skills.reload(); runCatching { engine.onManifestsChanged() } }
+        }.also { it.start() }
+    }
+
+    private fun scheduleWorkers(f: com.localagent.settings.Features) = runCatching {
+        MemoryScheduler.apply(this, f.memory, f.habitSuggestions)
+        SyncWorker.schedule(this, f.autoBackup)
+    }.onFailure { FridayLog.w("APP", "worker scheduling failed: ${it.message}") }
 
     private fun readyText(hasLlm: Boolean): String {
         val s = SettingsStore.get(this).current
@@ -169,7 +232,8 @@ class AgentService : Service() {
 
     override fun onDestroy() {
         FridayLog.i("APP", "service stopped")
-        llmRef?.unload(); loop?.stop(); tts?.release(); scope.cancel()
+        com.localagent.security.ConfirmationGate.announcer = null
+        watcher?.stop(); llmRef?.unload(); loop?.stop(); tts?.release(); scope.cancel()
         VoiceStatus.reset()
         super.onDestroy()
     }
@@ -185,6 +249,20 @@ class AgentService : Service() {
             .setContentTitle(getString(R.string.app_name)).setContentText(text)
             .setSmallIcon(R.drawable.ic_stat_friday).setContentIntent(open)
             .setOngoing(true).setOnlyAlertOnce(true).build()
+    }
+
+    /** Records each turn in working memory and, when memory is on, as an episodic memory. */
+    private class MemorySink(private val inner: IntentSink, private val core: FridayCore) : IntentSink {
+        override suspend fun handle(candidates: List<ContextReranker.Candidate>, language: SpeechLanguage): String? {
+            val reply = inner.handle(candidates, language)
+            val heard = candidates.firstOrNull()?.text ?: return reply
+            core.working.add(com.localagent.memory.WorkingMemory.Turn(heard, reply, System.currentTimeMillis(), language.name))
+            if (core.features.current.memory && heard.length >= 3) runCatching {
+                core.memory.remember("User: $heard" + (reply?.let { " / Friday: $it" } ?: ""),
+                    com.localagent.data.kb.MemoryKind.EPISODIC, source = "turn", importance = 0.3f)
+            }.onFailure { if (it is CancellationException) throw it; FridayLog.w("MEM", "turn not saved: ${it.message}") }
+            return reply
+        }
     }
 
     private companion object { const val NOTIF_ID = 1; const val CHANNEL = "agent" }

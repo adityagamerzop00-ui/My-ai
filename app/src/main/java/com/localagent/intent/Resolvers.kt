@@ -22,6 +22,7 @@ class PackageAppResolver(private val pm: PackageManager, private val similarity:
 
     /** Labels for Module B's hotwords and re-ranker context. */
     fun labels(): List<String> = index.map { it.first }
+    fun pairs(): List<Pair<String, String>> = index
 
     override fun resolve(spoken: String): Pair<String, String>? {
         if (index.isEmpty()) reindex()

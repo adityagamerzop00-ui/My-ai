@@ -2,6 +2,7 @@ package com.localagent.intent
 
 import com.localagent.log.FridayLog
 import com.localagent.security.ConfirmationGate
+import com.localagent.security.ConfirmPrompt
 import com.localagent.voice.ContextReranker
 import com.localagent.voice.IntentSink
 import com.localagent.voice.Phrases
@@ -22,7 +23,11 @@ class ControlPlane(
     private val context: suspend () -> PromptBuilder.Ctx,   // foreground app, time, prefs (Module A)
     private val log: suspend (Decision) -> Unit = {},
     private val llmTimeoutMs: Long = 6000,
-    private val security: Security? = null
+    private val security: Security? = null,
+    /** Stage-1 router (skills, memory, teach mode, deterministic deletes); null = rules + LLM only. */
+    private val fastPath: FastPath? = null,
+    /** Called after each executed device action (habit counting). */
+    private val onExecuted: suspend (Action, Boolean) -> Unit = { _, _ -> }
 ) : IntentSink {
 
     /**
@@ -94,6 +99,25 @@ class ControlPlane(
                 null -> route(texts, t0)          // they moved on: treat it as a new command
             }
         }
+
+        // 1b. A yes/no for a destructive action waiting in the confirmation gate (voice path; the UI has buttons).
+        ConfirmPrompt.current()?.let { _ ->
+            val answer = yesNo(texts[0])
+            FridayLog.i("ROUTE", "confirmation answer \"${texts[0]}\" -> ${answer ?: "new command"}")
+            return when (answer) {
+                true -> {
+                    val sec = security
+                    if (sec != null && sec.voiceMatchRequired() && audio == null) {
+                        // No audio from this engine: the on-screen Yes is the second factor.
+                        Phrases.tapToConfirm(lang)
+                    } else if (sec != null && sec.voiceMatchRequired() && !sec.verify(audio!!)) {
+                        ConfirmPrompt.cancel("voice check failed"); Phrases.voiceMismatch(lang)
+                    } else ConfirmPrompt.approve("voice")?.let { Phrases.localize(lang, it) }
+                }
+                false -> { ConfirmPrompt.cancel("voice"); Phrases.cancelled(lang) }
+                null -> { ConfirmPrompt.cancel("new command"); route(texts, t0) }
+            }
+        }
         return route(texts, t0)
     }
 
@@ -107,7 +131,23 @@ class ControlPlane(
     }
 
     private suspend fun route(texts: List<String>, t0: Long): String? {
-        // 2. Fast path, only when there's no open clarification (that needs the model's context).
+        // 2. Fast paths, only when there's no open clarification (that needs the model's context).
+        //    Stage 1 (skills, memory, teach mode, deletes) runs before the rules so "start teaching" isn't "open teaching".
+        if (pendingClarify == null && fastPath != null) {
+            for (t in texts.take(2)) {
+                val hit = runCatching { fastPath!!.route(t, lang) }.getOrElse {
+                    if (it is kotlinx.coroutines.CancellationException) throw it
+                    FridayLog.e("ROUTE", "stage1 failed", it); null
+                } ?: continue
+                when (hit) {
+                    is FastResult.Reply -> { FridayLog.i("DECIDE", "STAGE1 in ${ms(t0)} ms on \"$t\""); return hit.text }
+                    is FastResult.Tool -> {
+                        FridayLog.i("RULE", "stage1 ${hit.why}: ${hit.tool} ${hit.args}")
+                        return decide(validator.toAction(Validator.Raw(0, hit.tool, hit.args)), t, Decision.Source.RULE, t0)
+                    }
+                }
+            }
+        }
         if (pendingClarify == null) {
             for (t in texts) rules.route(t)?.let { hit ->
                 FridayLog.i("RULE", "hit on \"$t\": ${hit.tool} ${hit.args}")
@@ -158,6 +198,7 @@ class ControlPlane(
         FridayLog.i("EXEC", "plan: ${steps.size} step(s) ${steps.joinToString { it.kind.name }}")
         val tRun = System.currentTimeMillis()
         val outcome = executor.run(d, steps)
+        runCatching { onExecuted(action, outcome.ok) }.onFailure { FridayLog.w("EXEC", "onExecuted hook failed: ${it.message}") }
         FridayLog.i("EXEC", "outcome ok=${outcome.ok} in ${System.currentTimeMillis() - tRun} ms${outcome.say?.let { ", say \"$it\"" } ?: ""}")
         return outcome.say?.let { Phrases.localize(lang, it) } ?: if (outcome.ok) doneLine(action) else Phrases.failed(lang)
     }

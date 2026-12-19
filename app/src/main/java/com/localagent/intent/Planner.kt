@@ -36,7 +36,7 @@ object Planner {
             expect = Expectation("com.google.android.apps.maps")))
         is Action.WebSearch -> listOf(Step(Step.Kind.INTERNAL, mapOf("op" to "research", "query" to a.query), null))
         is Action.RunHabit -> listOf(Step(Step.Kind.INTERNAL, mapOf("op" to "run_habit", "id" to a.habitId), null))
-        is Action.Reply, is Action.Clarify, is Action.Unsupported -> emptyList()
+        is Action.Reply, is Action.Clarify, is Action.Unsupported, is Action.RunSkill -> emptyList()
     }
 
     private fun intent(action: String, vararg extras: Pair<String, Any?>, expect: Expectation?) =

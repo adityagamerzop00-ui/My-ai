@@ -30,6 +30,7 @@ class SettingsStore private constructor(ctx: Context) {
             .putInt(K_SILENCE, s.silenceTimeoutMs)
             .putBoolean(K_WAKE_ON, s.wakeWordEnabled)
             .putString(K_WAKE, s.wakeWord)
+            .putString(K_WAKE_LIST, s.wakeWords.joinToString("|"))
             .putInt(K_FOLLOW, s.followUpSec)
             .putFloat(K_SPEED, s.ttsSpeed)
             .putString(K_PALETTE, s.palette)
@@ -46,6 +47,8 @@ class SettingsStore private constructor(ctx: Context) {
             silenceTimeoutMs = prefs.getInt(K_SILENCE, d.silenceTimeoutMs),
             wakeWordEnabled = prefs.getBoolean(K_WAKE_ON, d.wakeWordEnabled),
             wakeWord = prefs.getString(K_WAKE, d.wakeWord) ?: d.wakeWord,
+            wakeWords = prefs.getString(K_WAKE_LIST, null)?.split('|')?.filter { it.isNotBlank() }
+                ?: listOf(prefs.getString(K_WAKE, d.wakeWord) ?: d.wakeWord),
             followUpSec = prefs.getInt(K_FOLLOW, d.followUpSec),
             ttsSpeed = prefs.getFloat(K_SPEED, d.ttsSpeed),
             palette = prefs.getString(K_PALETTE, d.palette) ?: d.palette,
@@ -58,6 +61,7 @@ class SettingsStore private constructor(ctx: Context) {
         private const val K_SILENCE = "silence_timeout_ms"; private const val K_WAKE_ON = "wake_word_enabled"
         private const val K_WAKE = "wake_word"; private const val K_FOLLOW = "follow_up_sec"
         private const val K_SPEED = "tts_speed"; private const val K_PALETTE = "palette"; private const val K_HAPTICS = "haptics"
+        private const val K_WAKE_LIST = "wake_words"
 
         @Volatile private var instance: SettingsStore? = null
         fun get(ctx: Context): SettingsStore = instance ?: synchronized(this) { instance ?: SettingsStore(ctx).also { instance = it } }

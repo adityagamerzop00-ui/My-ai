@@ -14,6 +14,8 @@ object VoiceStatus {
     val meter = MutableStateFlow(VoiceEngine.Meter(-90f, -60f, 0.5f, false))
     /** The running loop, so Settings can ask it to re-measure the room. */
     @Volatile var loop: VoiceEngine? = null
+    /** The service's TTS, so Settings can run "Test voice" through the same route replies use. */
+    @Volatile var tts: com.localagent.voice.PiperTts? = null
 
     val modeFlow: StateFlow<Mode> get() = mode
 
@@ -24,5 +26,5 @@ object VoiceStatus {
         VoiceEngine.State.SPEAKING -> Mode.SPEAKING
     }
 
-    fun reset() { mode.value = Mode.OFF; partial.value = ""; message.value = ""; loop = null }
+    fun reset() { mode.value = Mode.OFF; partial.value = ""; message.value = ""; loop = null; tts = null }
 }

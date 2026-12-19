@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.5.0 — Module 1: Security, Keystore vault and voice check
+## 0.5.0 — Security module, skills, memory, backups (versionCode 11)
+
+### Security (Module 1)
 - **Hardware keys**: an AES-256-GCM key in the Android Keystore, generated in StrongBox when the phone has it, otherwise the TEE (Settings › Security shows which). A second Keystore key (HMAC-SHA256) is ready for signing skills.
 - **Vault**: `SecretVault` keeps API keys and tokens in EncryptedSharedPreferences under a Keystore master key. Values are never logged.
 - **Encrypted database**: Room now runs on SQLCipher. The passphrase is random and stored only wrapped by the Keystore key. On the first start after the update the existing plaintext `agent.db` is exported to an encrypted copy, verified (same tables and schema version) and swapped in; the plaintext file is deleted only after that. If anything fails, Friday keeps the plaintext database and Settings shows "fallback".
@@ -8,6 +10,22 @@
 - **Confirmation gate**: calls, messages, payments, deleting, uninstalling, clearing data and resets need confirmation; with a voiceprint they need the challenge phrase plus a voice match, or a tap on Friday's notification in Google speech mode (which gives Friday no audio). The executor itself refuses unconfirmed sensitive actions.
 - **Network guardrails**: every request goes through an SSRF guard that blocks private, loopback, link-local (including 169.254.169.254), CGNAT and other non-public addresses after DNS, so rebinding can't sneak through. LAN access is off unless the user opts in and lists the hosts; plain http works only for those hosts. A network security config bans cleartext elsewhere and trusts only system CAs.
 - **PII redaction** now applies to every log line (phone, email, Aadhaar/PAN/IFSC, cards, UPI, IPs, contact names) and to outgoing query strings as a last check.
+
+### Skills, routing, memory, backups
+- **Routing:** stage-1 fast path (teach mode, remember/recall/forget, skill triggers, delete/uninstall with disambiguation, workflows) runs before the rules and the LLM. Toggle: Settings › Memory & automation › Fast-path routing.
+- **Skills:** "start teaching" records your taps, typing and app switches through the accessibility service plus Friday's own successful steps; "save skill as <name>" stores it; saying the name runs it through the normal executor (destructive steps ask first).
+- **Memory:** every turn goes to working memory and (when on) to an encrypted-at-rest local store as an episodic memory; habits are counted per hour. WorkManager jobs: consolidation every 6 h, habit suggestions hourly (off by default), daily backup (off by default).
+- **Confirm prompt:** stage-1 deletes, uninstalls, cancels and destructive skill steps wait in `ConfirmPrompt` (risk from `ConfirmationGate.classify`) with on-screen Yes / No buttons and voice yes/no; with a voiceprint enrolled a voice "yes" needs a voice match, or the on-screen Yes when the engine gives no audio. Provider API keys go into `SecretVault`.
+- **Voice:** extra wake words, barge-in toggle, "Test voice" button (speaks a sample and logs the TTS route), system TTS now waits briefly for its engine instead of dropping the first reply, cleaner AudioTrack drain check.
+- **Accessibility:** also listens to view clicks / text changes / focus / scroll (teach mode) and re-hashes the screen on content changes (tree watcher).
+- **Backup:** Backup now / Restore from file in Settings; AES-GCM encrypted, HLC last-writer-wins merge.
+- **Manifest:** REQUEST_DELETE_PACKAGES, storage permission for Android 8–9 (maxSdkVersion 28).
+
+### Not implemented / simplified
+- Embeddings use a hashed bag-of-n-grams embedder (384-d), not MiniLM.
+- Google Drive backup is experimental and needs your own OAuth client; local backups go to Downloads/Friday_Backups.
+- Workflow engine and manifest hot reload are off by default (Settings › Workflows, experimental; restart Friday after turning on). Workflow nodes that need confirmation are skipped in the background.
+- Cloud providers: API keys can be saved, but Friday still uses the on-device model (or simple commands); choosing a cloud engine is not wired yet. FallbackChain (system API → deep link → macro → accessibility) is written but not wired into the executor.
 
 ## 0.4.5 — TTS silent while "speaking" fixed
 - Root cause: Google's speech recognizer mutes the media stream on many phones (to hide its beeps) and doesn't always unmute it, so Piper audio played into a muted stream. TTS now unmutes STREAM_MUSIC before every reply.

@@ -12,7 +12,7 @@ android {
         applicationId = "com.localagent"
         minSdk = 26
         targetSdk = 34
-        versionCode = 10
+        versionCode = 11
         versionName = "0.5.0"
         // arm64 only: the language model needs a 64-bit phone anyway.
         ndk { abiFilters += listOf("arm64-v8a") }
@@ -55,6 +55,8 @@ dependencies {
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
     implementation("net.zetetic:sqlcipher-android:4.6.1@aar")
     implementation("androidx.sqlite:sqlite:2.4.0")
+    // 0.5: background jobs (memory consolidation, backups).
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
     // sherpa-onnx (Piper TTS; the legacy on-device VAD/ASR classes also compile against it). Downloaded by CI; see README for local builds.
     implementation(files("libs/sherpa-onnx.aar"))
 

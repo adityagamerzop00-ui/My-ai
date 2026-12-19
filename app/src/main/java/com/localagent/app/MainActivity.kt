@@ -38,6 +38,8 @@ class MainActivity : Activity() {
     private lateinit var statusText: TextView
     private lateinit var partialText: TextView
     private lateinit var messageText: TextView
+    private lateinit var confirmText: TextView
+    private lateinit var confirmRow: LinearLayout
     private lateinit var permState: TextView
     private lateinit var a11yState: TextView
     private lateinit var brainState: TextView
@@ -91,6 +93,19 @@ class MainActivity : Activity() {
         messageText = ui.text("", 13f, dim = true, center = true)
         column.addView(statusText); column.addView(partialText); column.addView(messageText)
 
+        // Yes / No for an action waiting in the confirmation gate (delete, send, call...).
+        confirmText = ui.text("", 15f, bold = true, center = true)
+        confirmRow = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; visibility = android.view.View.GONE; setPadding(0, ui.px(10), 0, ui.px(6))
+            addView(confirmText)
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
+                addView(ui.pill("Yes", filled = true) { com.localagent.security.ConfirmPrompt.answerFromUi(true) })
+                addView(ui.pill("No", filled = false) { com.localagent.security.ConfirmPrompt.answerFromUi(false) })
+            })
+        }
+        column.addView(confirmRow)
+
         // Setup checklist.
         val card = ui.card()
         card.addView(ui.sectionTitle("Setup"))
@@ -120,6 +135,10 @@ class MainActivity : Activity() {
         s.launch { combine(VoiceStatus.mode, store.flow) { m, st -> m to st }.collect { (m, st) -> render(m, st.wakeWordEnabled, st.wakeWord, st.haptics) } }
         s.launch { VoiceStatus.partial.collect { partialText.text = if (it.isBlank()) "" else "“$it”" } }
         s.launch { VoiceStatus.message.collect { messageText.text = it } }
+        s.launch { com.localagent.security.ConfirmPrompt.pending.collect { r ->
+            confirmRow.visibility = if (r == null) android.view.View.GONE else android.view.View.VISIBLE
+            confirmText.text = r?.let { "Confirm: ${it.summary}?" } ?: ""
+        } }
         s.launch { VoiceStatus.meter.collect { orb.setLevel(it.levelDb, it.noiseDb) } }
     }
 

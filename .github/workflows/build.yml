@@ -158,6 +158,24 @@ jobs:
           cp "$H/hi_IN-priyamvada-medium.onnx" "$H/tokens.txt" "$A/tts/hi/"
       - name: Android unit tests and debug APK
         run: ./gradlew -PciEmulator=true testDebugUnitTest assembleDebug assembleDebugAndroidTest --stacktrace
+      - name: Release-variant unit tests and APK build
+        run: ./gradlew testReleaseUnitTest assembleRelease --stacktrace
+      - name: Upload debug APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: friday-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Upload release APK artifact (debug-key signed CI build; not a public release)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: friday-release-apk-ci
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Android instrumentation on API 34 emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -165,23 +183,10 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          emulator-boot-timeout: 900000
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
           script: ./gradlew -PciEmulator=true connectedDebugAndroidTest --stacktrace
-      - name: Release-variant unit tests and APK build
-        run: ./gradlew testReleaseUnitTest assembleRelease --stacktrace
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: friday-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 14
-      - name: Upload release APK artifact (debug-key signed CI build; not a public release)
-        uses: actions/upload-artifact@v4
-        with:
-          name: friday-release-apk-ci
-          path: app/build/outputs/apk/release/*.apk
-          if-no-files-found: error
-          retention-days: 14
       - name: Upload Android test reports
         if: always()
         uses: actions/upload-artifact@v4

@@ -8,7 +8,7 @@
     "Python_unit_tests":"8 passed after current Python changes",
     "Python_compileall":"passed",
     "host_FFmpeg_MP4":"verified using PyPI imageio-ffmpeg bundled FFmpeg 7.0.2; output H.264, 640x360, 24fps, 10.00s, 240 decoded frames; representative decoded frames had distinct MD5; MP4 file 95KB at python_runtime/demo_output/friday-demo.mp4",
-    "Android_build":"not run locally"
+    "Android_build":"CI 50595765710: ./gradlew -PciEmulator=true testDebugUnitTest assembleDebug assembleDebugAndroidTest succeeded; release variant skipped after emulator boot failure"
   },
   "build_environment": {"Java":"Temurin JRE 17.0.9 provisioned through PyPI jdk4py; java -version succeeds", "javac":"missing in that JRE wheel", "Gradle_wrapper":"download from services.gradle.org failed local TLS/outbound host restriction", "Android_SDK":"not available locally"},
   "remote_CI": {
@@ -17,10 +17,11 @@
     "run_url":"https://github.com/adityagamerzop00-ui/My-ai/actions/runs/50595441631",
     "status":"failed",
     "python_portable_render":"passed; artifact uploaded",
-    "python_post_cache":"failed; pip cache removed in repair",
-    "ffmpeg_job":"failed during encode/validation step; isolated reproduce found faststart moov atom in first 64 bytes; validator fixed and host encode verified",
-    "android_job":"failed at Android SDK setup step; replaced external setup action with runner SDK discovery",
-    "workflow_log_detail":"Actions log archive host results-receiver.actions.githubusercontent.com inaccessible under current outbound host policy; GitHub API reported failing step names",
+    "python_post_cache":"passed after pip cache removal",
+    "ffmpeg_job":"passed end-to-end: generated frames, encoded via adapter, verified MP4, uploaded artifact",
+    "android_job":"SDK configuration, Gradle setup, sherpa download, llama fetch, debug unit tests and debug APK build succeeded; emulator boot timed out after the configured default; release variant skipped",
+    "android_artifact":"debug APK not uploaded because the initial workflow placed upload after required emulator step; repair moves uploads ahead of instrumentation and runs release build first",
+    "android_log":"GitHub check annotation confirmed Timeout waiting for emulator to boot; artifact log download failed on hosted blob EOF",
     "repair_attempts":1
   },
   "implemented_unverified": ["Android ES2 GL scene", "MediaCodec/EGL/MediaMuxer MP4 export", "Android playback screen", "Android emulator instrument test", "repaired CI workflow awaiting rerun"],

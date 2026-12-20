@@ -29,6 +29,16 @@
     "repair": "Changed emulator-boot-timeout from 900000 seconds to 900 seconds in both workflow emulator steps; retry on new commit",
     "android_mp4": "not confirmed; do not claim generation"
   },
+  "focused_runtime_run_50618678694": {
+    "url": "https://github.com/adityagamerzop00-ui/My-ai/actions/runs/50618678694",
+    "overall": "failure",
+    "passed_steps": ["JDK 17 setup", "SDK 34 setup", "native/AAR dependency fetch", "debug app and instrumentation APK assembly", "apksigner and aapt debug APK metadata verification", "evidence artifact upload"],
+    "emulator_step": "failed after 15m43s with 900-second configured boot timeout; step did not provide API evidence whether boot readiness or the nested connected test was the blocking operation",
+    "host_mp4_validation": "failed; no logs available; MP4 generation not confirmed",
+    "artifact": "friday-android-runtime-evidence, 46289295 bytes compressed, exists but archive download ends with EOF under outbound host restrictions",
+    "repair_attempt": 2,
+    "next_adjustment": "Increase emulator wait to 1800 seconds and add host virtualization diagnostics (KVM device, CPU virtualization flags, emulator accel-check) before rerunning"
+  },
   "verified": {
     "python_tests": "8 passed locally; compileall passed",
     "host_mp4": "Prior host sample is 640x360 H.264, 24fps, 10s, 240 frames decoded; this is not Android output",

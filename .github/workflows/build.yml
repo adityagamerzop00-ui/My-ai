@@ -229,7 +229,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-boot-timeout: 900
+          emulator-boot-timeout: 1800
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: ./gradlew -PciEmulator=true connectedDebugAndroidTest --stacktrace
@@ -292,6 +292,10 @@ jobs:
           (root/'apk-manifest.json').write_text(json.dumps(record,indent=2)+'\n')
           print(json.dumps(record))
           PY
+      - name: Record emulator host virtualization capability
+        run: |
+          mkdir -p "$RUNNER_TEMP/android-runtime"
+          { uname -a; test -e /dev/kvm && ls -l /dev/kvm || echo '/dev/kvm is absent'; grep -m1 -E 'vmx|svm' /proc/cpuinfo || true; "$ANDROID_HOME/emulator/emulator" -accel-check 2>&1 || true; } | tee "$RUNNER_TEMP/android-runtime/runner-virtualization.txt"
       - name: Boot API 34 emulator and run focused production render test
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -299,7 +303,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-boot-timeout: 900
+          emulator-boot-timeout: 1800
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: |
@@ -348,6 +352,7 @@ jobs:
             ${{ runner.temp }}/android-runtime/device/friday-verification/**
             ${{ runner.temp }}/android-runtime/apk-manifest.json
             ${{ runner.temp }}/android-runtime/signature.txt
+            ${{ runner.temp }}/android-runtime/runner-virtualization.txt
             app/build/outputs/apk/debug/*.apk
             ${{ runner.temp }}/android-runtime/sanitized-logcat.txt
             app/build/outputs/androidTest-results/**

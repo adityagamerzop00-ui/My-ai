@@ -1,0 +1,13 @@
+[
+  {
+    "id": "gemini",
+    "dialect": "gemini",
+    "baseUrl": "https://generativelanguage.googleapis.com",
+    "model": "gemini-flash-latest",
+    "headers": { "x-goog-api-key": "{{vault:gemini}}" },
+    "priority": 10,
+    "enabled": true,
+    "timeoutMs": 20000,
+    "maxTokens": 1024
+  }
+]

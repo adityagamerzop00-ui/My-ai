@@ -67,7 +67,7 @@ class ParserLoader(private val ctx: Context, private val scope: CoroutineScope, 
         val needMb = RouterStatus.neededMb(m.bytes)
         val availMb = mi.availMem / (1L shl 20)
         // Only skip when really short: the weights are memory-mapped, so "available" (which counts reclaimable cache)
-        // is the right number, and the margin only has to cover the KV cache (ctx 1024) and compute buffers.
+        // is the right number, and the margin only has to cover the KV cache (ctx 1536, ~20 MB) and compute buffers.
         if (availMb < needMb) {
             lastFailureAt = SystemClock.elapsedRealtime()
             RouterStatus.set(State.LOW_MEMORY, "$availMb MB free, need $needMb MB")
@@ -104,6 +104,7 @@ class ParserLoader(private val ctx: Context, private val scope: CoroutineScope, 
 
     companion object {
         const val RETRY_MS = 3 * 60_000L
-        const val PARSER_CTX = 1024
+        /** 0.6.1: 1024 -> 1536 for the longer prompt (say rules + 8 examples) and the `say` in the reply. */
+        const val PARSER_CTX = 1536
     }
 }

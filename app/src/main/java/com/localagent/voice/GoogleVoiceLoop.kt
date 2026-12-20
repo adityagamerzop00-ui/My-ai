@@ -266,6 +266,25 @@ class GoogleVoiceLoop(
     }
 
     /**
+     * 0.6.1: speaks a background answer (1.5B job, cloud) once Friday is free: it waits while the user is talking,
+     * a command is being handled or another reply is playing (up to [ANNOUNCE_MAX_WAIT_MS]), and drops the line if
+     * [stillValid] turns false meanwhile (the job was cancelled with "ruko"/"cancel").
+     */
+    fun announceWhenFree(text: String, lang: SpeechLanguage = SpeechLanguage.of(text), stillValid: () -> Boolean = { true }) {
+        val t0 = clock()
+        fun attempt() {
+            if (!running) return
+            if (!stillValid()) { FridayLog.i("TTS", "background answer dropped (cancelled)"); return }
+            val st = _state.value
+            val busy = st == VoiceEngine.State.LISTENING || st == VoiceEngine.State.THINKING || st == VoiceEngine.State.SPEAKING
+            if (busy && clock() - t0 < ANNOUNCE_MAX_WAIT_MS) { main.postDelayed({ attempt() }, 250); return }
+            FridayLog.i("TTS", "background answer ready after ${clock() - t0} ms wait")
+            say(text, lang)
+        }
+        main.post { attempt() }
+    }
+
+    /**
      * Main thread. The mic stays off until the reply has been spoken.
      * If the recognizer was still running it is cancelled and playback waits [AFTER_CANCEL_MS], because on many
      * phones the recognizer still holds (and mutes) the audio path for a moment after cancel().
@@ -339,6 +358,7 @@ class GoogleVoiceLoop(
         const val PRIMARY_LANG = "en-IN"
         const val AFTER_CANCEL_MS = 200L
         const val BARGE_RESTART_MS = 250L
+        const val ANNOUNCE_MAX_WAIT_MS = 30_000L
         const val BACKUP_LANG = "hi-IN"
         const val ERROR_LANGUAGE_NOT_SUPPORTED = 12
         const val ERROR_LANGUAGE_UNAVAILABLE = 13

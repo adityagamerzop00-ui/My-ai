@@ -22,14 +22,17 @@ import kotlinx.coroutines.withTimeoutOrNull
  * load, 4 s after), and a missing parser triggers a background (re)load instead of silently staying on the 1.5B.
  * Returns null to fall through to the rules and the 1.5B conversational model (unknown, low confidence,
  * cloud questions, blocked by the negation guard, parser not loaded).
+ * 0.6.1 ("head"): [route] returns an [Outcome] carrying the parsed intent (with its `say`) even when it falls
+ * through, so ControlPlane can speak the head's line at once and hand the rest to the 1.5B in the background.
+ * `chat` (small talk) is answered by the head itself.
  */
 class SmartRouter(
     private val parser: () -> LlmEngine?,
     private val dispatcher: IntentDispatcher,
     private val enabled: () -> Boolean,
     /** 0.6.0: first call after a (re)load gets longer (cold caches); later calls the normal budget. */
-    private val firstTimeoutMs: Long = 8_000,
-    private val timeoutMs: Long = 4_000,
+    private val firstTimeoutMs: Long = 10_000,
+    private val timeoutMs: Long = 6_000,
     /** Called (without waiting) when a command arrives and the parser isn't loaded, so it can be loaded for the next one. */
     private val onMissing: () -> Unit = {},
     /** Why the parser isn't loaded, for the ROUTER line (parser_not_downloaded, parser_low_memory…). */
@@ -37,12 +40,20 @@ class SmartRouter(
 ) {
     @Volatile private var warmEngine: LlmEngine? = null
 
+    /**
+     * [intent] is what the 0.5B parsed (null when it didn't run or gave nothing); [result] is non-null when the head
+     * handled the command itself (a direct action or chat); [status] is the dispatcher's status for that result.
+     */
+    data class Outcome(val intent: ParsedIntent?, val result: FastResult?, val status: IntentDispatcher.Status? = null) {
+        companion object { val NONE = Outcome(null, null) }
+    }
+
     /** Fills [trace] (which model, action, timings, why it fell back); ControlPlane emits the single ROUTER line. */
-    suspend fun route(text: String, trace: RouterTrace? = null): FastResult? {
-        if (!enabled()) { trace?.fallback("toggle_off"); return null }
+    suspend fun route(text: String, trace: RouterTrace? = null): Outcome {
+        if (!enabled()) { trace?.fallback("toggle_off"); return Outcome.NONE }
         val llm = parser()?.takeIf { it.isLoaded } ?: run {
             runCatching { onMissing() }
-            trace?.fallback(missingReason()); return null
+            trace?.fallback(missingReason()); return Outcome.NONE
         }
         val first = warmEngine !== llm
         val budget = if (first) firstTimeoutMs else timeoutMs
@@ -50,8 +61,8 @@ class SmartRouter(
         var waited = 0L
         var errored = false
         val raw = try {
-            if (llm is LlamaEngine) llm.completeWithin(budget, IntentParser.prompt(text), IntentParser.GRAMMAR, 96) { waited = it }
-            else withTimeoutOrNull(budget) { llm.complete(IntentParser.prompt(text), IntentParser.GRAMMAR, 96) }
+            if (llm is LlamaEngine) llm.completeWithin(budget, IntentParser.prompt(text), IntentParser.GRAMMAR, IntentParser.MAX_TOKENS) { waited = it }
+            else withTimeoutOrNull(budget) { llm.complete(IntentParser.prompt(text), IntentParser.GRAMMAR, IntentParser.MAX_TOKENS) }
         } catch (e: CancellationException) { throw e } catch (t: Throwable) {
             FridayLog.w("PARSE", "parser error: ${t.message}"); errored = true; null
         }
@@ -60,27 +71,35 @@ class SmartRouter(
         if (waited > 200) FridayLog.i("PARSE", "waited $waited ms for the CPU (other model busy)")
         if (raw == null) {
             FridayLog.w("PARSE", "parser gave nothing in $tParse ms (budget $budget ms${if (first) ", first call" else ""}) -> fallback")
-            trace?.fallback(if (errored) "parser_error" else "timeout"); return null
+            trace?.fallback(if (errored) "parser_error" else "timeout"); return Outcome.NONE
         }
         warmEngine = llm
         val intent = IntentParser.parse(raw)
         trace?.apply { conf = intent.confidence; parsedRoute = intent.route }
-        FridayLog.i("PARSE", "parsed in $tParse ms: ${intent.action} ${intent.params} route=${intent.route} neg=${intent.negated} conf=${intent.confidence}")
+        FridayLog.i("PARSE", "parsed in $tParse ms: ${intent.action} ${intent.params} route=${intent.route} neg=${intent.negated} conf=${intent.confidence} say=${intent.say.length} chars")
         if (NegationGuard.blocks(text, intent)) {
-            FridayLog.w("PARSE", "negation guard blocked ${intent.action} -> fallback"); trace?.fallback("negation_blocked"); return null
+            FridayLog.w("PARSE", "negation guard blocked ${intent.action} -> fallback"); trace?.fallback("negation_blocked")
+            return Outcome(intent.copy(action = IntentParser.UNKNOWN, params = emptyMap()), null)
         }
         if (intent.isUnknown) {
             FridayLog.i("PARSE", "unknown / low confidence -> 1.5B")
-            trace?.fallback(if (intent.action == IntentParser.UNKNOWN) "unknown" else "low_conf"); return null
+            trace?.fallback(if (intent.action == IntentParser.UNKNOWN) "unknown" else "low_conf"); return Outcome(intent, null)
         }
         if (intent.route == "cloud_gemini" || intent.action == "query_gemini") {
-            FridayLog.i("PARSE", "cloud question -> 1.5B chat (no cloud engine wired)"); trace?.fallback("cloud_unwired"); return null
+            FridayLog.i("PARSE", "web question -> 1.5B first (cloud only if it doesn't know)"); trace?.fallback("web_question"); return Outcome(intent, null)
+        }
+        if (intent.action == IntentParser.CHAT) {
+            FridayLog.i("PARSE", "small talk, answered by the head")
+            trace?.apply { model = RouterLog.Model.QWEN_05B; action = "chat"; route = "local" }
+            return Outcome(intent, FastResult.Reply(null), IntentDispatcher.Status.ok)
         }
         val t1 = SystemClock.elapsedRealtime()
         val r = dispatcher.dispatch(intent, text)
         val tExec = SystemClock.elapsedRealtime() - t1
         FridayLog.i("PARSE", "dispatch ${r.status} in $tExec ms${r.note?.let { " ($it)" } ?: ""}")
-        if (r.status == IntentDispatcher.Status.fallback || r.result == null) { trace?.fallback("unsupported"); return null }
+        if (r.status == IntentDispatcher.Status.fallback || r.result == null) {
+            trace?.fallback(if (r.note == TAP_NOT_ASKED) TAP_NOT_ASKED else "unsupported"); return Outcome(intent, null)
+        }
         trace?.apply {
             model = RouterLog.Model.QWEN_05B
             action = intent.action
@@ -89,8 +108,10 @@ class SmartRouter(
             status(RouterLog.Status.valueOf(r.status.name))
             if (r.status == IntentDispatcher.Status.failed) r.note?.let { reason(it) }
         }
-        return r.result
+        return Outcome(intent, r.result, r.status)
     }
+
+    companion object { const val TAP_NOT_ASKED = "tap_not_asked" }
 }
 
 /** Stage B: maps action + params onto the existing local functions. */
@@ -115,7 +136,7 @@ class IntentDispatcher(private val ctx: Context) {
             }
             "setting" -> setting(s("setting", "name"), s("state", "value", "on", "command"))
             "media_control" -> media(s("command", "action")?.lowercase(), s("query", "song", "title"), s("app"))
-            "ui_action" -> ui(s("command", "action")?.lowercase(), s("text", "target", "label"))
+            "ui_action" -> ui(s("command", "action")?.lowercase(), s("text", "target", "label"), text)
             "close_app" -> close()
             else -> fallback("unhandled ${i.action}")
         }
@@ -167,19 +188,21 @@ class IntentDispatcher(private val ctx: Context) {
         return Result(Status.ok, FastResult.Reply(null), "media $c")
     }
 
-    private suspend fun ui(cmd: String?, target: String?): Result {
+    private suspend fun ui(cmd: String?, target: String?, text: String): Result {
         val svc = AgentAccessibilityService.instance ?: return Result(Status.failed, FastResult.Reply("Turn on screen control for Friday first."), "a11y off")
         val c = cmd?.replace(' ', '_') ?: return fallback("no ui command")
         fun global(a: Int) = Result(if (svc.performGlobalAction(a)) Status.ok else Status.failed, FastResult.Reply(null), "global $c")
-        return when {
-            c == "back" || c == "go_back" -> global(AccessibilityService.GLOBAL_ACTION_BACK)
-            c == "home" || c == "go_home" -> global(AccessibilityService.GLOBAL_ACTION_HOME)
-            "recent" in c -> global(AccessibilityService.GLOBAL_ACTION_RECENTS)
-            "notification" in c -> global(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
-            "scroll_down" in c || "swipe_up" in c -> Result(if (UiDriver.swipe(svc, up = true)) Status.ok else Status.failed, FastResult.Reply(null), c)
-            "scroll_up" in c || "swipe_down" in c -> Result(if (UiDriver.swipe(svc, up = false)) Status.ok else Status.failed, FastResult.Reply(null), c)
-            ("tap" in c || "click" in c || "press" in c) && target != null -> tap(svc, target)
-            else -> fallback("ui command $c not supported")
+        // 0.6.1: a tap only when the user's own words ask for one (TouchGuard); otherwise it goes to the 1.5B.
+        return when (TouchGuard.resolve(c, target, text)) {
+            TouchGuard.UiOp.BACK -> global(AccessibilityService.GLOBAL_ACTION_BACK)
+            TouchGuard.UiOp.HOME -> global(AccessibilityService.GLOBAL_ACTION_HOME)
+            TouchGuard.UiOp.RECENTS -> global(AccessibilityService.GLOBAL_ACTION_RECENTS)
+            TouchGuard.UiOp.NOTIFICATIONS -> global(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
+            TouchGuard.UiOp.SCROLL_DOWN -> Result(if (UiDriver.swipe(svc, up = true)) Status.ok else Status.failed, FastResult.Reply(null), c)
+            TouchGuard.UiOp.SCROLL_UP -> Result(if (UiDriver.swipe(svc, up = false)) Status.ok else Status.failed, FastResult.Reply(null), c)
+            TouchGuard.UiOp.TAP -> tap(svc, target!!)
+            TouchGuard.UiOp.NONE -> if ("tap" in c || "click" in c || "press" in c || "touch" in c) fallback(SmartRouter.TAP_NOT_ASKED)
+                else fallback("ui command $c not supported")
         }
     }
 

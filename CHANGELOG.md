@@ -1,5 +1,51 @@
 # Changelog
 
+## 0.6.1 — Head answers first, 1.5B in the background, cloud only when needed (versionCode 15)
+
+### How a command flows now
+STT → stage 1 (skills, memory, teach mode) → **Qwen 0.5B head** (intent JSON + a short spoken `say`) →
+- a simple phone action runs at once through the Kotlin dispatcher and Friday speaks the head's line;
+- small talk (`chat`) is answered by the head itself;
+- everything else: Friday speaks the head's line right away ("Ek second, dekhti hoon."), and the **Qwen 1.5B runs as a background job**; its answer is spoken as soon as it is ready. Say **"ruko" / "cancel" / "stop" / "bas" / "rehne do"** while it works to stop it.
+- Only when the 1.5B says it doesn't know, and cloud is on and a Gemini key is saved, the question can go to **Gemini** (asks first by default).
+
+### "Friday says tap/touch for every command" (fixed)
+- **Root cause:** with a voiceprint enrolled (Settings › Security, voice match on) and Google speech (which gives Friday no audio), a call or message waits for a tap on Friday's notification. While that confirmation was open, every later utterance that was not a plain "no" re-armed it and answered "Tap Confirm on my notification" / "मेरी नोटिफ़िकेशन पर कन्फ़र्म दबाइए", and it never expired. So after one call or message, every command got the "tap" line.
+- **Fix:** a new command now drops the stale confirmation (and its notification) and is handled normally; a spoken "yes" still asks for the tap while the confirmation is fresh; confirmations expire after 60 s (`intent/PendingConfirm.kt`).
+- **Hardening:** the 0.5B can label ordinary commands as `ui_action`/tap. A screen tap now happens only when the user's own words ask for one (tap, click, press, touch, dabao, टैप, क्लिक, दबा…), otherwise the command goes to the 1.5B (`routing/TouchGuard.kt`, ROUTER reason `tap_not_asked`). The head's spoken line never says "tap/touch" for a non-UI action. The cloud yes/no never asks for a voice match or tap.
+- **Tests:** `TouchBugTest`.
+
+### Head (`say`) — Qwen 0.5B
+- JSON gains `"say"` (last key; schema and grammar otherwise unchanged): at most 12 words / ~80 characters, in the user's language and script (Hindi, Hinglish, English), capped at 90 characters by the grammar. New action **`chat`** for greetings, thanks and small talk.
+- Friday cleans it (one line, no markup, word/char caps) and drops it when empty, trivial ("okay", "theek hai"), repeated, or mentions tap/touch for a non-UI action; then a **rotating template** is used (per language: English, Hinglish, Hindi; never the same line twice in a row). `routing/HeadSay.kt`.
+- A reply cut off by the token limit (usually inside `say`) is closed and parsed, so the intent isn't lost. Max tokens 96 → 160; timeouts 8 s/4 s → 10 s/6 s.
+- Prompt: rules for `say`, `chat` and `ui_action`; 8 examples (Hinglish, Hindi, chat, question, missing detail).
+- Router context 1024 → **1536** tokens.
+
+### Background 1.5B (`routing/BackgroundJobs.kt`)
+- One background slot. The job gets the original words plus the head's guess ("Quick router guess (may be wrong): …"). A new heavy question replaces a running one ("Okay, switching to that").
+- While the 1.5B computes, the 0.5B does **not** generate (shared CPU lock from 0.6.0): commands then use stage 1, the rule router and templates only (ROUTER reason `llm_busy`).
+- The answer waits until Friday is free (not while you speak or while another reply plays) and is dropped if you cancelled.
+- After **5 idle minutes the 1.5B is unloaded** (≈1 GB back); the 0.5B stays. The next job loads it again (a few seconds). Log: `LLM 1.5B unloaded after 5 min idle`.
+
+### Cloud escalation (Gemini)
+- `assets/manifests/providers.json`: provider `gemini` (`gemini-flash-latest`, key header `x-goog-api-key: {{vault:gemini}}`, read from the vault at send time, never logged).
+- Used only when **Settings › Provider API keys › "Use cloud (Gemini) when Friday doesn't know"** is on, a vault entry named **`gemini`** exists, and the 1.5B's answer says it doesn't know. **"Ask me before using cloud"** (default on) asks with the existing yes/no ("Gemini se online poochhun?").
+- Only the user's question is sent: PII scrubber → egress policy (OTPs, passwords, PINs, CVV and questions about your own data/messages/notes/location are blocked; Hindi forms included) → URL guard → egress log (host + scrubbed question). Screen text, knowledge notes, memories and vault data are never sent.
+- No key: Friday says politely that it can't look that up.
+
+### ROUTER lines
+- Head: `model=qwen_0.5b` (or `template` when the 0.5B wasn't available), `reason=…,queued_1.5b` when a job was started.
+- Job: a second line `model=qwen_1.5b … reason=async[,kb_notes_N][,cloud_gemini|cloud_ask|cloud_no_key|cloud_blocked]`, or `status=failed reason=async,job_cancelled`.
+- Cancel: `model=rules action=cancel reason=job_cancelled`.
+
+### Tests
+- `HeadSayTest`, `BackgroundJobsTest` (answer, cancel, supersede, cancel words), `IdleUnloaderTest`, `TouchBugTest`, `CloudGateTest` (gating, don't-know detection, egress blocks), `IntentParserTest` (say, chat, cut-off repair, examples).
+
+### Deferred
+- Sentence-by-sentence TTS of the 1.5B answer while it is still generating (see HANDOFF). Piper already synthesizes and plays a reply one sentence at a time.
+- Background answers are not added to working memory yet (only the head's line is).
+
 ## 0.6.0 — Router actually used + bundled knowledge (versionCode 14)
 
 ### Why the 0.5B router was never used (fixed)

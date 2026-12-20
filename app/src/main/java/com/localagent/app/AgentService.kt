@@ -48,6 +48,8 @@ class AgentService : Service() {
     @Volatile private var homeCity: String? = null
     private var llmRef: LlmEngine? = null
     private var parserLoader: ParserLoader? = null
+    /** 0.6.1: the background 1.5B slot (head answers first, the 1.5B speaks when ready). */
+    private var jobs: com.localagent.routing.BackgroundJobs? = null
     @Volatile private var kbReady = false
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -126,8 +128,23 @@ class AgentService : Service() {
             runCatching { core.importBundledKnowledge(); kbReady = true }
                 .onFailure { if (it is CancellationException) throw it; FridayLog.w("KB", "bundled knowledge import failed: ${it.message}") }
         }
+        // 0.6.1: the 1.5B runs as a background job; it is freed after 5 idle minutes (the 0.5B head stays loaded).
+        val bg = com.localagent.routing.BackgroundJobs(scope, log = { FridayLog.i("JOB", it) }).also { jobs = it }
+        val idle = com.localagent.routing.IdleUnloader()
+        val trackedLlm = idle.track(llm)
+        val cloud = com.localagent.providers.CloudEscalator(
+            registry = { core.providers },
+            hasSecret = { name -> core.vault.has(name) },
+            cloudOn = { features.current.cloudLlm },
+            askBefore = { features.current.cloudAsk },
+            personalTerms = { contacts.names().associateWith { PiiScrubber.Kind.PERSON } },
+            logEgress = { e -> repo.logEgress(e) },
+            allowLan = { features.current.allowLan })
         val control = ControlPlane(
-            llm = llm,
+            llm = trackedLlm,
+            jobs = bg,
+            heavyBusy = { bg.busy || LlamaEngine.cpu.isLocked },
+            cloud = cloud,
             llmTimeoutMs = 10_000,
             validator = validator,
             executor = executor,
@@ -153,6 +170,20 @@ class AgentService : Service() {
                     VoiceStatus.message.value = "Language model failed to load: ${it.message}"; status(VoiceStatus.message.value) }
         }
         llmRef = llm
+        if (llm is LlamaEngine) scope.launch {
+            while (isActive) {
+                delay(30_000)
+                if (!idle.shouldUnload(llm.isLoaded, bg.busy)) continue
+                // Only when nothing holds the CPU (no job, no parser call); the next job loads it again.
+                if (!LlamaEngine.cpu.tryLock()) continue
+                try {
+                    if (idle.shouldUnload(llm.isLoaded, bg.busy)) {
+                        llm.unload()
+                        FridayLog.i("LLM", "1.5B unloaded after ${idle.idleMs / 60_000} min idle (0.5B router stays loaded)")
+                    }
+                } finally { LlamaEngine.cpu.unlock() }
+            }
+        }
 
         if (!modelsPresent()) { fail("Voice models missing. See README to add them."); return }
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
@@ -177,6 +208,7 @@ class AgentService : Service() {
         VoiceStatus.loop = l
         VoiceStatus.tts = tts
         com.localagent.security.ConfirmPrompt.announcer = { text -> l.announce(text) }
+        bg.announcer = { text, valid -> l.announceWhenFree(text, stillValid = valid) }
         // Mirror the loop into the UI and apply setting changes live.
         scope.launch { l.state.collect { VoiceStatus.mode.value = VoiceStatus.from(it) } }
         scope.launch { l.partial.collect { VoiceStatus.partial.value = it } }
@@ -277,6 +309,7 @@ class AgentService : Service() {
     override fun onDestroy() {
         FridayLog.i("APP", "service stopped")
         com.localagent.security.ConfirmPrompt.announcer = null
+        jobs?.cancel("service stopped"); jobs?.announcer = null
         watcher?.stop(); llmRef?.unload(); parserLoader?.unload(); loop?.stop(); tts?.release(); scope.cancel()
         VoiceStatus.reset()
         com.localagent.routing.RouterStatus.reset()

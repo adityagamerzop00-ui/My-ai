@@ -175,6 +175,10 @@ class SettingsActivity : Activity() {
                 else { com.localagent.security.SecretVault.get(this@SettingsActivity).put(n, v); keyValue.setText(""); names.text = keyList(); toast("Saved \"$n\"") }
             })
             addView(toggle("Allow LAN endpoints (e.g. Ollama on a PC)", features.current.allowLan) { on -> features.update { it.copy(allowLan = on) } })
+            addView(ui.divider())
+            addView(toggle("Use cloud (Gemini) when Friday doesn't know", features.current.cloudLlm) { on -> features.update { it.copy(cloudLlm = on) } })
+            addView(toggle("Ask me before using cloud", features.current.cloudAsk) { on -> features.update { it.copy(cloudAsk = on) } })
+            addView(ui.text("Save your Gemini API key above with the name \"gemini\". Only your question is sent (personal details removed, OTPs, passwords and questions about your own data are never sent). Screen text, notes and saved keys never leave the phone.", 12f, dim = true))
         })
 
         // Voice

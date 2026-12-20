@@ -55,8 +55,10 @@ class ProviderRegistry(
     fun breaker(id: String) = breakers.getOrPut(id) { CircuitBreaker() }
 
     /** Complete with failover. [onDelta] gets streamed text when given (SSE / NDJSON). */
-    suspend fun complete(prompt: String, system: String? = null, onDelta: ((String) -> Unit)? = null): Result<Pair<String, String>> {
-        val candidates = usable()
+    suspend fun complete(prompt: String, system: String? = null, onDelta: ((String) -> Unit)? = null,
+                         /** 0.6.1: only these provider ids (null = all usable, in priority order). */
+                         only: Set<String>? = null): Result<Pair<String, String>> {
+        val candidates = usable().filter { only == null || it.id in only }
         if (candidates.isEmpty()) return Result.failure(IllegalStateException("no usable provider (check providers.json and API keys)"))
         var last: Throwable? = null
         for (p in candidates) {

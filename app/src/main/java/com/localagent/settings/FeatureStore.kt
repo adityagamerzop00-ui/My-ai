@@ -17,7 +17,8 @@ data class Features(
     val memory: Boolean = true,              // memory: keep conversation memories and consolidate them
     val habitSuggestions: Boolean = false,   // memory: time-of-day suggestions as notifications
     val autoBackup: Boolean = false,         // sync: daily encrypted backup
-    val cloudLlm: Boolean = false,
+    val cloudLlm: Boolean = false,           // 0.6.1: ask Gemini when the on-device 1.5B doesn't know (needs vault key "gemini")
+    val cloudAsk: Boolean = true,            // 0.6.1: "Ask me before using cloud" (yes/no before each cloud question)
     val workflows: Boolean = false,          // workflow engine + manifest hot reload (experimental, off by default)           // providers: use a configured cloud provider when no local model
     val driveAccount: String = ""            // sync: Google account for Drive appDataFolder upload (experimental)
 ) {
@@ -38,6 +39,7 @@ class FeatureStore private constructor(ctx: Context) {
             .putBoolean("barge_in", f.bargeIn).putBoolean("fast_path", f.fastPath).putBoolean("smart_router", f.smartRouter)
             .putBoolean("memory", f.memory).putBoolean("habit_suggestions", f.habitSuggestions)
             .putBoolean("auto_backup", f.autoBackup).putBoolean("cloud_llm", f.cloudLlm)
+            .putBoolean("cloud_ask", f.cloudAsk)
             .putBoolean("workflows", f.workflows)
             .putString("drive_account", f.driveAccount)
             .apply()
@@ -58,6 +60,7 @@ class FeatureStore private constructor(ctx: Context) {
             habitSuggestions = prefs.getBoolean("habit_suggestions", d.habitSuggestions),
             autoBackup = prefs.getBoolean("auto_backup", d.autoBackup),
             cloudLlm = prefs.getBoolean("cloud_llm", d.cloudLlm),
+            cloudAsk = prefs.getBoolean("cloud_ask", d.cloudAsk),
             workflows = prefs.getBoolean("workflows", d.workflows),
             driveAccount = prefs.getString("drive_account", d.driveAccount) ?: ""
         ).sanitized()

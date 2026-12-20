@@ -32,7 +32,9 @@ class PromptBuilder(tools: List<ToolSpec> = Tools.ALL) {
         val prefs: Map<String, String> = emptyMap(), // e.g. "music_app" -> "spotify", from Module A
         val hindi: Boolean = false,                // the user spoke Hindi: reply/clarify text in Hindi
         /** 0.6.0: bundled-knowledge snippets for a question (already capped to ~600 tokens), as untrusted reference text. */
-        val notes: List<com.localagent.data.kb.KnowledgeNote> = emptyList()
+        val notes: List<com.localagent.data.kb.KnowledgeNote> = emptyList(),
+        /** 0.6.1: what the 0.5B head guessed (action + params), handed to the background 1.5B job; may be wrong. */
+        val routerHint: String? = null
     )
 
     fun build(c: Ctx): String = buildString {
@@ -42,6 +44,7 @@ class PromptBuilder(tools: List<ToolSpec> = Tools.ALL) {
         if (c.timeOfDay != null) appendLine("Time: ${c.timeOfDay}")
         if (c.prefs.isNotEmpty()) appendLine("Prefs: " + c.prefs.entries.joinToString("; ") { "${it.key}=${it.value}" })
         if (c.pendingClarify != null) appendLine("You asked: ${c.pendingClarify}")
+        c.routerHint?.let { appendLine("Quick router guess (may be wrong): ${it.replace(Regex("[\\r\\n<>]"), " ").take(160)}") }
         // Kept out of the static part so the cached system prompt is reused for both languages.
         // After the cached system prompt, so the notes never invalidate its KV cache.
         if (c.notes.isNotEmpty()) append(com.localagent.data.kb.KnowledgeNotes.block(c.notes))

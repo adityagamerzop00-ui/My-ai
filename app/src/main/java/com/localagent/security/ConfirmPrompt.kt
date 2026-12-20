@@ -14,7 +14,11 @@ import kotlinx.coroutines.launch
  * One request at a time; a new one replaces the old. Requests expire after [TTL_MS].
  */
 object ConfirmPrompt {
-    enum class Kind { DELETE, UNINSTALL, CANCEL, SEND, CALL, OTHER }
+    /** CLOUD (0.6.1): consent to send one question to the cloud; a plain yes, never a voice match or a tap. */
+    enum class Kind { DELETE, UNINSTALL, CANCEL, SEND, CALL, OTHER, CLOUD }
+
+    /** Kinds whose spoken "yes" needs the voice match when a voiceprint is enrolled. */
+    fun needsVoiceMatch(kind: Kind): Boolean = kind != Kind.CLOUD
 
     class Request(val id: Long, val kind: Kind, val summary: String, val createdAt: Long, internal val onYes: suspend () -> String?)
 

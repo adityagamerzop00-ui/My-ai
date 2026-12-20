@@ -48,7 +48,7 @@ class IntentParserTest {
         assertTrue(sp.contains("<untrusted>"))
         assertTrue(sp.contains("exactly as the user said"))
         val examples = sp.substringAfter("Examples:").lines().filter { it.startsWith("{") }
-        assertTrue(examples.size in 3..5)
+        assertTrue(examples.size in 6..10)
         examples.forEach { line ->
             val p = IntentParser.parse(line)
             assertTrue(line, p.action in IntentParser.ACTIONS)
@@ -57,6 +57,34 @@ class IntentParserTest {
         assertTrue(IntentParser.parse(examples.last()).isUnknown)
         // Names stay verbatim (Hinglish message text is not translated).
         assertEquals("main late aaunga", examples.map { IntentParser.parse(it) }.first { it.action == "message" }.params["text"])
+    }
+
+    @Test fun parsesSayAndChat() {
+        val p = IntentParser.parse("{\"action\": \"chat\", \"params\": {}, \"route\": \"local\", \"negated\": false, \"confidence\": 0.9, \"say\": \"Main badhiya hoon!\"}")
+        assertEquals("chat", p.action)
+        assertEquals("Main badhiya hoon!", p.say)
+        assertFalse(p.isUnknown)
+        // Old replies without say still parse.
+        assertEquals("", IntentParser.parse("{\"action\":\"call\",\"params\":{\"contact\":\"Mom\"},\"route\":\"local\",\"negated\":false,\"confidence\":0.9}").say)
+    }
+
+    @Test fun replyCutOffInsideSayKeepsTheIntent() {
+        val p = IntentParser.parse("{\"action\": \"setting\", \"params\": {\"setting\": \"wifi\", \"state\": \"off\"}, \"route\": \"local\", \"negated\": false, \"confidence\": 0.95, \"say\": \"Wifi band kar ra")
+        assertEquals("setting", p.action)
+        assertEquals("off", p.params["state"])
+        assertEquals("Wifi band kar ra", p.say)
+        assertFalse(p.isUnknown)
+        assertEquals(null, IntentParser.repair("no brace"))
+    }
+
+    @Test fun everyExampleHasANaturalSayAndChatIsTaught() {
+        val examples = IntentParser.SYSTEM_PROMPT.substringAfter("Examples:").lines().filter { it.startsWith("{") }.map { IntentParser.parse(it) }
+        examples.forEach { assertTrue(it.toString(), it.say.isNotBlank() && it.say.split(' ').size <= HeadSay.MAX_WORDS) }
+        assertTrue(examples.any { it.action == IntentParser.CHAT })
+        assertTrue("say lines vary", examples.map { it.say }.toSet().size == examples.size)
+        assertTrue(IntentParser.SYSTEM_PROMPT.contains("say"))
+        assertTrue(IntentParser.GRAMMAR.contains("\\\"say\\\":"))
+        assertTrue(IntentParser.GRAMMAR.contains("{0,90}"))
     }
 
     @Test fun promptAndGrammarCarryTheContract() {

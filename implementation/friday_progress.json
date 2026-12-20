@@ -19,6 +19,16 @@
     "available_artifacts": ["friday-android-test-reports", "friday-release-apk-ci", "friday-debug-apk", "friday-portable-mp4-demo", "friday-png-preview"],
     "download_limit": "gh run download followed GitHub blob storage redirect; connection ended with EOF under outbound host restrictions; APK contents/signatures and report XML cannot yet be independently inspected"
   },
+  "focused_runtime_run_50615313098": {
+    "url": "https://github.com/adityagamerzop00-ui/My-ai/actions/runs/50615313098",
+    "status": "cancelled by workflow owner after the emulator step remained active for over 30 minutes",
+    "steps_passed": ["Android SDK 34 setup", "sherpa-onnx AAR and llama.cpp fetch", "assembleDebug", "assembleDebugAndroidTest", "debug APK apksigner/aapt manifest verification"],
+    "emulator_step": "still active; action metadata says emulator-boot-timeout is in seconds but workflow supplied 900000; no instrumentation result available",
+    "host_validation_step": "failed with exit code 2 during cancellation; detailed step logs unavailable from blob archive",
+    "evidence_artifact": "friday-android-runtime-evidence exists, 46289450 bytes compressed, not expired; download failed at GitHub blob storage EOF, contents not inspected",
+    "repair": "Changed emulator-boot-timeout from 900000 seconds to 900 seconds in both workflow emulator steps; retry on new commit",
+    "android_mp4": "not confirmed; do not claim generation"
+  },
   "verified": {
     "python_tests": "8 passed locally; compileall passed",
     "host_mp4": "Prior host sample is 640x360 H.264, 24fps, 10s, 240 frames decoded; this is not Android output",
@@ -26,7 +36,7 @@
     "android_runtime": "not yet verified; instrumentation cancelled before test result was available"
   },
   "current_uncommitted_scope": [
-    "focused manually dispatched android-runtime job in the existing discoverable build workflow; x86_64 API34 emulator, SwiftShader and 120-minute job timeout",
+    "focused manually dispatched Android runtime job; emulator boot timeout is set to 900 seconds (action input units were confirmed from upstream action metadata); 120-minute job ceiling",
     "enhanced production Video Studio render/play controls and test invoking its render and playback routes",
     "runtime report with hardware/build, AVC capability, GLES/EGL, timestamps, stream, decode-sample hashes, memory-after-render, thermal and cleanup measurements",
     "pullable Android MP4 plus first/middle/last decoded grayscale evidence frames",

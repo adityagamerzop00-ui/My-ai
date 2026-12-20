@@ -1,94 +1,215 @@
-name: Build release APK
+name: Friday verification and APK builds
 
 on:
   push:
-    branches: [ main, 'feat/**' ]
+    branches: [ main, 'feat/**', 'arena/**' ]
   pull_request:
   workflow_dispatch:
+    inputs:
+      run_blender:
+        description: Run the optional Blender smoke render
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: friday-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   SHERPA_VERSION: 2.0.4
   LLAMA_TAG: v1.2.0
 
 jobs:
-  build:
+  portable-python:
+    name: Portable Python and animated PNG acceptance
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-
+    timeout-minutes: 15
     steps:
-      - name: Check out code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: python_runtime/pyproject.toml
+      - name: Run portable runtime tests
+        working-directory: python_runtime
+        run: |
+          python -m compileall -q friday_runtime tests
+          PYTHONPATH=. python -m unittest discover -s tests -v
+      - name: Generate and validate 10-second PNG sequence
+        run: |
+          ROOT="$RUNNER_TEMP/friday-python"
+          PYTHONPATH=python_runtime python -m friday_runtime.cli demo --project "$ROOT/project"
+          PYTHONPATH=python_runtime python -m friday_runtime.cli render "$ROOT/project/project.json" --output "$ROOT/frames"
+          PYTHONPATH=python_runtime python -m friday_runtime.cli inspect-frames "$ROOT/frames" --expected 240
+          mkdir -p "$ROOT/sample"
+          cp "$ROOT/frames/frame_000000.png" "$ROOT/frames/frame_000120.png" "$ROOT/frames/frame_000239.png" "$ROOT/sample/"
+      - name: Upload representative animated PNG frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: friday-png-preview
+          path: ${{ runner.temp }}/friday-python/sample/*.png
+          if-no-files-found: error
+          retention-days: 7
 
-      - name: Set up Java 17
+  portable-ffmpeg:
+    name: FFmpeg MP4 and decoded-frame acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg from Ubuntu packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+          ffmpeg -hide_banner -encoders | grep -E 'libx264|mpeg4'
+      - name: Generate frames and encode through Friday adapter
+        run: |
+          ROOT="$RUNNER_TEMP/friday-ffmpeg"
+          PYTHONPATH=python_runtime python -m friday_runtime.cli demo --project "$ROOT/project"
+          PYTHONPATH=python_runtime python -m friday_runtime.cli render "$ROOT/project/project.json" --output "$ROOT/frames"
+          PYTHONPATH=python_runtime python -m friday_runtime.cli encode "$ROOT/frames" "$ROOT/friday-demo.mp4" --fps 24
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate,nb_read_frames,duration -show_entries format=duration -of json "$ROOT/friday-demo.mp4" > "$ROOT/ffprobe.json"
+          python - "$ROOT" <<'PY'
+          import json, pathlib, subprocess, sys
+          root=pathlib.Path(sys.argv[1]); info=json.loads((root/'ffprobe.json').read_text()); stream=info['streams'][0]
+          encoders=subprocess.run(['ffmpeg','-hide_banner','-encoders'],capture_output=True,text=True,check=True)
+          expected='h264' if 'libx264' in encoders.stdout+encoders.stderr else 'mpeg4'
+          assert stream['codec_name']==expected, (stream,expected)
+          assert (stream['width'],stream['height'])==(640,360), stream
+          assert stream['r_frame_rate']=='24/1', stream
+          assert int(stream['nb_read_frames']) in range(238,243), stream
+          assert abs(float(info['format']['duration'])-10.0)<0.25, info
+          for label,seconds in [('begin',0.1),('middle',5.0),('end',9.7)]:
+              subprocess.run(['ffmpeg','-v','error','-ss',str(seconds),'-i',str(root/'friday-demo.mp4'),'-frames:v','1','-y',str(root/f'{label}.png')],check=True)
+          samples=[(root/f'{name}.png').read_bytes() for name in ('begin','middle','end')]
+          assert len(set(samples))==3, 'decoded sample frames unexpectedly identical'
+          print(json.dumps({'codec':stream['codec_name'],'dimensions':[stream['width'],stream['height']],
+                            'fps':stream['r_frame_rate'],'duration':info['format']['duration'],
+                            'frameCount':stream.get('nb_frames'),'decodedSamples':'distinct'}))
+          PY
+      - name: Upload verified FFmpeg MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: friday-portable-mp4-demo
+          path: |
+            ${{ runner.temp }}/friday-ffmpeg/friday-demo.mp4
+            ${{ runner.temp }}/friday-ffmpeg/ffprobe.json
+          if-no-files-found: error
+          retention-days: 7
+
+  android-build:
+    name: Android unit tests and APK builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
           cache: gradle
-
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android 34 build tools
+        run: sdkmanager --install "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+      - name: Verify Gradle runtime
+        run: ./gradlew --version
       - name: Download sherpa-onnx AAR
         run: |
           mkdir -p app/libs
           curl -fsSL -o app/libs/sherpa-onnx.aar \
             "https://github.com/k2-fsa/sherpa-onnx/releases/download/v${SHERPA_VERSION}/sherpa-onnx-${SHERPA_VERSION}.aar"
-
       - name: Fetch llama.cpp (${{ env.LLAMA_TAG }})
         run: git clone --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp.git app/src/main/cpp/llama.cpp
-
       - name: Cache voice models
         id: models
         uses: actions/cache@v4
         with:
           path: app/src/main/assets
           key: models-amy-priyamvada-int8-v4
-
       - name: Download voice models
         if: steps.models.outputs.cache-hit != 'true'
         run: |
           set -e
           B=https://github.com/k2-fsa/sherpa-onnx/releases/download
           A=app/src/main/assets
-          mkdir -p $A/tts /tmp/m
-          curl -fsSL $B/tts-models/vits-piper-en_US-amy-low-int8.tar.bz2 | tar xj -C /tmp/m
+          mkdir -p "$A/tts" /tmp/m
+          curl -fsSL "$B/tts-models/vits-piper-en_US-amy-low-int8.tar.bz2" | tar xj -C /tmp/m
           P=/tmp/m/vits-piper-en_US-amy-low-int8
-          cp $P/en_US-amy-low.onnx $P/tokens.txt $A/tts/
-          cp -r $P/espeak-ng-data $A/tts/
-          curl -fsSL $B/tts-models/vits-piper-hi_IN-priyamvada-medium-int8.tar.bz2 | tar xj -C /tmp/m
+          cp "$P/en_US-amy-low.onnx" "$P/tokens.txt" "$A/tts/"
+          cp -r "$P/espeak-ng-data" "$A/tts/"
+          curl -fsSL "$B/tts-models/vits-piper-hi_IN-priyamvada-medium-int8.tar.bz2" | tar xj -C /tmp/m
           H=/tmp/m/vits-piper-hi_IN-priyamvada-medium-int8
-          mkdir -p $A/tts/hi
-          cp $H/hi_IN-priyamvada-medium.onnx $H/tokens.txt $A/tts/hi/
-          du -sh $A/*
-
-      - name: Make Gradle wrapper executable
-        run: chmod +x ./gradlew
-
-      - name: Unit tests
-        run: ./gradlew testReleaseUnitTest --stacktrace
-
-      - name: Build release APK
-        run: ./gradlew assembleRelease --stacktrace
-
-      - name: Upload APK
+          mkdir -p "$A/tts/hi"
+          cp "$H/hi_IN-priyamvada-medium.onnx" "$H/tokens.txt" "$A/tts/hi/"
+      - name: Android unit tests and debug APK
+        run: ./gradlew -PciEmulator=true testDebugUnitTest assembleDebug assembleDebugAndroidTest --stacktrace
+      - name: Android instrumentation on API 34 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          script: ./gradlew -PciEmulator=true connectedDebugAndroidTest --stacktrace
+      - name: Release-variant unit tests and APK build
+        run: ./gradlew testReleaseUnitTest assembleRelease --stacktrace
+      - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-release
+          name: friday-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload release APK artifact (debug-key signed CI build; not a public release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: friday-release-apk-ci
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14
-
-      - name: Upload Room schemas
+      - name: Upload Android test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: room-schemas
-          path: app/schemas/
+          name: friday-android-test-reports
+          path: |
+            app/build/reports/tests/
+            app/build/outputs/androidTest-results/
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Upload test report
-        if: failure()
+  blender-smoke:
+    name: Optional Blender portable smoke test
+    if: github.event_name == 'workflow_dispatch' && inputs.run_blender
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender from Ubuntu packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes blender
+          blender --version
+      - name: Render three original Blender frames
+        run: |
+          ROOT="$RUNNER_TEMP/friday-blender"
+          PYTHONPATH=python_runtime python3 -m friday_runtime.cli demo --project "$ROOT/project"
+          blender --background --python-exit-code 1 --python python_runtime/friday_runtime/backends/blender_renderer.py -- "$ROOT/project/project.json" 1 3
+          PYTHONPATH=python_runtime python3 -m friday_runtime.cli inspect-frames "$ROOT/project/blender_output" --expected 3
+      - name: Upload Blender smoke frames
         uses: actions/upload-artifact@v4
         with:
-          name: test-report
-          path: app/build/reports/tests/
+          name: friday-blender-smoke
+          path: ${{ runner.temp }}/friday-blender/project/blender_output/*.png
+          if-no-files-found: error
           retention-days: 7

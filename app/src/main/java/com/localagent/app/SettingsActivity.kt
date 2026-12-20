@@ -133,7 +133,7 @@ class SettingsActivity : Activity() {
             addView(toggle("Smart router (Qwen 0.5B)", f.smartRouter) { on -> features.update { it.copy(smartRouter = on) } })
             addView(toggle("Workflows (experimental, restart Friday)", f.workflows) { on -> features.update { it.copy(workflows = on) } })
             addView(toggle("Video Studio (experimental project + frame runtime)", f.autonomousVideoStudio) { on ->
-                features.update { it.copy(universalExecutionEngine = on, universalSkillRegistry = on, autonomousVideoStudio = on) }
+                features.update { it.copy(universalExecutionEngine = on, universalSkillRegistry = on, autonomousVideoStudio = on, mediacodecBackend = on) }
             })
             addView(ui.pill("Open Video Studio projects and playback", filled = false) {
                 startActivity(Intent(this@SettingsActivity, VideoStudioActivity::class.java))

@@ -36,12 +36,16 @@ class VideoStudioActivity : Activity() {
         player.setMediaController(controller); controller?.setAnchorView(player)
         container.addView(player,LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,520))
         container.addView(Button(this).apply { text="Refresh projects and videos"; setOnClickListener { refresh() } })
+        container.addView(Button(this).apply {
+            text="Cancel active render"
+            setOnClickListener { status.text=if(com.localagent.video.AndroidVideoEncoder.cancelActive()) "Cancellation requested; partial output will be discarded." else "No active render is running." }
+        })
         setContentView(ScrollView(this).apply { addView(container) })
         refresh()
     }
 
     private fun refresh() {
-        while(container.childCount>4) container.removeViewAt(4)
+        while(container.childCount>5) container.removeViewAt(5)
         val root=File(filesDir,"VideoProjects")
         root.listFiles()?.filter { it.isDirectory && File(it,"project.json").isFile }?.sortedByDescending { it.lastModified() }?.forEach { folder ->
             val meta=runCatching { JSONObject(File(folder,"project.json").readText()) }.getOrNull() ?: return@forEach
@@ -57,7 +61,7 @@ class VideoStudioActivity : Activity() {
                 setOnClickListener { play(video.uri,video.file) }
             })
         }
-        if(container.childCount==4) status.text="No saved Video Studio projects or rendered videos yet. Enable the experimental Video Studio toggle and say ‘render local demo video’."
+        if(container.childCount==5) status.text="No saved Video Studio projects or rendered videos yet. Enable the experimental Video Studio toggle and say ‘render local demo video’."
     }
 
     private data class LocalVideo(val label:String,val uri:Uri?=null,val file:File?=null)
@@ -91,6 +95,6 @@ class VideoStudioActivity : Activity() {
         } catch(t:Throwable) { status.text="Playback unavailable: ${t.message?.take(120) ?: "unknown error"}" }
     }
 
-    override fun onStop() { if(::player.isInitialized && player.isPlaying) player.pause(); super.onStop() }
+    override fun onStop() { if(::player.isInitialized) player.stopPlayback(); super.onStop() }
     override fun onDestroy() { controller?.hide(); controller=null; super.onDestroy() }
 }

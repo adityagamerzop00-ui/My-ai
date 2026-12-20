@@ -5,6 +5,17 @@ import android.opengl.Matrix
 import kotlin.math.cos
 import kotlin.math.sin
 
+private object ScenePalette {
+    val grass=floatArrayOf(.15f,.36f,.17f,1f); val bark=floatArrayOf(.30f,.18f,.09f,1f)
+    val leaves1=floatArrayOf(.10f,.31f,.15f,1f); val leaves2=floatArrayOf(.13f,.39f,.18f,1f)
+    val cloud=floatArrayOf(.93f,.97f,1f,1f); val fox=floatArrayOf(.89f,.30f,.07f,1f)
+    val rabbit=floatArrayOf(.66f,.57f,.54f,1f); val foxBelly=floatArrayOf(1f,.79f,.48f,1f)
+    val rabbitBelly=floatArrayOf(.94f,.86f,.82f,1f); val eye=floatArrayOf(.025f,.02f,.02f,1f)
+    val tail=floatArrayOf(.75f,.22f,.045f,1f)
+    val treeX=floatArrayOf(-5.4f,-3.6f,3.4f,5.3f); val cloudOffsets=floatArrayOf(-.55f,0f,.52f)
+    val limbSides=floatArrayOf(-1f,1f)
+}
+
 /** OpenGL ES 2 scene with original generated low-poly geometry and deterministic time sampling. */
 internal class LowPolySceneRenderer(private val width: Int, private val height: Int) {
     private val program: Int
@@ -57,15 +68,15 @@ internal class LowPolySceneRenderer(private val width: Int, private val height: 
         Matrix.setLookAtM(view, 0, cameraX, 3.4f, 9.2f, cameraX + .25f, .9f, 0f, 0f, 1f, 0f)
         Matrix.multiplyMM(viewProjection, 0, projection, 0, view, 0)
 
-        drawMesh(ground, 0f, -.08f, 0f, 15f, 1f, 15f, floatArrayOf(.15f,.36f,.17f,1f))
-        for (x in floatArrayOf(-5.4f, -3.6f, 3.4f, 5.3f)) {
-            drawMesh(cylinder, x, .66f, -1.25f, .14f, .82f, .14f, floatArrayOf(.30f,.18f,.09f,1f))
-            drawMesh(cone, x, 1.78f, -1.25f, .72f, 1.42f, .72f, floatArrayOf(.10f,.31f,.15f,1f))
-            drawMesh(cone, x, 2.40f, -1.25f, .53f, 1.05f, .53f, floatArrayOf(.13f,.39f,.18f,1f))
+        drawMesh(ground, 0f, -.08f, 0f, 15f, 1f, 15f, ScenePalette.grass)
+        for (x in ScenePalette.treeX) {
+            drawMesh(cylinder, x, .66f, -1.25f, .14f, .82f, .14f, ScenePalette.bark)
+            drawMesh(cone, x, 1.78f, -1.25f, .72f, 1.42f, .72f, ScenePalette.leaves1)
+            drawMesh(cone, x, 2.40f, -1.25f, .53f, 1.05f, .53f, ScenePalette.leaves2)
         }
         val cloudX = ((timeSeconds * .34f + 6.5f) % 13f) - 6.5f
-        for (offset in floatArrayOf(-.55f, 0f, .52f)) drawMesh(sphere, cloudX + offset, 4.1f, -3.7f,
-            .48f, .18f, .28f, floatArrayOf(.93f,.97f,1f,1f))
+        for (offset in ScenePalette.cloudOffsets) drawMesh(sphere, cloudX + offset, 4.1f, -3.7f,
+            .48f, .18f, .28f, ScenePalette.cloud)
         val foxX = VideoTimeline.foxPosition((timeSeconds * 24f).toInt(), 24)
         drawAnimal("fox", foxX, timeSeconds, 1f)
         if (timeSeconds >= 2.5f) drawAnimal("rabbit", minOf(3.4f, foxX + 1.65f), timeSeconds-2.5f, -1f)
@@ -73,8 +84,8 @@ internal class LowPolySceneRenderer(private val width: Int, private val height: 
 
     private fun drawAnimal(kind: String, x: Float, t: Float, facing: Float) {
         val fox = kind == "fox"
-        val coat = if (fox) floatArrayOf(.89f,.30f,.07f,1f) else floatArrayOf(.66f,.57f,.54f,1f)
-        val light = if (fox) floatArrayOf(1f,.79f,.48f,1f) else floatArrayOf(.94f,.86f,.82f,1f)
+        val coat = if (fox) ScenePalette.fox else ScenePalette.rabbit
+        val light = if (fox) ScenePalette.foxBelly else ScenePalette.rabbitBelly
         val bob = sin(t*8f)*.045f
         drawMesh(sphere,x,.72f+bob,0f,.58f,.38f,.34f,coat)
         drawMesh(sphere,x+facing*.06f,.67f+bob,.30f,.36f,.27f,.10f,light)
@@ -83,10 +94,10 @@ internal class LowPolySceneRenderer(private val width: Int, private val height: 
         val earY = if (fox) 1.56f else 1.72f
         drawMesh(if (fox) cone else sphere,x+facing*.31f,earY+bob,0f,.13f,if (fox) .27f else .38f,.12f,coat)
         drawMesh(if (fox) cone else sphere,x+facing*.58f,earY-.04f+bob,0f,.12f,if (fox) .25f else .36f,.12f,coat)
-        drawMesh(sphere,x+facing*.58f,1.22f+bob,.276f,.045f,.055f,.032f,floatArrayOf(.025f,.02f,.02f,1f))
-        if (fox) drawMesh(sphere,x-facing*.73f,.89f+bob,-.02f,.48f,.16f,.16f,floatArrayOf(.75f,.22f,.045f,1f))
+        drawMesh(sphere,x+facing*.58f,1.22f+bob,.276f,.045f,.055f,.032f,ScenePalette.eye)
+        if (fox) drawMesh(sphere,x-facing*.73f,.89f+bob,-.02f,.48f,.16f,.16f,ScenePalette.tail)
         val swing = sin(t*8f)*.32f
-        for (side in floatArrayOf(-1f,1f)) {
+        for (side in ScenePalette.limbSides) {
             drawMesh(sphere,x+side*.28f,.32f+bob,0f,.14f,.32f,.14f,coat,swing*side)
             drawMesh(sphere,x+side*.29f-.08f,.08f+bob,0f,.19f,.09f,.20f,light)
         }

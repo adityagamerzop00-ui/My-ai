@@ -50,6 +50,8 @@ class RuntimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             bad=Path(td)/"fake.mp4"; bad.write_bytes(b"not a movie")
             self.assertFalse(validate_mp4(bad))
+            tiny=Path(td)/"tiny.mp4"; tiny.write_bytes(b"\\0\\0\\0 ftyp"+b"moov mdat"*20)
+            self.assertFalse(validate_mp4(tiny))
         self.assertIn("available",FFmpegEncoder(executable=None).capabilities())
     def test_resource_policy_adapts_and_honors_pause_conditions(self):
         normal=calculate_budget(RuntimeConditions(4000,4000))

@@ -14,8 +14,9 @@ android {
         targetSdk = 34
         versionCode = 13
         versionName = "0.5.2"
-        // arm64 only: the language model needs a 64-bit phone anyway.
-        ndk { abiFilters += listOf("arm64-v8a") }
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Shipping remains arm64; CI can additionally build x86_64 for emulator instrumentation.
+        ndk { abiFilters += if (project.hasProperty("ciEmulator")) listOf("arm64-v8a", "x86_64") else listOf("arm64-v8a") }
         externalNativeBuild { cmake { arguments += listOf("-DCMAKE_BUILD_TYPE=Release") } }
     }
     ndkVersion = "27.2.12479018"
@@ -62,4 +63,6 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
 }

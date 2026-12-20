@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-feature android:glEsVersion="0x00020000" android:required="false" />
+
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -50,6 +52,9 @@
 
         <activity android:name=".app.LogsActivity" android:exported="false"
             android:parentActivityName=".app.MainActivity" />
+
+        <activity android:name=".app.VideoStudioActivity" android:exported="false"
+            android:parentActivityName=".app.SettingsActivity" />
 
         <receiver android:name=".app.TapConfirmReceiver" android:exported="false" />
 

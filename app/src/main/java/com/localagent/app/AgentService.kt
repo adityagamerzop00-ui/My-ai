@@ -119,7 +119,27 @@ class AgentService : Service() {
             memory = { if (features.current.memory) core.memory else null },
             workflows = workflows, embedder = core.embedder,
             installedApps = { apps.pairs() }, hlc = { core.hlc.nowString() },
-            enabled = { features.current.fastPath })
+            enabled = { features.current.fastPath },
+            videoStudio = { command ->
+                if (!features.current.autonomousVideoStudio) "Video Studio is experimental and turned off. Enable it in Settings under Memory & automation first."
+                else runCatching {
+                    val result = core.universalExecutionEngine.execute(
+                        "autonomous_video_studio", mapOf("command" to command), java.io.File(filesDir, "VideoProjects")
+                    )
+                    val project = java.io.File(result.getValue("project_path"), "project.json")
+                    val source = org.json.JSONObject(project.readText()).optString("creativeSource", "unknown")
+                    if (command.contains("test video", true) || command.contains("demo", true)) {
+                        VoiceStatus.message.value = "Rendering the clearly labelled local fox-and-rabbit demo; no dialogue or music."
+                        val rendered = com.localagent.video.AndroidVideoEncoder(this@AgentService).renderFoxRabbitDemo { p ->
+                            VoiceStatus.message.value = "Local demo render ${p.percent}% (${p.frame}/${p.totalFrames})"
+                        }
+                        "Local procedural demo rendered (not Gemini-generated): ${rendered.samples} H.264 frames, 640 by 360 at 24 FPS. Saved to ${rendered.uri}. Silent; audio is not implemented."
+                    } else {
+                        val origin = if (source == "configured_gemini") "configured Gemini plan" else "labelled deterministic offline fixture plan (Gemini unavailable or output invalid)"
+                        "Project ${result["project_id"]} saved from $origin. Video export has not been requested. Say ‘render local demo video’ for the separate fixed fox-and-rabbit encoder acceptance demo."
+                    }
+                }.getOrElse { "I couldn't create the Video Studio project: ${it.message?.take(160) ?: "unknown error"}" }
+            })
         if (features.current.workflows) startManifestWatcher(core, workflows)
         scheduleWorkers(features.current)
         scope.launch { runCatching { core.syncKnowledge() }.onFailure { FridayLog.w("DATA", "knowledge sync failed: ${it.message}") } }

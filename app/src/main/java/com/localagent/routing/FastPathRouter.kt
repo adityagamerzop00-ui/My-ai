@@ -35,7 +35,8 @@ class FastPathRouter(
     private val installedApps: () -> List<Pair<String, String>>,       // (label, package)
     private val hlc: () -> String,
     private val enabled: () -> Boolean,
-    private val skillThreshold: Float = 0.80f
+    private val skillThreshold: Float = 0.80f,
+    private val videoStudio: (suspend (String) -> String?)? = null
 ) : FastPath {
 
     private data class Cmd(val re: Regex, val run: suspend (MatchResult, String) -> FastResult?)
@@ -113,6 +114,11 @@ class FastPathRouter(
         if (!enabled()) return null
         val t = TriggerMatcher.normalize(text).replace(Regex("^(?:please|hey|ok|okay)\\s+"), "")
         if (t.isEmpty()) return null
+        val videoRequest = Regex("^(?:friday[, ]+)?(?=.*(?:bana|banao|make|create|generate|produce|story|render|test)).*(?:video|animation|animated|3d).*$", RegexOption.IGNORE_CASE)
+        if (videoRequest.matches(t) && videoStudio != null) {
+            FridayLog.i("ROUTE", "stage1 video studio request")
+            return FastResult.Reply(videoStudio.invoke(text))
+        }
         for (c in commands) c.re.matchEntire(t)?.let { m ->
             FridayLog.i("ROUTE", "stage1 command /${c.re.pattern.take(32)}…/ on \"$t\"")
             c.run(m, t)?.let { return it }

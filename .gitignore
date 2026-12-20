@@ -12,3 +12,9 @@ app/src/main/assets/tts/
 app/src/main/cpp/llama.cpp/
 .cxx/
 app/.cxx/
+# Local generated Friday video previews
+python_runtime/demo_output/
+
+# Python cache files
+__pycache__/
+*.py[cod]

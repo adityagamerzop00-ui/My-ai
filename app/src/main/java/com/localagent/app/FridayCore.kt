@@ -23,6 +23,9 @@ import com.localagent.sync.BackupTarget
 import com.localagent.sync.DriveAppDataTarget
 import com.localagent.sync.LocalBackupTarget
 import com.localagent.workflow.WorkflowStore
+import com.localagent.universal.GeminiCreativeDirector
+import com.localagent.universal.SkillCatalog
+import com.localagent.universal.UniversalExecutionEngine
 import java.util.UUID
 
 /**
@@ -45,6 +48,15 @@ class FridayCore private constructor(ctx: Context) {
     val workflows: WorkflowStore by lazy { WorkflowStore(manifests).also { it.reload() } }
     val providers: ProviderRegistry by lazy {
         ProviderRegistry(manifests, { name -> vault.get(name) }, { features.current.allowLan }).also { it.reload() }
+    }
+    val videoSkills by lazy { SkillCatalog.create(GeminiCreativeDirector(providers)) }
+    val universalExecutionEngine by lazy {
+        UniversalExecutionEngine(videoSkills) { flag ->
+            features.current.universalExecutionEngine && when (flag) {
+                "autonomous_video_studio" -> features.current.autonomousVideoStudio
+                else -> false
+            }
+        }
     }
     val backups: BackupManager by lazy { BackupManager(db, vectors, manifests, hlc, app.filesDir) }
 

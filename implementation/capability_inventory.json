@@ -1,0 +1,21 @@
+{
+  "checkedAtCommit": "d3deaf529943035af2577d167d7a6715c5147068",
+  "items": {
+    "routing_pipeline_logging.py": {"status":"NOT_FOUND","evidence":"no Python source in baseline checkout"},
+    "python_execution_infrastructure": {"status":"IMPLEMENTED_NEW","evidence":"python_runtime/friday_runtime; not connected to Android"},
+    "Android_workflow_DAG": {"status":"FOUND","evidence":"app/src/main/java/com/localagent/workflow/Dag.kt and WorkflowEngine.kt"},
+    "Gemini_provider_dialect": {"status":"FOUND","evidence":"providers/Dialects.kt and ProviderRegistry.kt; configured providers only"},
+    "Gemini_creative_generation": {"status":"IMPLEMENTED_NEW","evidence":"GeminiCreativeDirector using configured Gemini-dialect provider; not exercised without provider config"},
+    "Qwen_model_assets": {"status":"PARTIALLY_FOUND","evidence":"Android LlamaEngine and model download UI; exact advertised model execution not verified"},
+    "Edge_TTS": {"status":"NOT_FOUND","evidence":"no Edge TTS client source found"},
+    "Android_system_TTS": {"status":"FOUND","evidence":"voice/SystemTts.kt; not yet connected to video audio track generation"},
+    "Hermes_AI": {"status":"NOT_FOUND","evidence":"no Hermes source found"},
+    "Termux_or_embedded_Linux": {"status":"NOT_FOUND","evidence":"no integration source found"},
+    "Blender_runtime": {"status":"IMPLEMENTED_NEW","evidence":"optional source backend; executable absent"},
+    "FFmpeg_runtime": {"status":"IMPLEMENTED_NEW","evidence":"optional adapter; executable absent"},
+    "Android_MediaCodec_video_encoder": {"status":"NOT_FOUND","evidence":"not implemented"},
+    "release_policy_DAG": {"status":"NOT_FOUND","evidence":"no release DAG located; build.yml is a release APK workflow"},
+    "accessibility_and_touch_safety": {"status":"FOUND","evidence":"accessibility, confirmation, UI driver and policy code remain untouched"},
+    "apk_updates_notification_channel": {"status":"NOT_FOUND","evidence":"no matching channel verified in inspected app code"}
+  }
+}

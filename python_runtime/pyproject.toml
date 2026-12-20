@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "friday-portable-runtime"
+version = "0.1.0"
+description = "Dependency-light animation project and frame renderer for Friday"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+friday-runtime = "friday_runtime.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["friday_runtime*"]

@@ -55,8 +55,15 @@ class ProviderRegistry(
     fun breaker(id: String) = breakers.getOrPut(id) { CircuitBreaker() }
 
     /** Complete with failover. [onDelta] gets streamed text when given (SSE / NDJSON). */
-    suspend fun complete(prompt: String, system: String? = null, onDelta: ((String) -> Unit)? = null): Result<Pair<String, String>> {
-        val candidates = usable()
+    suspend fun complete(prompt: String, system: String? = null, onDelta: ((String) -> Unit)? = null): Result<Pair<String, String>> =
+        completeSelecting(prompt, system, onDelta) { true }
+
+    /** Explicit capability-scoped call used by dedicated generators; provider secrets remain vault-only. */
+    suspend fun completeForDialects(prompt: String, system: String, dialects: Set<Dialect>): Result<Pair<String, String>> =
+        completeSelecting(prompt, system, null) { it.dialect in dialects }
+
+    private suspend fun completeSelecting(prompt: String, system: String?, onDelta: ((String) -> Unit)?, accepts: (Provider) -> Boolean): Result<Pair<String, String>> {
+        val candidates = usable().filter(accepts)
         if (candidates.isEmpty()) return Result.failure(IllegalStateException("no usable provider (check providers.json and API keys)"))
         var last: Throwable? = null
         for (p in candidates) {

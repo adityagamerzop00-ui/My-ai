@@ -26,7 +26,7 @@
     "android_runtime": "not yet verified; instrumentation cancelled before test result was available"
   },
   "current_uncommitted_scope": [
-    "new manually dispatched .github/workflows/android-runtime.yml with x86_64 API34 emulator, SwiftShader and 120-minute job timeout",
+    "focused manually dispatched android-runtime job in the existing discoverable build workflow; x86_64 API34 emulator, SwiftShader and 120-minute job timeout",
     "enhanced production Video Studio render/play controls and test invoking its render and playback routes",
     "runtime report with hardware/build, AVC capability, GLES/EGL, timestamps, stream, decode-sample hashes, memory-after-render, thermal and cleanup measurements",
     "pullable Android MP4 plus first/middle/last decoded grayscale evidence frames",

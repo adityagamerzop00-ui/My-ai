@@ -75,4 +75,5 @@ Also done: FeatureStore (module toggles), FridayCore (singletons), Action.RunSki
 - Local check: pure classes + their tests compiled and run with kotlinc 2.0.21/JDK 17 in the sandbox (52 tests ok); the full main source set compiled against android.jar + okhttp with only androidx/R errors (not available locally). CI is the real build.
 - Deferred: sentence-by-sentence TTS while the 1.5B generates. Not low risk: the JNI `complete()` returns only the finished grammar-constrained JSON (no token callback), so streaming needs a native callback + partial-JSON reply extraction. Piper already plays each reply sentence by sentence.
 - Deferred: background answers are not recorded in working memory (MemorySink only sees the head's line).
+- CI: run 50577737097 (3dfd7c7) **green** on the first try — unit tests + release APK, artifact `app-release` (~59 MB).
 - Main NOT updated (owner: hold main until confirmed).

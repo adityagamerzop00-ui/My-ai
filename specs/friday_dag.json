@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "architecture": "DAG / contract-first / feature-isolated staging",
+  "routing": {
+    "small_model": "Qwen 0.5B",
+    "large_model": "Qwen 1.5B",
+    "small_model_max_complexity": 0.38,
+    "complexity_score_range": [0.0, 1.0],
+    "no_model_fallback": "record fallback reason and return unavailable; never silently claim a model ran"
+  },
+  "nodes": [
+    {"id":"inventory","inputs":{"repo":"string"},"outputs":{"map":"object"},"depends_on":[],"routing":"Qwen 0.5B"},
+    {"id":"routing","inputs":{"request":"string"},"outputs":{"decision":"object"},"depends_on":["inventory"],"routing":"Qwen 1.5B"},
+    {"id":"dag_contracts","inputs":{"specs":"array"},"outputs":{"plan":"object"},"depends_on":["inventory"],"routing":"Qwen 1.5B"},
+    {"id":"staging","inputs":{"plan":"object"},"outputs":{"checkpoint":"string"},"depends_on":["dag_contracts"],"routing":"Qwen 1.5B"},
+    {"id":"manifest","inputs":{"artifacts":"array"},"outputs":{"hashes":"object"},"depends_on":["staging"],"routing":"Qwen 0.5B"},
+    {"id":"android_build","inputs":{"verified_source":"string"},"outputs":{"apk":"string"},"depends_on":["staging","manifest"],"routing":"Qwen 1.5B"},
+    {"id":"training","inputs":{"traces":"array"},"outputs":{"gate":"object"},"depends_on":["dag_contracts"],"routing":"Qwen 1.5B"},
+    {"id":"beta_rollout","inputs":{"telemetry":"object"},"outputs":{"decision":"object"},"depends_on":["android_build","training"],"routing":"Qwen 1.5B"},
+    {"id":"core_compatibility","inputs":{"baseline":"object"},"outputs":{"checks":"array"},"depends_on":["inventory"],"routing":"Qwen 0.5B"}
+  ],
+  "feature_contracts": {
+    "core_platform": {"inputs":{"baseline":"object"},"outputs":{"compatibility_checks":"array"},"preserve":["touch/accessibility","rendering","video workflows","habits","embedded Linux/Hermes/wake word/TTS/Gemini/web/image/API integrations"]},
+    "autonomous_updates": {"inputs":{"patches":"array"},"outputs":{"checkpoint_hash":"string","promoted":"boolean"},"gates":["static validation","mock dry run","feature toggle","atomic replace","rollback"]},
+    "android_apk": {"inputs":{"verified_source":"string"},"outputs":{"debug_apk":"string"},"gates":["unit tests pass before assembleDebug"]},
+    "training_lora": {"inputs":{"scrubbed_traces":"array"},"outputs":{"training_batch":"object"},"gates":["teacher >= 0.85","synthetic <= 0.35","weekly or 500 examples","replay >= 0.30","touch regression 0","golden >= 0.98","critical violations 0","p95 increase <= 0.05"]},
+    "beta_release": {"inputs":{"shadow_telemetry":"object"},"outputs":{"ring_decision":"object"},"rings":[5,25,100],"rollback":{"error_rate_gt":0.01,"latency_ratio_gt":"configurable threshold"}},
+    "routing_pipeline": {"inputs":{"request":"string"},"outputs":{"timestamp":"string","complexity_score":"number","selected_model":"string","latency_ms":"number","fallback_reason":"string|null","execution_outcome":"string"}}
+  }
+}

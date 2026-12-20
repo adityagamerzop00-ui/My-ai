@@ -1,12 +1,13 @@
 package com.localagent.routing
 
+import java.time.Instant
 import java.util.Locale
 
 /**
  * 0.5.2: one ROUTER line per voice command saying which model handled it. Pure Kotlin (no Android) so it is unit-tested.
  *
- * ROUTER cmd="<text, max 60>" model=<fast-path|Qwen 0.5B|Qwen 1.5B|rules> action=<action|chat> route=<local|cloud_gemini|->
- *        status=<ok|failed|needs_confirm|fallback> conf=<0.00> parse_ms=<n> exec_ms=<n> reason=<why fallback|->
+ * ROUTER ts=<UTC ISO-8601> cmd="<text, max 60>" complexity=<0.00> model=<...> action=<...> route=<...>
+ *        status=<...> outcome=<...> conf=<0.00> latency_ms=<n> parse_ms=<n> exec_ms=<n> reason=<...>
  *
  * FridayLog writes the area "ROUTER" in front of [RouterLine.format] and runs its PII redaction over the whole line.
  */
@@ -42,15 +43,23 @@ data class RouterLine(
     val conf: Double,
     val parseMs: Long,
     val execMs: Long,
-    val reason: String?
+    val reason: String?,
+    val complexity: Double = TaskComplexity.score(cmd),
+    val latencyMs: Long = parseMs + execMs,
+    val outcome: String = status.name,
+    val timestamp: String = Instant.now().toString()
 ) {
     fun format(): String = buildString {
-        append("cmd=\"").append(RouterLog.cmd(cmd)).append('"')
+        append("ts=").append(RouterLog.token(timestamp))
+        append(" cmd=\"").append(RouterLog.cmd(cmd)).append('"')
+        append(" complexity=").append(String.format(Locale.US, "%.2f", if (complexity.isNaN()) 0.0 else complexity.coerceIn(0.0, 1.0)))
         append(" model=").append(model)
         append(" action=").append(RouterLog.token(action))
         append(" route=").append(RouterLog.token(route))
         append(" status=").append(status.name)
+        append(" outcome=").append(RouterLog.token(outcome))
         append(" conf=").append(String.format(Locale.US, "%.2f", if (conf.isNaN()) 0.0 else conf.coerceIn(0.0, 1.0)))
+        append(" latency_ms=").append(latencyMs.coerceAtLeast(0))
         append(" parse_ms=").append(parseMs.coerceAtLeast(0))
         append(" exec_ms=").append(execMs.coerceAtLeast(0))
         append(" reason=").append(RouterLog.token(reason))
@@ -65,6 +74,9 @@ data class RouterLine(
  * Status only escalates: ok/fallback -> needs_confirm -> failed.
  */
 class RouterTrace(val cmd: String) {
+    val startedAtMs: Long = System.currentTimeMillis()
+    val complexity: Double = TaskComplexity.score(cmd)
+    var outcome: String = "pending"
     var model: String = RouterLog.Model.RULES
     var action: String = "chat"
     var route: String = "-"
@@ -89,7 +101,11 @@ class RouterTrace(val cmd: String) {
         RouterLog.Status.ok -> Unit
     }
 
-    fun line() = RouterLine(cmd, model, action, route, status, conf, parseMs, execMs, reasons.joinToString(",").ifEmpty { null })
+    fun line() = RouterLine(
+        cmd, model, action, route, status, conf, parseMs, execMs,
+        reasons.joinToString(",").ifEmpty { null }, complexity,
+        System.currentTimeMillis() - startedAtMs, if (outcome == "pending") status.name else outcome
+    )
 
     /** Returns the formatted body the first time only, so a command can never log twice. */
     fun take(): String? { if (emitted) return null; emitted = true; return line().format() }

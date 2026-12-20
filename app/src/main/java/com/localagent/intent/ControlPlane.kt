@@ -74,6 +74,11 @@ class ControlPlane(
             tr.failed(if (t is kotlinx.coroutines.CancellationException) "cancelled" else "error")
             throw t
         } finally {
+            if (tr.outcome == "pending") tr.outcome = when (tr.line().status) {
+                RouterLog.Status.failed -> "failed"
+                RouterLog.Status.needs_confirm -> "awaiting_confirmation"
+                else -> "completed"
+            }
             tr.take()?.let { FridayLog.i(RouterLog.TAG, it) }
             if (trace === tr) trace = null
         }
@@ -179,11 +184,17 @@ class ControlPlane(
                 }
             }
         }
-        // 2b. Smart router: 0.5B intent parser -> deterministic dispatcher. Unknown / low confidence falls through.
+        // 2b. Complexity-enforced routing: deterministic/local tasks use 0.5B; multi-step/reasoning
+        // tasks bypass it and use the 1.5B planner. This avoids spending small-model latency on work it cannot do.
         val sr = smartRouter
         if (pendingClarify != null) tr?.fallback("clarify_pending")
+        else if (tr != null && tr.complexity > com.localagent.routing.TaskComplexity.SMALL_MODEL_MAX) {
+            tr.fallback("complexity_high")
+            FridayLog.i("ROUTE", "complexity=${String.format(java.util.Locale.US, "%.2f", tr.complexity)} -> Qwen 1.5B")
+        }
         else if (sr == null) tr?.fallback("parser_not_loaded")
         else {
+            tr?.model = RouterLog.Model.QWEN_05B
             val hit = runCatching { sr.route(texts[0], tr) }.getOrElse {
                 if (it is kotlinx.coroutines.CancellationException) throw it
                 FridayLog.e("PARSE", "smart router failed", it); tr?.fallback("router_error"); null

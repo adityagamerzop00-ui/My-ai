@@ -12,3 +12,5 @@ app/src/main/assets/tts/
 app/src/main/cpp/llama.cpp/
 .cxx/
 app/.cxx/
+__pycache__/
+*.py[cod]

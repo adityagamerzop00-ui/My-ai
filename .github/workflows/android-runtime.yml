@@ -1,0 +1,110 @@
+name: Friday Android runtime verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      emulator_api:
+        description: Android API level (runtime test is targeted at API 34)
+        required: true
+        default: '34'
+        type: choice
+        options: ['34']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: friday-android-runtime-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android-runtime:
+    name: Production OpenGL to MediaCodec MP4 instrumentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Configure Android SDK 34
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          test -d "$SDK_ROOT"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          "$SDKMANAGER" --install "platforms;android-34" "build-tools;34.0.0" "platform-tools" "cmake;3.22.1" "ndk;27.2.12479018"
+      - name: Fetch Android native and AAR build dependencies
+        env:
+          SHERPA_VERSION: 2.0.4
+          LLAMA_TAG: v1.2.0
+        run: |
+          mkdir -p app/libs
+          curl -fsSL -o app/libs/sherpa-onnx.aar "https://github.com/k2-fsa/sherpa-onnx/releases/download/v${SHERPA_VERSION}/sherpa-onnx-${SHERPA_VERSION}.aar"
+          git clone --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp.git app/src/main/cpp/llama.cpp
+      - name: Build actual app and instrumentation APKs
+        run: ./gradlew -PciEmulator=true assembleDebug assembleDebugAndroidTest --stacktrace
+      - name: Boot API 34 emulator and run focused production render test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-boot-timeout: 900000
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            mkdir -p "$RUNNER_TEMP/android-runtime/device"
+            collect_evidence() {
+              adb pull /sdcard/Android/data/com.localagent/files/friday-verification "$RUNNER_TEMP/android-runtime/device/" || true
+              adb logcat -d -v threadtime -s AndroidRuntime:E MediaCodec:I MediaMuxer:I EGL_emulation:I > "$RUNNER_TEMP/android-runtime/sanitized-logcat.txt" || true
+            }
+            trap collect_evidence EXIT
+            adb wait-for-device
+            adb shell getprop sys.boot_completed | grep -q 1
+            adb devices -l
+            adb logcat -c
+            ./gradlew -PciEmulator=true connectedDebugAndroidTest --stacktrace
+      - name: Validate generated Android MP4 on host
+        if: always()
+        run: |
+          D="$RUNNER_TEMP/android-runtime/device/friday-verification"
+          if test -s "$D/android-friday-demo.mp4"; then
+            sudo apt-get update && sudo apt-get install --yes ffmpeg
+            ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate,nb_read_frames -show_entries format=duration -of json "$D/android-friday-demo.mp4" > "$D/host-ffprobe.json"
+            ffmpeg -v error -ss 0.1 -i "$D/android-friday-demo.mp4" -frames:v 1 -y "$D/first-frame.png"
+            ffmpeg -v error -ss 5.0 -i "$D/android-friday-demo.mp4" -frames:v 1 -y "$D/middle-frame.png"
+            ffmpeg -v error -ss 9.7 -i "$D/android-friday-demo.mp4" -frames:v 1 -y "$D/last-frame.png"
+            python3 - "$D" <<'PY'
+            import hashlib,json,pathlib,subprocess,sys
+            d=pathlib.Path(sys.argv[1]); p=json.loads((d/'host-ffprobe.json').read_text()); s=p['streams'][0]; duration=float(p['format']['duration'])
+            assert s['codec_name']=='h264' and (s['width'],s['height'])==(640,360),s
+            assert s['r_frame_rate']=='24/1' and 9.8<=duration<=10.2 and int(s['nb_read_frames']) in range(238,243),(s,duration)
+            files=[d/f'{n}-frame.png' for n in ('first','middle','last')]
+            hashes=[hashlib.sha256(x.read_bytes()).hexdigest() for x in files]; assert len(set(hashes))==3,hashes
+            (d/'host-validation.json').write_text(json.dumps({'valid':True,'codec':s['codec_name'],'width':s['width'],'height':s['height'],'fps':s['r_frame_rate'],'duration':duration,'frames':s['nb_read_frames'],'sampleSha256':hashes},indent=2))
+            print((d/'host-validation.json').read_text())
+            PY
+            sha256sum "$D/android-friday-demo.mp4" > "$D/android-friday-demo.mp4.sha256"
+          else
+            echo 'No Android MP4 was produced; not creating a placeholder.'
+          fi
+      - name: Upload Android runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: friday-android-runtime-evidence
+          path: |
+            ${{ runner.temp }}/android-runtime/device/friday-verification/**
+            ${{ runner.temp }}/android-runtime/sanitized-logcat.txt
+            app/build/outputs/androidTest-results/**
+            app/build/reports/androidTests/**
+          if-no-files-found: warn
+          retention-days: 14

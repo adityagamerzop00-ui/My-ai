@@ -27,7 +27,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 /** Incremental 10-second ES2 -> MediaCodec input Surface -> EGL -> H.264/MP4 pipeline. */
 class AndroidVideoEncoder(private val context: Context) {
     data class Progress(val frame: Int, val totalFrames: Int, val percent: Int)
-    data class Result(val uri: Uri, val mime: String, val width: Int, val height: Int, val fps: Int, val samples: Int, val durationUs: Long, val codecName: String)
+    data class Result(val uri: Uri, val mime: String, val width: Int, val height: Int, val fps: Int, val samples: Int, val durationUs: Long, val codecName: String, val timestampsUs: List<Long>, val eglDiagnostics: Map<String, String?>, val colorFormat: Int = MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
     class RenderException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
     private val cancelled = AtomicBoolean(false)
@@ -77,12 +77,13 @@ class AndroidVideoEncoder(private val context: Context) {
             check(mux.started) { "encoder did not provide an output format" }
             muxer.stop(); muxer.release(); muxer=null
             codec.stop(); codec.release()
+            val eglDiagnostics=egl.diagnostics()
             egl.release(); egl=null; inputSurface.release(); inputSurface=null
             validate(partial,width,height,fps,totalFrames)
             if(complete.exists()) complete.delete()
             check(partial.renameTo(complete)) { "could not atomically finalize encoded file" }
             val uri=publish(complete)
-            Result(uri,"video/avc",width,height,fps,mux.samples,mux.durationUs,encoderInfo.name)
+            Result(uri,"video/avc",width,height,fps,mux.samples,mux.durationUs,encoderInfo.name,mux.timestampsUs.toList(),eglDiagnostics)
         } catch (t:Throwable) {
             runCatching { egl?.release() }; runCatching { inputSurface?.release() }
             runCatching { codec.stop() }
@@ -108,7 +109,7 @@ class AndroidVideoEncoder(private val context: Context) {
         return CodecChoice(found.name)
     }
 
-    private class MuxState { var track=-1; var started=false; var samples=0; var durationUs=0L }
+    private class MuxState { var track=-1; var started=false; var samples=0; var durationUs=0L; val timestampsUs=mutableListOf<Long>() }
     private fun drain(codec:MediaCodec,muxer:MediaMuxer,state:MuxState,endOfStream:Boolean,cancelled:AtomicBoolean) {
         val info=MediaCodec.BufferInfo(); val deadline=System.currentTimeMillis()+30_000
         while(true) {
@@ -130,7 +131,7 @@ class AndroidVideoEncoder(private val context: Context) {
                         check(state.started) { "encoded sample arrived before output format" }
                         buffer.position(info.offset); buffer.limit(info.offset+info.size)
                         muxer.writeSampleData(state.track,buffer,info)
-                        state.samples++; state.durationUs=maxOf(state.durationUs,info.presentationTimeUs)
+                        state.samples++; state.durationUs=maxOf(state.durationUs,info.presentationTimeUs); state.timestampsUs+=info.presentationTimeUs
                     }
                     val eos=info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
                     codec.releaseOutputBuffer(index,false)
@@ -189,6 +190,7 @@ class AndroidVideoEncoder(private val context: Context) {
         private val display=EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
         private val context:android.opengl.EGLContext
         private val window:android.opengl.EGLSurface
+        private lateinit var config:android.opengl.EGLConfig
         init {
             check(display!=EGL14.EGL_NO_DISPLAY) { "EGL display unavailable" }
             val versions=IntArray(2); check(EGL14.eglInitialize(display,versions,0,versions,1)) { "EGL init failed" }
@@ -196,16 +198,23 @@ class AndroidVideoEncoder(private val context: Context) {
                 EGL14.EGL_RENDERABLE_TYPE,EGL14.EGL_OPENGL_ES2_BIT,EGL_RECORDABLE_ANDROID,1,EGL14.EGL_NONE)
             val configs=arrayOfNulls<android.opengl.EGLConfig>(1); val count=IntArray(1)
             check(EGL14.eglChooseConfig(display,attrs,0,configs,0,1,count,0) && count[0]>0) { "no recordable ES2 EGL config" }
+            config=requireNotNull(configs[0])
             val ctxAttrs=intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION,2,EGL14.EGL_NONE)
-            context=EGL14.eglCreateContext(display,configs[0],EGL14.EGL_NO_CONTEXT,ctxAttrs,0)
+            context=EGL14.eglCreateContext(display,config,EGL14.EGL_NO_CONTEXT,ctxAttrs,0)
             check(context!=EGL14.EGL_NO_CONTEXT) { "EGL context creation failed" }
-            window=EGL14.eglCreateWindowSurface(display,configs[0],surface,intArrayOf(EGL14.EGL_NONE),0)
+            window=EGL14.eglCreateWindowSurface(display,config,surface,intArrayOf(EGL14.EGL_NONE),0)
             check(window!=EGL14.EGL_NO_SURFACE) { "EGL encoder window creation failed" }
             check(EGL14.eglMakeCurrent(display,window,window,context)) { "EGL make-current failed" }
         }
         fun present(timeUs:Long) {
             check(EGLExt.eglPresentationTimeANDROID(display,window,timeUs)) { "EGL presentation timestamp failed" }
             check(EGL14.eglSwapBuffers(display,window)) { "EGL encoder surface swap failed" }
+        }
+        fun diagnostics():Map<String,String?> {
+            val cfg=arrayOf(EGL14.EGL_RED_SIZE,EGL14.EGL_GREEN_SIZE,EGL14.EGL_BLUE_SIZE,EGL14.EGL_ALPHA_SIZE,EGL14.EGL_SURFACE_TYPE,EGL14.EGL_RENDERABLE_TYPE)
+            val values=cfg.map { attr -> val v=IntArray(1); EGL14.eglGetConfigAttrib(display,config,attr,v,0); v[0].toString() }
+            return mapOf("eglVendor" to EGL14.eglQueryString(display,EGL14.EGL_VENDOR),"eglVersion" to EGL14.eglQueryString(display,EGL14.EGL_VERSION),
+                "glVendor" to GLES20.glGetString(GLES20.GL_VENDOR),"glRenderer" to GLES20.glGetString(GLES20.GL_RENDERER),"glVersion" to GLES20.glGetString(GLES20.GL_VERSION),"selectedConfigAttributes" to values.joinToString(","))
         }
         fun release() {
             EGL14.eglMakeCurrent(display,EGL14.EGL_NO_SURFACE,EGL14.EGL_NO_SURFACE,EGL14.EGL_NO_CONTEXT)

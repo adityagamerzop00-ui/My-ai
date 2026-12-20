@@ -14,6 +14,12 @@ import android.widget.MediaController
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.VideoView
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.io.File
 
@@ -23,6 +29,14 @@ class VideoStudioActivity : Activity() {
     private lateinit var player: VideoView
     private lateinit var status: TextView
     private var controller: MediaController? = null
+    private val activityScope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
+    private var renderJob:Job?=null
+    internal lateinit var renderDemoButton:Button
+    internal var onRenderFinished:((com.localagent.video.AndroidVideoEncoder.Result?,Throwable?)->Unit)?=null
+    internal var onVideoPrepared:(()->Unit)?=null
+    internal var onVideoCompleted:(()->Unit)?=null
+    internal var onPlaybackError:((Int,Int)->Unit)?=null
+    internal fun previewExportedVideo(uri:Uri) { play(uri,null) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,12 +54,14 @@ class VideoStudioActivity : Activity() {
             text="Cancel active render"
             setOnClickListener { status.text=if(com.localagent.video.AndroidVideoEncoder.cancelActive()) "Cancellation requested; partial output will be discarded." else "No active render is running." }
         })
+        renderDemoButton=Button(this).apply { text="Render local demo video"; setOnClickListener { renderDemo() } }
+        container.addView(renderDemoButton)
         setContentView(ScrollView(this).apply { addView(container) })
         refresh()
     }
 
     private fun refresh() {
-        while(container.childCount>5) container.removeViewAt(5)
+        while(container.childCount>6) container.removeViewAt(6)
         val root=File(filesDir,"VideoProjects")
         root.listFiles()?.filter { it.isDirectory && File(it,"project.json").isFile }?.sortedByDescending { it.lastModified() }?.forEach { folder ->
             val meta=runCatching { JSONObject(File(folder,"project.json").readText()) }.getOrNull() ?: return@forEach
@@ -61,7 +77,25 @@ class VideoStudioActivity : Activity() {
                 setOnClickListener { play(video.uri,video.file) }
             })
         }
-        if(container.childCount==5) status.text="No saved Video Studio projects or rendered videos yet. Enable the experimental Video Studio toggle and say ‘render local demo video’."
+        if(container.childCount==6) status.text="No saved Video Studio projects or rendered videos yet. Enable the experimental Video Studio toggle and say ‘render local demo video’."
+    }
+
+    private fun renderDemo() {
+        if(renderJob?.isActive==true) return
+        renderDemoButton.isEnabled=false
+        status.text="Rendering the original fox-and-rabbit scene…"
+        renderJob=activityScope.launch {
+            try {
+                val encoder=com.localagent.video.AndroidVideoEncoder(this@VideoStudioActivity)
+                val rendered=encoder.renderFoxRabbitDemo { p -> runOnUiThread { status.text="Rendering ${p.percent}% · frame ${p.frame}/${p.totalFrames}" } }
+                status.text="Export complete · ${rendered.width}×${rendered.height} · ${rendered.samples} frames · ${rendered.uri}"
+                refresh()
+                onRenderFinished?.invoke(rendered,null)
+            } catch(t:Throwable) {
+                status.text=if(t is kotlinx.coroutines.CancellationException) "Render cancelled; incomplete output discarded." else "Render failed: ${t.message ?: t.javaClass.simpleName}"
+                onRenderFinished?.invoke(null,t)
+            } finally { renderDemoButton.isEnabled=true }
+        }
     }
 
     private data class LocalVideo(val label:String,val uri:Uri?=null,val file:File?=null)
@@ -90,11 +124,13 @@ class VideoStudioActivity : Activity() {
             player.setOnPreparedListener { media ->
                 status.text="Preview · ${media.videoWidth}×${media.videoHeight} · ${media.duration/1000}s"
                 player.start()
+                onVideoPrepared?.invoke()
             }
-            player.setOnErrorListener { _,what,extra -> status.text="Could not play this video (decoder error $what/$extra)."; true }
+            player.setOnCompletionListener { status.text="Playback complete."; onVideoCompleted?.invoke() }
+            player.setOnErrorListener { _,what,extra -> status.text="Could not play this video (decoder error $what/$extra)."; onPlaybackError?.invoke(what,extra); true }
         } catch(t:Throwable) { status.text="Playback unavailable: ${t.message?.take(120) ?: "unknown error"}" }
     }
 
     override fun onStop() { if(::player.isInitialized) player.stopPlayback(); super.onStop() }
-    override fun onDestroy() { controller?.hide(); controller=null; super.onDestroy() }
+    override fun onDestroy() { controller?.hide(); controller=null; activityScope.cancel(); super.onDestroy() }
 }

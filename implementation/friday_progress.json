@@ -1,30 +1,40 @@
 {
   "branch": "arena/290759a8-my-ai",
   "base_commit": "d3deaf529943035af2577d167d7a6715c5147068",
-  "latest_committed_checkpoint": "3836093",
-  "current_pending_commit": "CI repair and renderer review changes in working tree",
-  "build_configuration": {"gradle":"8.7", "agp":"8.5.2", "kotlin":"2.0.21", "required_jdk":17, "compile_sdk":34, "target_sdk":34, "min_sdk":26},
+  "head_at_checkpoint_start": "e36b9e12fe0edd7f4b7750fb523d4d6e5a3d19d9",
+  "current_checkpoint": "instrumenting production Video Studio -> OpenGL ES -> EGL -> Android MediaCodec AVC surface -> MediaMuxer; preparing a manually dispatchable API 34 runtime workflow",
+  "historical_run_50597240783": {
+    "url": "https://github.com/adityagamerzop00-ui/My-ai/actions/runs/50597240783",
+    "overall": "cancelled",
+    "portable_python_png_job": "passed",
+    "host_ffmpeg_job": "passed; artifact friday-portable-mp4-demo remains listed, 93154 bytes compressed artifact size",
+    "android_build_job": "Android SDK setup, Gradle, dependency fetches, debug test/build, release test/build and both APK artifact uploads passed",
+    "apk_artifacts": [
+      {"name":"friday-debug-apk","artifact_compressed_bytes":82494130,"expired":false},
+      {"name":"friday-release-apk-ci","artifact_compressed_bytes":59043498,"expired":false}
+    ],
+    "instrumentation": "cancelled; action step started at 07:44:21Z and job ended at 08:36:16Z; no test result could be established from API step list",
+    "cancellation_cause": "GitHub check annotation explicitly says job exceeded maximum execution time of 1h0m0s; workflow job timeout was 60 minutes",
+    "emulator_boot_and_test_start": "not established: step was the emulator-runner wrapper, but result artifact/log archive download failed with EOF from GitHub blob host",
+    "available_artifacts": ["friday-android-test-reports", "friday-release-apk-ci", "friday-debug-apk", "friday-portable-mp4-demo", "friday-png-preview"],
+    "download_limit": "gh run download followed GitHub blob storage redirect; connection ended with EOF under outbound host restrictions; APK contents/signatures and report XML cannot yet be independently inspected"
+  },
   "verified": {
-    "Python_unit_tests":"8 passed after current Python changes",
-    "Python_compileall":"passed",
-    "host_FFmpeg_MP4":"verified using PyPI imageio-ffmpeg bundled FFmpeg 7.0.2; output H.264, 640x360, 24fps, 10.00s, 240 decoded frames; representative decoded frames had distinct MD5; MP4 file 95KB at python_runtime/demo_output/friday-demo.mp4",
-    "Android_build":"CI 50595765710: ./gradlew -PciEmulator=true testDebugUnitTest assembleDebug assembleDebugAndroidTest succeeded; release variant skipped after emulator boot failure"
+    "python_tests": "8 passed locally; compileall passed",
+    "host_mp4": "Prior host sample is 640x360 H.264, 24fps, 10s, 240 frames decoded; this is not Android output",
+    "android_compile": "CI run 50597240783 debug and release Gradle build/test steps succeeded",
+    "android_runtime": "not yet verified; instrumentation cancelled before test result was available"
   },
-  "build_environment": {"Java":"Temurin JRE 17.0.9 provisioned through PyPI jdk4py; java -version succeeds", "javac":"missing in that JRE wheel", "Gradle_wrapper":"download from services.gradle.org failed local TLS/outbound host restriction", "Android_SDK":"not available locally"},
-  "remote_CI": {
-    "branch_push":"success; origin/arena/290759a8-my-ai created at 3836093c055d73660eaa1b4ce8ded00be09eed51",
-    "run_id":"50595441631",
-    "run_url":"https://github.com/adityagamerzop00-ui/My-ai/actions/runs/50595441631",
-    "status":"failed",
-    "python_portable_render":"passed; artifact uploaded",
-    "python_post_cache":"passed after pip cache removal",
-    "ffmpeg_job":"passed end-to-end: generated frames, encoded via adapter, verified MP4, uploaded artifact",
-    "android_job":"SDK configuration, Gradle setup, sherpa download, llama fetch, debug unit tests and debug APK build succeeded; emulator boot timed out after the configured default; release variant skipped",
-    "android_artifact":"debug APK not uploaded because the initial workflow placed upload after required emulator step; repair moves uploads ahead of instrumentation and runs release build first",
-    "android_log":"GitHub check annotation confirmed Timeout waiting for emulator to boot; artifact log download failed on hosted blob EOF",
-    "repair_attempts":1
-  },
-  "implemented_unverified": ["Android ES2 GL scene", "MediaCodec/EGL/MediaMuxer MP4 export", "Android playback screen", "Android emulator instrument test", "repaired CI workflow awaiting rerun"],
-  "blocked": ["No Android SDK/device/emulator locally", "No Android compilation or MediaCodec/EGL execution yet", "live Gemini provider not configured"],
-  "next_checkpoint":"Commit and push the repaired branch; watch GitHub Actions run 2; fix up to two additional concrete failure rounds; retrieve APK/video artifacts if jobs pass"
+  "current_uncommitted_scope": [
+    "new manually dispatched .github/workflows/android-runtime.yml with x86_64 API34 emulator, SwiftShader and 120-minute job timeout",
+    "enhanced production Video Studio render/play controls and test invoking its render and playback routes",
+    "runtime report with hardware/build, AVC capability, GLES/EGL, timestamps, stream, decode-sample hashes, memory-after-render, thermal and cleanup measurements",
+    "pullable Android MP4 plus first/middle/last decoded grayscale evidence frames",
+    "host FFmpeg artifact metadata, validation JSON, SHA-256 and representative decoded frames",
+    "APK signature/metadata manifest step",
+    "non-root physical-device verification script"
+  ],
+  "local_environment": {"java":"not installed in current sandbox", "adb":"not installed", "Android_SDK":"not installed", "physical_device":"not connected", "FFmpeg":"not on PATH"},
+  "artifact_validation": "APK artifact records are present in GitHub Actions metadata but artifact archive retrieval failed due EOF from blob storage; do not claim APK signature or manifest validation until rerun produces downloadable manifest",
+  "next_checkpoint": "Validate new workflow YAML and Kotlin changes via Android CI, commit and push only to active branch, dispatch android-runtime.yml, inspect job result/artifacts and stay within three repairs per persistent failure."
 }

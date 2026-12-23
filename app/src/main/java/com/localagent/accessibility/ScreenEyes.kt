@@ -1,6 +1,7 @@
 package com.localagent.accessibility
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.ScreenshotHardwareBuffer
 import android.graphics.Bitmap
 import android.os.Build
 import android.util.Base64
@@ -12,6 +13,7 @@ import com.localagent.routing.VisionSteps
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
+import java.util.concurrent.Executors
 import kotlin.coroutines.resume
 
 /**
@@ -23,6 +25,9 @@ import kotlin.coroutines.resume
  * Call [dump] from AgentDispatchers.ui (it walks the live tree, like UiDriver).
  */
 object ScreenEyes {
+    /** Screenshot callbacks (and the PNG encode that follows) run here, off the UI thread. */
+    private val shotExec = Executors.newSingleThreadExecutor { r -> Thread(r, "friday-shot").apply { isDaemon = true } }
+
     fun dump(svc: AgentAccessibilityService): VisionSteps.ScreenDump? {
         val root = svc.root() ?: return null
         val (_, pairs) = UiDriver.snapshot(root) ?: return null
@@ -39,8 +44,8 @@ object ScreenEyes {
         return withContext(AgentDispatchers.ui) {
             suspendCancellableCoroutine { cont ->
                 runCatching {
-                    svc.takeScreenshot(Display.DEFAULT_DISPLAY, AgentDispatchers.ui, object : AccessibilityService.TakeScreenshotCallback {
-                        override fun onSuccess(info: AccessibilityService.ScreenshotHardwareBuffer) {
+                    svc.takeScreenshot(Display.DEFAULT_DISPLAY, shotExec, object : AccessibilityService.TakeScreenshotCallback {
+                        override fun onSuccess(info: ScreenshotHardwareBuffer) {
                             val encoded = runCatching { encodePng(info) }.getOrNull()
                             if (encoded == null) FridayLog.w("VISION", "screenshot encode failed")
                             if (cont.isActive) cont.resume(encoded)
@@ -58,7 +63,7 @@ object ScreenEyes {
         }
     }
 
-    private fun encodePng(info: AccessibilityService.ScreenshotHardwareBuffer): String? {
+    private fun encodePng(info: ScreenshotHardwareBuffer): String? {
         val bmp = Bitmap.wrapHardwareBuffer(info.hardwareBuffer, info.colorSpace) ?: return null
         val copy = bmp.copy(Bitmap.Config.ARGB_8888, false)
         bmp.recycle()

@@ -1,7 +1,6 @@
 package com.localagent.accessibility
 
 import android.accessibilityservice.AccessibilityService
-import android.accessibilityservice.ScreenshotHardwareBuffer
 import android.graphics.Bitmap
 import android.os.Build
 import android.util.Base64
@@ -45,7 +44,7 @@ object ScreenEyes {
             suspendCancellableCoroutine { cont ->
                 runCatching {
                     svc.takeScreenshot(Display.DEFAULT_DISPLAY, shotExec, object : AccessibilityService.TakeScreenshotCallback {
-                        override fun onSuccess(info: ScreenshotHardwareBuffer) {
+                        override fun onSuccess(info: AccessibilityService.ScreenshotResult) {
                             val encoded = runCatching { encodePng(info) }.getOrNull()
                             if (encoded == null) FridayLog.w("VISION", "screenshot encode failed")
                             if (cont.isActive) cont.resume(encoded)
@@ -63,7 +62,7 @@ object ScreenEyes {
         }
     }
 
-    private fun encodePng(info: ScreenshotHardwareBuffer): String? {
+    private fun encodePng(info: AccessibilityService.ScreenshotResult): String? {
         val bmp = Bitmap.wrapHardwareBuffer(info.hardwareBuffer, info.colorSpace) ?: return null
         val copy = bmp.copy(Bitmap.Config.ARGB_8888, false)
         bmp.recycle()

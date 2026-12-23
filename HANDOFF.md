@@ -52,3 +52,22 @@ Also done: FeatureStore (module toggles), FridayCore (singletons), Action.RunSki
 - `routing/IntentParser.kt` (prompt, GBNF, JSON parse, NegationGuard, ModelGuard; pure Kotlin, tested in `test/.../routing/IntentParserTest.kt`), `routing/SmartRouter.kt` (SmartRouter + IntentDispatcher, tag ROUTER).
 - ControlPlane: stage1 fastPath -> smartRouter -> rules -> 1.5B. AgentService loads the 0.5B after the 1.5B warm-up (`loadParser`, RAM check, SHA check via `ModelStore.rejectReason`).
 - Feature flag `smartRouter` (pref `smart_router`, default on). CI: workflow_dispatch on branch friday-0.5.1-router.
+
+## 0.5.3 (2026-12-23) — local foreground touch execution, EN/HI/Hinglish reliability
+- Scope: video editing / in-app work is local foreground physical touch only (Stage B `ui_action` +
+  AppCatalog), never a generated script (no Python/FFmpeg/MoviePy/OpenCV anywhere; grep-clean).
+- New pure-Kotlin `routing/UiCommands.kt`: EN/HI/Hinglish words -> ordered UiSteps (OpenApp via
+  AppCatalog package, then Tap/Scroll/Back/Home...). Parser params normalised + lexicon scan merged;
+  negated text is never rescued. Unit-tested (`UiCommandsTest`).
+- SmartRouter: tries up to 2 STT alternatives; parser timeout / unknown / low-conf / cloud-for-local /
+  unsupported dispatch -> lexicon rescue (model=rules, `*_rescue` ROUTER reason) before the
+  cloud_gemini -> rules -> 1.5B chain. Negation still aborts. Timeout on alt 1 = rescue-only for alt 2.
+- New `ui_action` tool end-to-end (ToolSpec -> Validator -> Action.UiAction -> Planner -> a11y adapter
+  incl. notifications global) so rules/1.5B fallback can touch too. ConfirmationGate judges UiAction
+  taps by label+transcript; dispatcher taps keep ConfirmPrompt. Executor defence unchanged.
+- AppCatalog: CapCut aliases (cap cut, cap-cut, कैपकट, कैप कट) + prompt map; InShot/KineMaster added;
+  conservative fuzzy lookup for STT mishearings (1 edit, 6+ letters). Reranker entities += aliases.
+- SpeechLanguage.HINGLISH (Roman Hindi; English Piper voice, Hinglish Phrases); PiperTts normalises
+  HINGLISH->ENGLISH engine. GoogleVoiceLoop reply language follows the reranked top candidate.
+- Tests: 74 pure-Kotlin unit tests pass locally (kotlinc 2.0.21 + JDK 17 harness; Android files
+  parse-checked, full compile via CI). Version 0.5.3 / versionCode 14.

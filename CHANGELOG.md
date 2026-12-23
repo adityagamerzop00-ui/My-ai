@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.5.3 — Local foreground touch execution (CapCut-class editors), EN/HI/Hinglish reliability (versionCode 14)
+
+- **Strictly local, physical-touch execution.** Video editing and other in-app work runs only as real
+  touches in the foreground app through the Stage B Kotlin dispatcher (`ui_action`): launch the editor
+  by its AppCatalog package, then tap/scroll/navigate on screen. Friday never generates or runs a
+  script (no Python/FFmpeg/MoviePy/OpenCV anywhere in the path), and editing commands are never
+  handed to web search or answered with how-to text. `routing/UiCommands.kt` maps the parser's params
+  and the user's words to an ordered touch sequence (OpenApp → taps/scrolls), preserving every step
+  of a multi-part request ("CapCut mein text add karo aur export karo" taps Text, Add text, Export).
+- **CapCut-class editors first-class.** `AppCatalog`: CapCut gains spoken aliases (cap cut, cap-cut,
+  कैपकट, कैप कट) and joins the prompt package map; InShot and KineMaster added. Catalog lookup now
+  has a conservative fuzzy fallback (one edit on 6+ letter names) so STT mishearings ("cup cut",
+  "capcutt") still resolve. The 0.5B parser prompt carries CapCut/Hinglish/Devanagari examples and
+  forces those commands local; the 1.5B prompt says in-app steps are `ui_action` device actions.
+- **Multi-language reliability (EN/HI/Hinglish).** The smart router now tries up to two speech
+  alternatives (previously only the top transcript), Google STT language follows the re-ranked
+  candidate actually acted on, and the re-ranker knows catalog aliases so en-IN/hi-IN alternatives
+  snap to the intended app in any script. Replies gain a Hinglish (Roman Hindi) voice line set
+  (`SpeechLanguage.HINGLISH`, English Piper voice) alongside English and Devanagari Hindi.
+- **No dropped tasks at the confidence border.** Parser timeout/error, unknown or < 0.5 confidence,
+  a `cloud_gemini` route for plainly local work, and unsupported dispatches first take the
+  deterministic lexicon rescue (Stage B, logged as `model=rules …_rescue` in the ROUTER line);
+  only then the existing chain runs: cloud_gemini → rules → 1.5B chat. A new `ui_action` tool
+  (ToolSpec → Validator → `Action.UiAction` → Planner → accessibility adapter) gives rules and the
+  1.5B the same touch capability, so the fallback path can still act.
+- **Safety unchanged and applied everywhere.** Validator (unknown app/command → clarify/unsupported),
+  confirmation gate (destructive taps — Delete/Send/Post/Share… by label or transcript — need a yes;
+  the executor still refuses unconfirmed sensitive actions) and the deterministic negation guard
+  (don't/never/mat/नहीं… blocks destructive intents; negated text is never lexicon-rescued) all stay
+  in force on every path, direct dispatcher taps included (ConfirmPrompt).
+- **Tests:** CapCut/EN/HI/Hinglish `UiCommands` sequences and rescues, catalog fuzzy/alias lookup,
+  RuleRouter touch patterns, `ui_action` validator/planner/gate mapping, grammar coverage, Hinglish
+  detection and phrases. (`UiCommands` is pure Kotlin, unit-tested without Android.)
+
 ## 0.5.2 — Router log line (versionCode 13)
 
 - **One ROUTER line per voice command** saying which model handled it, in logcat, the log file and the in-app Logs screen:

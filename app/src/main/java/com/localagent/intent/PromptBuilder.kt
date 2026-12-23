@@ -16,6 +16,8 @@ class PromptBuilder(tools: List<ToolSpec> = Tools.ALL) {
         appendLine("- If a device action is asked but a required detail is missing, use clarify.")
         appendLine("- App map (phrase -> Android package): " + AppCatalog.promptJson())
         appendLine("- Before web_search or any fallback, check the App map. If the user names or implies an app there (\"timer\"/\"alarm\" -> clock), use open_app with its package name, or search_media with that app. Use web_search only for information, never to open an app.")
+        appendLine("- Video editing and other in-app steps are device actions done by physical touches in the foreground app: use open_app for the editor (e.g. CapCut), then ui_action taps (\"New project\", \"Text\", \"Export\"...). Never reply with how-to editing instructions, and never use web_search, when the user asked you to do it.")
+        appendLine("- Commands may be English, Hindi (Devanagari) or Hinglish (Roman Hindi, e.g. \"capcut mein text add karo\"). Treat all three the same and keep the full request: an explicit device action must become its tool call, not a conversational reply.")
         appendLine("Tools:")
         tools.forEach { t ->
             val ps = t.params.joinToString(", ") { p -> p.name + (if (p.required) "" else "?") + typeHint(p.type) }

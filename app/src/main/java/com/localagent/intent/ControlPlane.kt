@@ -184,7 +184,7 @@ class ControlPlane(
         if (pendingClarify != null) tr?.fallback("clarify_pending")
         else if (sr == null) tr?.fallback("parser_not_loaded")
         else {
-            val hit = runCatching { sr.route(texts[0], tr) }.getOrElse {
+            val hit = runCatching { sr.route(texts, tr) }.getOrElse {
                 if (it is kotlinx.coroutines.CancellationException) throw it
                 FridayLog.e("PARSE", "smart router failed", it); tr?.fallback("router_error"); null
             }

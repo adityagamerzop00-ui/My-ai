@@ -172,7 +172,10 @@ class AgentService : Service() {
             espeak.absolutePath, settings.current.ttsSpeed)
         val ctxProvider = object : ContextProvider {
             override suspend fun current() = ContextReranker.Context(
-                entities = apps.labels().associateWith { 0.5f } + contacts.names(200).associateWith { 0.7f },
+                // Launcher labels + contacts + catalog aliases (CapCut splits/Devanagari included), so
+                // en-IN/hi-IN alternatives snap to the app the user meant in any of the three languages.
+                entities = apps.labels().associateWith { 0.5f } + contacts.names(200).associateWith { 0.7f } +
+                    AppCatalog.ALL.flatMap { it.aliases }.associateWith { 0.6f },
                 foregroundApp = AgentAccessibilityService.foreground.value.ifEmpty { null })
         }
         val sink = MemorySink(control, core)

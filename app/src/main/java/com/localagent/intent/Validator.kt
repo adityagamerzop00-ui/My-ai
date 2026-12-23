@@ -55,6 +55,20 @@ class Validator(
                 val st = enumOrNull<Setting>(s("setting")) ?: return Action.Unsupported("unknown setting")
                 Action.ToggleSetting(st, r.args["on"] == true || s("on") == "true")
             }
+            "ui_action" -> {
+                val cmd = s("command")!!.lowercase().replace(' ', '_')
+                if (cmd !in UI_COMMANDS) Action.Unsupported("ui command $cmd")
+                else {
+                    val target = s("text")?.takeIf { cmd == "tap" }
+                    if (cmd == "tap" && target == null) Action.Clarify("What should I tap?", r.tool)
+                    else {
+                        val appArg = s("app")
+                        val resolved = appArg?.let { apps.resolve(it) }
+                        if (appArg != null && resolved == null) Action.Clarify("I couldn't find an app called $appArg. Which app?", r.tool)
+                        else Action.UiAction(cmd, target, resolved?.first)
+                    }
+                }
+            }
             "navigate" -> Action.Navigate(s("destination")!!, enumOr(s("mode"), TravelMode.DRIVE))
             "web_search" -> Action.WebSearch(s("query")!!)
             "run_routine" -> habits.resolve(s("name")!!)?.let { Action.RunHabit(it.first, it.second) }
@@ -86,5 +100,10 @@ class Validator(
         "set_timer.seconds" -> "How long should the timer be?"
         "navigate.destination" -> "Where to?"
         else -> "What $param do you want?"
+    }
+
+    companion object {
+        /** Commands the ui_action tool (and Action.UiAction) accepts; one source for validator + planner. */
+        val UI_COMMANDS = setOf("tap", "scroll_down", "scroll_up", "back", "home", "recents", "notifications")
     }
 }

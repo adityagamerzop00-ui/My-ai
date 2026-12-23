@@ -63,7 +63,9 @@ class PiperTts(context: Context, assets: AssetManager, voices: Map<SpeechLanguag
             var reason: String? = null                     // why we fall back to the system TTS
             try {
                 // Devanagari text always gets the Hindi voice; a Hindi turn keeps it even for a reply like "OK".
-                val lang = if (SpeechLanguage.of(text) == SpeechLanguage.HINDI) SpeechLanguage.HINDI else language ?: SpeechLanguage.ENGLISH
+                // Hinglish (Roman Hindi) uses the English voice, which reads Latin script correctly.
+                val rawLang = if (SpeechLanguage.of(text) == SpeechLanguage.HINDI) SpeechLanguage.HINDI else language ?: SpeechLanguage.ENGLISH
+                val lang = if (rawLang == SpeechLanguage.HINGLISH) SpeechLanguage.ENGLISH else rawLang
                 val tts = engines.getValue(lang)
                 if (!prepareRoute()) reason = "audio focus not granted"
                 else {

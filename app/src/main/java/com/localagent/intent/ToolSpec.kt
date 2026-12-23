@@ -35,6 +35,11 @@ object Tools {
         ToolSpec("toggle_setting", "Turn a phone setting on or off", listOf(
             Param("setting", ParamType.Enum(Setting.values().map { it.name.lowercase() })), Param("on", ParamType.Bool)),
             """{"tool":"toggle_setting","args":{"setting":"flashlight","on":true}}"""),
+        ToolSpec("ui_action", "Physical touch in the foreground app: tap a label, scroll, back/home/recents/notifications. Use for in-app steps (e.g. CapCut editing: open the editor, tap New project/Text/Export). Never for opening an app from scratch (use open_app)", listOf(
+            Param("command", ParamType.Enum(listOf("tap", "scroll_down", "scroll_up", "back", "home", "recents", "notifications"))),
+            Param("text", ParamType.Str, required = false, hint = "on-screen label to tap"),
+            Param("app", ParamType.Str, required = false, hint = "app to open first, name or package")),
+            """{"tool":"ui_action","args":{"command":"tap","text":"Text","app":"capcut"}}"""),
         ToolSpec("navigate", "Directions to a place", listOf(
             Param("destination", ParamType.Str), Param("mode", ParamType.Enum(TravelMode.values().map { it.name.lowercase() }), required = false)),
             """{"tool":"navigate","args":{"destination":"railway station","mode":"drive"}}"""),

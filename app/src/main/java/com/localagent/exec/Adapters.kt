@@ -72,7 +72,7 @@ class AccessibilityAdapter(private val waitForNodeMs: Long = 3000) : StepAdapter
         when (p["op"]) {
             "global" -> {
                 val g = when (p["action"]) { "back" -> AccessibilityService.GLOBAL_ACTION_BACK; "home" -> AccessibilityService.GLOBAL_ACTION_HOME
-                                             "recents" -> AccessibilityService.GLOBAL_ACTION_RECENTS; else -> return@withContext AdapterResult.Failed("bad global", false) }
+                                             "recents" -> AccessibilityService.GLOBAL_ACTION_RECENTS; "notifications" -> AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS; else -> return@withContext AdapterResult.Failed("bad global", false) }
                 if (svc.performGlobalAction(g)) AdapterResult.Done else AdapterResult.Failed("global action refused")
             }
             "click" -> {

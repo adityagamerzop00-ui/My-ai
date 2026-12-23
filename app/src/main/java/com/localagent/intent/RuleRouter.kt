@@ -15,8 +15,19 @@ class RuleRouter {
     private data class Rule(val re: Regex, val build: (MatchResult) -> Hit?)
 
     private val rules = listOf(
-        Rule(Regex("^(?:open|launch|start|kholo|khol do) (?:the )?(.+?)(?: app)?$")) { Hit("open_app", mapOf("app" to it.groupValues[1])) },
-        Rule(Regex("^(.+?) (?:kholo|khol do|open karo)$")) { Hit("open_app", mapOf("app" to it.groupValues[1])) },
+        Rule(Regex("^(?:open|launch|start|kholo|khol do|खोलो|खोल दो|शुरू करो) (?:the )?(.+?)(?: app)?$")) { Hit("open_app", mapOf("app" to it.groupValues[1])) },
+        Rule(Regex("^(.+?) (?:kholo|khol do|open karo|खोलो|खोल दो)$")) { Hit("open_app", mapOf("app" to it.groupValues[1])) },
+        // Physical-touch UI commands (EN/HI/Hinglish): tap/scroll/navigate inside the foreground app,
+        // e.g. CapCut editing steps. Validator + confirmation gate judge every tap like any tool call.
+        Rule(Regex("^(?:tap|click|press) (?:on )?(?:the )?(.+)$")) { Hit("ui_action", mapOf("command" to "tap", "text" to it.groupValues[1])) },
+        Rule(Regex("^(.+?) (?:par|pe) (?:tap|click) (?:karo|kar do|dabao)$")) { Hit("ui_action", mapOf("command" to "tap", "text" to it.groupValues[1])) },
+        Rule(Regex("^(.+?) (?:dabao|daba do|दबाओ)$")) { Hit("ui_action", mapOf("command" to "tap", "text" to it.groupValues[1])) },
+        Rule(Regex("^(?:scroll|swipe) (down|up|neeche|upar)$|^neeche scroll karo$|^upar scroll karo$")) { m ->
+            val w = m.groupValues[1]
+            Hit("ui_action", mapOf("command" to if (w == "down" || w == "neeche" || m.value.startsWith("neeche")) "scroll_down" else "scroll_up"))
+        },
+        Rule(Regex("^(?:go )?back$|^back karo$|^peeche jao$|^वापस जाओ$|^पीछे जाओ$")) { Hit("ui_action", mapOf("command" to "back")) },
+        Rule(Regex("^(?:go )?home$|^home (?:jao|jayo)$|^होम जाओ$")) { Hit("ui_action", mapOf("command" to "home")) },
         Rule(Regex("^(?:call|phone|dial) (.+)$")) { Hit("call", mapOf("contact" to it.groupValues[1])) },
         Rule(Regex("^(.+?) ko call (?:karo|kar do|lagao)$")) { Hit("call", mapOf("contact" to it.groupValues[1])) },
         Rule(Regex("^(?:set (?:a )?)?timer (?:for )?(\\S+) (second|minute|hour)s?$")) { m ->

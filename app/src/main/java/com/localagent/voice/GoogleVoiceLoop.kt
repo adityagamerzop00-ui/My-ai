@@ -234,11 +234,13 @@ class GoogleVoiceLoop(
             } else FridayLog.i("WAKE", "follow-up window, no wake word needed")
         }
         followUpUntil = 0L
-        val lang = SpeechLanguage.of(commands[0])
         val ctx = cachedCtx ?: ContextReranker.Context(emptyMap())
         // Best alternative re-ranked against apps/contacts, then the other alternatives as they came.
         val cands = (reranker.rerank(AsrResult(commands[0]), ctx) +
             commands.drop(1).map { ContextReranker.Candidate(it, 0.5f, emptyList()) }).distinctBy { it.text }.take(5)
+        // Language (reply voice/script) follows the candidate we will actually act on, so a Hindi or
+        // Hinglish alternative that wins re-ranking is not answered in the wrong language.
+        val lang = SpeechLanguage.of(cands[0].text)
         FridayLog.i("ROUTE", "lang=$lang candidates=${cands.joinToString { "\"${it.text}\"" }}")
         _state.value = VoiceEngine.State.THINKING
         thinkJob = scope.launch {

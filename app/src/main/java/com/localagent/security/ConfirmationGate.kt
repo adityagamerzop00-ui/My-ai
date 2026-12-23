@@ -29,8 +29,17 @@ object ConfirmationGate {
                                    else if (action.setting.name == "AIRPLANE" && action.on) Level.CONFIRM else Level.NONE
         // Generic actions whose effect depends on what they wrap (routines; skills and UI macros later) are judged by their words.
         is Action.RunHabit -> maxOf(classifyText(transcript), classifyText(action.name))
+        // A tap is judged by what it taps: Delete/Send/Post... labels need a yes (mirrors ConfirmPrompt's list, +share).
+        is Action.UiAction -> {
+            val byText = maxOf(classifyText(transcript), classifyText(action.target ?: ""), classifyText(action.command))
+            if (byText != Level.NONE) byText
+            else if (TAP_GATED.containsMatchIn(action.target ?: "")) Level.CONFIRM else Level.NONE
+        }
         else -> Level.NONE
     }
+
+    private val TAP_GATED = Regex("(?i)\\b(send|post|publish|share|forward|delete|remove|erase|wipe|clear|uninstall|cancel|pay|transfer|reset|format|block|report)\\b" +
+        "|हटाओ|डिलीट|मिटा|भेज|शेयर|कैंसल|रद्द")
 
     fun classifyText(text: String): Level = when {
         SENSITIVE_WORDS.containsMatchIn(text) -> Level.SENSITIVE

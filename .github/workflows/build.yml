@@ -66,10 +66,21 @@ jobs:
         run: |
           ./gradlew testReleaseUnitTest --stacktrace > /tmp/gradle.log 2>&1
           code=$?
-          grep -E "^e: |FAILED|error:" /tmp/gradle.log | head -60 | while IFS= read -r l; do echo "::error::$l"; done
-          tail -5 /tmp/gradle.log
+          if [ $code -ne 0 ]; then
+            grep -E "^e: |FAILED|error:" /tmp/gradle.log | head -5 | while IFS= read -r l; do
+              e=$(printf '%s' "$l" | sed 's/%/%25/g; s/\r/%0D/g')
+              echo "::error title=Build::$e"
+            done
+            tail -25 /tmp/gradle.log
+          fi
           exit $code
-
+      - name: Upload gradle diag
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-diag
+          path: /tmp/gradle.log
+          if-no-files-found: ignore
       - name: Build release APK
         run: ./gradlew assembleRelease --stacktrace
 

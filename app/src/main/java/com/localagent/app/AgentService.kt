@@ -133,6 +133,8 @@ class AgentService : Service() {
         val smart = com.localagent.routing.SmartRouter(parser = { parserRef },
             dispatcher = com.localagent.routing.IntentDispatcher(this),
             enabled = { features.current.smartRouter })
+        // 0.5.4 vision stage: screen eyes + Gemini planner (opt-in; needs the gemini_key vault secret).
+        val vision = VisionRunner(core.providers, enabled = { features.current.geminiVision })
         val control = ControlPlane(
             llm = llm,
             llmTimeoutMs = 10_000,
@@ -141,6 +143,7 @@ class AgentService : Service() {
             security = speakerSecurity(),
             fastPath = router,
             smartRouter = smart,
+            visionStage = vision,
             onExecuted = { action, ok ->
                 if (ok && features.current.memory) core.habits.record(action::class.simpleName ?: "action", action.toString().take(60))
             },

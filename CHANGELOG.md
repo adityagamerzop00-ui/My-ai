@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.5.4 — Eyes + Gemini: see the screen, ask Gemini how to tap/edit (versionCode 15)
+
+- **Give Friday eyes.** New `ScreenEyes` dumps the foreground screen two ways: the accessibility
+  element list (labels, clickable/editable/scrollable flags, 0..1000-relative tap points) on every
+  Android version, and — on API 30+ — a real screenshot photo (scaled to 800px) when a task needs it.
+- **Ask Gemini with your API key.** Save a Gemini (AI Studio) key in Settings › Provider API keys
+  with the name **`gemini_key`** and Friday gains a built-in Gemini provider (`gemini-2.0-flash`,
+  override with a `gemini_model` vault key) through the existing guarded provider dispatcher
+  (SSRF guard, circuit breaker, vault-resolved `x-goog-api-key` header, never logged). Vision
+  requests send text + image parts via the Gemini dialect's new `buildVision`.
+- **See → ask → tap loop.** New opt-in stage in the control plane (after rules, before the 1.5B chat;
+  Settings › Provider API keys › "Gemini screen vision", **off by default**): dump/photo the screen →
+  ask Gemini for the single next touch (label preferred, coordinates fallback; CapCut flow hints in
+  the prompt) → execute it as a physical touch on this phone → re-dump and repeat (max 5 steps, stops
+  if the screen stops changing). ROUTER lines show `model=Gemini route=cloud_gemini`.
+- **Safety unchanged.** Off/no-key/no-screen-control/not-a-touch-task/provider-failure all fall
+  through silently to the previous local chain. Negated commands never reach the planner; destructive
+  tap labels and sensitive typing still ask first (ConfirmPrompt); outbound task/screen text is
+  PII-redacted; the photo is only captured/sent with the feature on.
+- **Tests:** `VisionStepsTest` (step parsing/clamping, dump formatting, prompt, touch-task heuristic),
+  `GeminiVisionTest` (vision wire format + text fallback). Local pure-Kotlin run: 84/84 pass; full
+  Android build via CI.
+
 ## 0.5.3 — Local foreground touch execution (CapCut-class editors), EN/HI/Hinglish reliability (versionCode 14)
 
 - **Strictly local, physical-touch execution.** Video editing and other in-app work runs only as real

@@ -71,3 +71,22 @@ Also done: FeatureStore (module toggles), FridayCore (singletons), Action.RunSki
   HINGLISH->ENGLISH engine. GoogleVoiceLoop reply language follows the reranked top candidate.
 - Tests: 74 pure-Kotlin unit tests pass locally (kotlinc 2.0.21 + JDK 17 harness; Android files
   parse-checked, full compile via CI). Version 0.5.3 / versionCode 14.
+
+## 0.5.4 (2026-12-23) — eyes + Gemini vision planner
+- `accessibility/ScreenEyes.kt`: dump() = UiDriver.snapshot -> VisionSteps.formatDump (labels/flags/
+  0..1000 coords, pure, tested); screenshotBase64() API30+ takeScreenshot -> PNG scaled 800px -> Base64.
+- `providers`: Dialects.buildVision (inlineData image part, Gemini only; others text fallback);
+  ProviderRegistry.complete(..., imageBase64) prefers Gemini, same guard/breaker/failover;
+  reload() synthesises a built-in "gemini" provider (gemini-2.0-flash, {{vault:gemini_key}}
+  x-goog-api-key) when no manifest defines one. usable() gates on the key existing.
+- `routing/VisionSteps.kt` (pure): Step parse (first-object, clamp 0..1000), buildPrompt (task +
+  dump + history + CapCut hints), formatDump, looksLikeTouchTask, VisionStage interface.
+- `app/VisionRunner.kt`: loop <=5: dump -> (photo) -> providers.complete -> parse -> execute
+  (tap label/coords via UiDriver.tapAt, type into editable, scroll/back/home) -> re-dump; stops on
+  Gemini done/fail, unchanged screen x2, gated label/typing (ConfirmPrompt), or any null condition.
+  NegationGuard.isNegated(task) -> null before anything. PiiRedactor on task+dump outbound.
+- ControlPlane: visionStage stage after rules, before 1.5B (skipped while a clarification is open).
+  ROUTER model=Gemini route=cloud_gemini. FeatureStore.geminiVision (default off) + Settings toggle
+  and gemini_key/gemini_model hint in the Providers card. Version 0.5.4/15.
+- Verified locally: pure subset kotlinc 2.0.21/JDK17 = 84/84 tests. Android files parse-checked;
+  full compile+tests via PR CI.

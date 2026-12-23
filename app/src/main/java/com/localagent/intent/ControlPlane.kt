@@ -3,6 +3,7 @@ package com.localagent.intent
 import com.localagent.log.FridayLog
 import com.localagent.routing.RouterLog
 import com.localagent.routing.RouterTrace
+import com.localagent.routing.VisionStage
 import com.localagent.security.ConfirmationGate
 import com.localagent.security.ConfirmPrompt
 import com.localagent.voice.ContextReranker
@@ -31,7 +32,9 @@ class ControlPlane(
     /** Called after each executed device action (habit counting). */
     private val onExecuted: suspend (Action, Boolean) -> Unit = { _, _ -> },
     /** 0.5.1 two-stage router (Qwen 0.5B parser + Kotlin dispatcher); null or a null result = rules + 1.5B. */
-    private val smartRouter: com.localagent.routing.SmartRouter? = null
+    private val smartRouter: com.localagent.routing.SmartRouter? = null,
+    /** 0.5.4 vision stage (screen eyes + Gemini planner); null result = rules + 1.5B as before. */
+    private val visionStage: VisionStage? = null
 ) : IntentSink {
 
     /**
@@ -205,6 +208,22 @@ class ControlPlane(
                 FridayLog.i("RULE", "hit on \"$t\": ${hit.tool} ${hit.args}")
                 val action = validator.toAction(Validator.Raw(0, hit.tool, hit.args))
                 return decide(action, t, Decision.Source.RULE, t0)
+            }
+        }
+        // 2c. Vision stage (0.5.4): see the screen, ask Gemini (user's API key) how to tap/edit, tap locally.
+        //     Opt-in and silent when unconfigured; a null result keeps the chain below intact.
+        if (pendingClarify == null) {
+            val vs = visionStage
+            if (vs != null) {
+                val hit = runCatching { vs.run(texts[0], tr) }.getOrElse {
+                    if (it is kotlinx.coroutines.CancellationException) throw it
+                    FridayLog.e("VISION", "vision stage failed", it); null
+                }
+                when (hit) {
+                    is FastResult.Reply -> { FridayLog.i("DECIDE", "VISION in ${ms(t0)} ms on \"${texts[0]}\""); return hit.text }
+                    is FastResult.Tool -> return decide(validator.toAction(Validator.Raw(0, hit.tool, hit.args)), texts[0], Decision.Source.RULE, t0)
+                    null -> {}
+                }
             }
         }
         // 3. Model path.

@@ -38,6 +38,22 @@ object Dialects {
         }
     }
 
+    /**
+     * Vision variant (Gemini only): prompt text plus one inline image (the screen photo) as parts.
+     * Other dialects fall back to the plain text build — callers pass the screen dump as text anyway.
+     */
+    fun buildVision(p: Provider, prompt: String, system: String?, imageBase64: String, mimeType: String = "image/png"): WireRequest {
+        if (p.dialect != Dialect.GEMINI) return build(p, prompt, stream = false, system = system)
+        val parts = JSONArray()
+            .put(JSONObject().put("text", prompt))
+            .put(JSONObject().put("inlineData", JSONObject().put("mimeType", mimeType).put("data", imageBase64)))
+        return WireRequest("${p.baseUrl}${p.path ?: "/v1beta/models/${p.model}:generateContent"}", "POST",
+            JSONObject().put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", parts)))
+                .apply { if (system != null) put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system)))) }
+                .put("generationConfig", JSONObject().put("maxOutputTokens", p.maxTokens)).toString(),
+            mapOf("Content-Type" to "application/json") + p.headers)
+    }
+
     /** Full (non-streaming) response -> text. */
     fun parse(p: Provider, body: String): String? = JsonPath.read(body, p.responsePath ?: when (p.dialect) {
         Dialect.OPENAI -> "choices[0].message.content"

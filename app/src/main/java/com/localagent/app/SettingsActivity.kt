@@ -168,6 +168,9 @@ class SettingsActivity : Activity() {
                 if (n.isEmpty() || n.startsWith("_") || v.isEmpty()) toast("Enter a name and a key")
                 else { com.localagent.security.SecretVault.get(this@SettingsActivity).put(n, v); keyValue.setText(""); names.text = keyList(); toast("Saved \"$n\"") }
             })
+            addView(ui.text("For Gemini vision: save your AI Studio key above with the name gemini_key. Optional: save gemini_model to choose the model (default gemini-2.0-flash).", 12f, dim = true))
+            addView(toggle("Gemini screen vision (see screen, ask Gemini how to tap/edit)", features.current.geminiVision) { on -> features.update { it.copy(geminiVision = on) } })
+            addView(ui.text("When on and a command needs on-screen steps Friday doesn't know, it sends a photo of the current screen plus the element list to Google Gemini with your key, then taps what Gemini answers — on this phone. Off = your screen never leaves the phone.", 12f, dim = true))
             addView(toggle("Allow LAN endpoints (e.g. Ollama on a PC)", features.current.allowLan) { on -> features.update { it.copy(allowLan = on) } })
         })
 

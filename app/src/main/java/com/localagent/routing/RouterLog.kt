@@ -19,6 +19,7 @@ object RouterLog {
         const val QWEN_05B = "Qwen 0.5B"
         const val QWEN_15B = "Qwen 1.5B"
         const val RULES = "rules"
+        const val GEMINI = "Gemini"
     }
 
     enum class Status { ok, failed, needs_confirm, fallback }

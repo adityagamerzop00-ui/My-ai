@@ -14,6 +14,21 @@ class RuleRouterTest {
     @Test fun toggle() { val h = r.route("turn on the torch")!!; assertEquals("flashlight", h.args["setting"]); assertEquals(true, h.args["on"]) }
     @Test fun callHinglish() { assertEquals("mummy", r.route("mummy ko call karo")!!.args["contact"]) }
     @Test fun fallsThroughToLlm() { assertNull(r.route("play something chill for studying")) }
+    @Test fun instagramLinkOpensPreservingCase() {
+        val h = r.route("yeh instagram video chalao https://www.instagram.com/reel/C8xYzAbC123/")!!
+        assertEquals("open_link", h.tool)
+        assertEquals("https://www.instagram.com/reel/C8xYzAbC123/", h.args["url"])
+    }
+    @Test fun bareLinkGetsHttps() {
+        val h = r.route("instagram.com/p/AbC9xYz kholo")!!
+        assertEquals("open_link", h.tool)
+        assertEquals("https://instagram.com/p/AbC9xYz", h.args["url"])
+    }
+    @Test fun linkTrailingPunctuationTrimmed() {
+        val h = r.route("dekho https://youtu.be/dQw4w9WgXcQ.")!!
+        assertEquals("https://youtu.be/dQw4w9WgXcQ", h.args["url"])
+    }
+    @Test fun negatedLinkDoesNotOpen() { assertNull(r.route("yeh link mat kholo https://instagram.com/reel/Xyz/")) }
     @Test fun tapEnglish() {
         val h = r.route("tap Text")!!
         assertEquals("ui_action", h.tool); assertEquals("tap", h.args["command"]); assertEquals("text", h.args["text"])

@@ -69,6 +69,15 @@ class Validator(
                     }
                 }
             }
+            "open_link" -> {
+                val u = s("url")?.trim()?.trimEnd('.', ',', '!', '?')
+                if (u.isNullOrEmpty()) Action.Clarify("Which link should I open?", r.tool)
+                else {
+                    val full = if (u.contains("://")) u else "https://$u"
+                    if (full.substringAfter("://").contains('.')) Action.OpenLink(full)
+                    else Action.Clarify("That doesn't look like a link I can open.", r.tool)
+                }
+            }
             "schedule_task" -> {
                 val atSec = inRange("at")
                 val cmd = s("command")?.takeIf { it.isNotBlank() }

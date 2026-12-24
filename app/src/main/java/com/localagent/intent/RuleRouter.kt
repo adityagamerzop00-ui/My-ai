@@ -68,9 +68,27 @@ class RuleRouter {
             ScheduleTimeParser.parse(t)?.let { p ->
                 return Hit("schedule_task", mapOf("command" to p.command, "at" to (p.atMillis / 1000).toInt(), "label" to p.command.take(24)))
             }
+            // Links (0.6.1): extracted from the ORIGINAL text — reel/video ids are case-sensitive,
+            // and the normalized copy above is lowercased for matching. Opens in the owning app
+            // (Instagram reel -> Instagram, YouTube watch -> YouTube) via ACTION_VIEW.
+            extractUrl(text)?.let { u -> return Hit("open_link", mapOf("url" to u)) }
         }
         for (r in rules) r.re.matchEntire(t)?.let { m -> r.build(m)?.let { return it } }
         return null
+    }
+
+    private val urlExplicit = Regex("https?://[^\\s\"']+")
+    private val urlBare = Regex("\\b(?:www\\.)?[\\w-]+(?:\\.[\\w-]+)+(/\\S*)?")
+    private val fileExt = Regex("\\.(?:png|jpe?g|gif|mp3|mp4|pdf|zip|txt|html)$", RegexOption.IGNORE_CASE)
+
+    /** First http(s) URL or bare domain in [text], https-prefixed if needed, sentence punctuation trimmed. */
+    private fun extractUrl(text: String): String? {
+        val m = (urlExplicit.find(text) ?: urlBare.find(text))?.value ?: return null
+        val u = m.trimEnd('.', ',', '!', '?', ')', ']', '"', '\'')
+        val full = if (u.contains("://")) u else "https://$u"
+        // A bare domain ending in a common file extension is likely a filename ("photo.png"), not a link.
+        if (!u.contains("://") && fileExt.containsMatchIn(u.substringBefore('/'))) return null
+        return full.takeIf { it.substringAfter("://").contains('.') }
     }
 
     private fun toInt(s: String) = s.toIntOrNull() ?: number[s]

@@ -26,6 +26,8 @@ sealed interface Action {
     data class ScheduleTask(val command: String, val atMillis: Long, val label: String) : Action { override val risk = Risk.SAFE }
     /** Cancel scheduled task(s) matching [label] (empty label = all). */
     data class CancelSchedule(val label: String) : Action { override val risk = Risk.SAFE }
+    /** Open [url] (Instagram reel/post, YouTube video, any link) in its app or browser (0.6.1). */
+    data class OpenLink(val url: String) : Action { override val risk = Risk.SAFE }
     data class WebSearch(val query: String) : Action { override val risk = Risk.SAFE }      // goes through Module E
     data class RunHabit(val habitId: Long, val name: String) : Action { override val risk = Risk.SAFE }
     /** A learned skill run (stage-1 router); its steps are planned by the skill executor, not the Planner. */

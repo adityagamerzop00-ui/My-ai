@@ -128,3 +128,19 @@ Also done: FeatureStore (module toggles), FridayCore (singletons), Action.RunSki
   (AgentService fills from ScreenReader.summary(), local model only) + grounding rule line.
   Tests: VisionStepsTest +4, PromptBuilderTest new; harness moved to workspace .harness/ (gitignored,
   survives /tmp wipes; toolchain still /tmp via jdk4py+npm) = 54/54.
+
+## 0.6.1 — Links + share-to-Friday (versionCode 17, unmerged/in-flight)
+
+- `open_link` tool end-to-end: RuleRouter `extractUrl` on ORIGINAL text (https?:// first, else bare
+  domain ≥2 segments; trims `.,!?)]"'`; https-prefix; dot-in-host required; bare `photo.png`-style
+  filenames rejected) → `Hit("open_link")` inside the same `!NegationGuard` block as the scheduler;
+  ACTION_VIEW via Planner (Instagram reel → Instagram app plays it). Validator re-checks the URL.
+- Share target: MainActivity SEND/text-plain filter + `handleShare` in onCreate/onNewIntent —
+  shared text runs as a normal command via `AgentService.EXTRA_RUN_COMMAND`; home finishes so shared
+  video keeps foreground.
+- Local harness MOVED to workspace `harness/` (plain dir; `.harness/` dot-dir does NOT survive
+  snapshot restores — it vanished once). 70/70 incl. new RuleRouterTest cases. Toolchain recipe
+  unchanged (/tmp/tools: jdk4py 17.0.9.2 + kotlin-compiler 2.0.21).
+- NOTE: sandbox restores can leave HEAD at the branch point with all prior work as working-tree
+  changes. Before committing: `git fetch`, verify `git diff origin/<branch>` shows only the new
+  delta, patch-reset-apply, re-run harness, then commit+push.

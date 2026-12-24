@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.1 — Links + share-to-Friday: paste/share an Instagram reel (or any link), Friday opens it in its app (versionCode 17)
+
+- **open_link end-to-end (new `open_link` tool).** RuleRouter extracts the first http(s) URL or bare
+  domain from the ORIGINAL command text (reel/video ids are case-sensitive; the matcher copy is
+  lowercased), trims sentence punctuation, https-prefixes bare domains, and requires a real domain
+  (bare filenames like "photo.png" are not links; negated commands never open). Validator re-checks;
+  Planner emits ACTION_VIEW — an Instagram reel/post opens in Instagram and plays, a YouTube link in
+  YouTube, anything else in the browser. The 1.5B model can call it too, with a reel example in the
+  tool spec.
+- **Share-to-Friday.** MainActivity gains an ACTION_SEND text/plain filter: share any text/link from
+  any app (Instagram reel → Share → Friday) and it runs as a normal command through the pipeline —
+  including when Friday is already open (onNewIntent). The home screen closes so the video keeps the
+  foreground; failures are logged, never crash.
+
 ## 0.6.0 — Automatic worker: verify-and-retry taps, scheduled commands, task resume, keep-alive watchdog, trust tiers, local eyes (versionCode 16)
 
 - **Verify after every touch (Phase 2).** The touch-step runner now checks its work: after opening

@@ -40,6 +40,8 @@ object Tools {
             Param("text", ParamType.Str, required = false, hint = "on-screen label to tap"),
             Param("app", ParamType.Str, required = false, hint = "app to open first, name or package")),
             """{"tool":"ui_action","args":{"command":"tap","text":"Text","app":"capcut"}}"""),
+        ToolSpec("open_link", "Open a web link in its app or browser (an Instagram reel/post opens in Instagram, a YouTube video in YouTube)", listOf(Param("url", ParamType.Str)),
+            """{"tool":"open_link","args":{"url":"https://www.instagram.com/reel/ABC123/"}}"""),
         ToolSpec("schedule_task", "Run a voice command later at a future time. args: command = the command to run then, at = Unix epoch SECONDS, label = short name", listOf(
             Param("command", ParamType.Str),
             Param("at", ParamType.IntRange(0, 2147483647)),

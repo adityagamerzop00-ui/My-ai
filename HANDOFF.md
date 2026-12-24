@@ -145,6 +145,14 @@ Also done: FeatureStore (module toggles), FridayCore (singletons), Action.RunSki
   changes. Before committing: `git fetch`, verify `git diff origin/<branch>` shows only the new
   delta, patch-reset-apply, re-run harness, then commit+push.
 
+## 0.6.2 — Routing fix from on-phone logs
+
+- Evidence (0.6.1 phone logs): "hello" → `parser_not_loaded` (0.5B loaded only after 1.5B warmUp; ~35 s cold window) → cold 1.5B → 10 s timeout twice. Piper rendered silence (0 samples @ 0 Hz) → system TTS fallback each reply.
+- AgentService: `loadParser()` FIRST (unconditional; internal memory guard still protects tight phones), then 1.5B warmUp. `parserReady` CompletableDeferred completed on every loadParser exit; `SmartRouter(parser = { parserReady.await() })`.
+- SmartRouter: suspend parser supplier; `route()` awaits it (parserWaitMs=20s); parser-down → lexicon rescue (`parser_down_rescue`) before returning null; parse timeout 6 s.
+- ControlPlane: `SmallTalk` after stage-1, guarded by `pendingClarify == null` (trace RULES/chat/local); 1.5B load bounded 45 s + `llm_not_loaded` guard; AgentService passes llmTimeoutMs=30 s.
+- PiperTts: silentStreak breaker — 3 silent sentences → `piperBroken`, straight to SystemTts; audible write resets. Root cause of device silence still unknown.
+
 ## Release process (0.6.1+)
 
 - Push a tag `v<versionName>` (e.g. `v0.6.1`) on the branch tip → CI (`.github/workflows/build.yml`,

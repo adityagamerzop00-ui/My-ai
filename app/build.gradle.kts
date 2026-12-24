@@ -12,8 +12,8 @@ android {
         applicationId = "com.localagent"
         minSdk = 26
         targetSdk = 34
-        versionCode = 17
-        versionName = "0.6.1"
+        versionCode = 18
+        versionName = "0.6.2"
         // arm64 only: the language model needs a 64-bit phone anyway.
         ndk { abiFilters += listOf("arm64-v8a") }
         externalNativeBuild { cmake { arguments += listOf("-DCMAKE_BUILD_TYPE=Release") } }

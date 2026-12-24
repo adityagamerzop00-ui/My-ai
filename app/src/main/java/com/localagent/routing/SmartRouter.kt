@@ -30,17 +30,26 @@ import kotlinx.coroutines.withTimeoutOrNull
  * and the 1.5B model (cloud_gemini -> rules -> 1.5B). The negation guard still aborts everything.
  */
 class SmartRouter(
-    private val parser: () -> LlmEngine?,
+    private val parser: suspend () -> LlmEngine?,
     private val dispatcher: IntentDispatcher,
     private val enabled: () -> Boolean,
-    private val timeoutMs: Long = 3_000
+    private val timeoutMs: Long = 6_000,
+    private val parserWaitMs: Long = 20_000
 ) {
     /** Fills [trace] (which model, action, timings, why it fell back); ControlPlane emits the single ROUTER line. */
     suspend fun route(text: String, trace: RouterTrace? = null): FastResult? = route(listOf(text), trace)
 
     suspend fun route(texts: List<String>, trace: RouterTrace? = null): FastResult? {
         if (!enabled()) { trace?.fallback("toggle_off"); return null }
-        val llm = parser()?.takeIf { it.isLoaded } ?: run { trace?.fallback("parser_not_loaded"); return null }
+        // 0.6.2: the 0.5B parser is the main routing brain — wait (bounded) for a still-running
+        // cold load instead of bypassing it straight to the 1.5B. If the parser never comes up,
+        // the deterministic lexicon rescue still routes local commands on-device.
+        val llm = withTimeoutOrNull(parserWaitMs) { parser() }?.takeIf { it.isLoaded }
+        if (llm == null) {
+            trace?.fallback("parser_not_loaded")
+            for (t in texts.take(2)) rescue(t, trace, "parser_down_rescue")?.let { return it }
+            return null
+        }
         val attempts = texts.take(2)
         for ((idx, text) in attempts.withIndex()) {
             val (hit, code) = routeOne(llm, text, trace)

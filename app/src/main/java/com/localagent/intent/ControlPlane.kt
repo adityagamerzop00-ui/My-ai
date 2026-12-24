@@ -5,6 +5,7 @@ import com.localagent.routing.RouterLog
 import com.localagent.routing.RouterTrace
 import com.localagent.routing.VisionStage
 import com.localagent.routing.ResumePhrases
+import com.localagent.routing.SmallTalk
 import com.localagent.security.ConfirmationGate
 import com.localagent.security.ConfirmPrompt
 import com.localagent.security.TrustTiers
@@ -212,6 +213,15 @@ class ControlPlane(
                 }
             }
         }
+        // 2a. Small talk: greetings / thanks / bye (EN/HI/Hinglish) answered locally and instantly —
+        //     no model load, so a cold-start "hello" can never fall through to a 1.5B timeout.
+        if (pendingClarify == null) {
+            for (t in texts.take(2)) {
+                val reply = SmallTalk.replyFor(t, lang) ?: continue
+                tr?.apply { model = RouterLog.Model.RULES; action = "chat"; route = "local" }
+                FridayLog.i("DECIDE", "SMALLTALK in ${ms(t0)} ms on \"$t\""); return reply
+            }
+        }
         // 2b. Smart router: 0.5B intent parser -> deterministic dispatcher. Unknown / low confidence falls through.
         val sr = smartRouter
         if (pendingClarify != null) tr?.fallback("clarify_pending")
@@ -260,7 +270,11 @@ class ControlPlane(
         tr?.apply { model = RouterLog.Model.QWEN_15B; action = "chat"; route = if (parsedRoute == "cloud_gemini") "cloud_gemini" else "local" }
         FridayLog.i("RULE", "no rule matched, asking the LLM (${llm.javaClass.simpleName})")
         val tLoad = System.currentTimeMillis()
-        if (!llm.isLoaded) { llm.load(); FridayLog.i("LLM", "loaded in ${System.currentTimeMillis() - tLoad} ms") }
+        if (!llm.isLoaded) {
+            withTimeoutOrNull(45_000) { llm.load() }
+            FridayLog.i("LLM", "loaded in ${System.currentTimeMillis() - tLoad} ms (ready=${llm.isLoaded})")
+        }
+        if (!llm.isLoaded) { tr?.failed("llm_not_loaded"); FridayLog.w("LLM", "model still not loaded after the 45 s wait"); return Phrases.tooSlow(lang) }
         val ctx = context().copy(transcripts = texts, pendingClarify = pendingClarify, hindi = lang == SpeechLanguage.HINDI)
         val tLlm = System.currentTimeMillis()
         val out = withTimeoutOrNull(llmTimeoutMs) { llm.complete(prompts.build(ctx), grammar) }

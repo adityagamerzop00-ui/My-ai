@@ -48,23 +48,25 @@ class AgentService : Service() {
     @Volatile private var homeCity: String? = null
     private var llmRef: LlmEngine? = null
     @Volatile private var parserRef: LlamaEngine? = null
+    /** Completed by loadParser (engine or null): SmartRouter awaits this instead of bypassing a cold parser. */
+    private val parserReady = kotlinx.coroutines.CompletableDeferred<LlamaEngine?>()
 
-    /** Loads the Qwen 0.5B intent parser; any failure leaves the 1.5B path in charge (logged). */
+    /** Loads the Qwen 0.5B intent parser; completes [parserReady] on every exit (null = unavailable). */
     private suspend fun loadParser() {
         val m = ModelStore.QWEN_0_5B
-        if (!ModelStore.isReady(this, m)) { FridayLog.i("ROUTER", "parser model not downloaded, using 1.5B path"); return }
+        if (!ModelStore.isReady(this, m)) { FridayLog.i("ROUTER", "parser model not downloaded, using 1.5B path"); parserReady.complete(null); return }
         val reject = withContext(Dispatchers.IO) { runCatching { ModelStore.rejectReason(this@AgentService, m) }.getOrElse { "check failed: ${it.message}" } }
-        if (reject != null) { FridayLog.e("ROUTER", "parser refused: $reject"); return }
+        if (reject != null) { FridayLog.e("ROUTER", "parser refused: $reject"); parserReady.complete(null); return }
         val am = getSystemService(android.app.ActivityManager::class.java)
         val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
         val needMb = m.bytes / (1 shl 20) + 400
         val availMb = mi.availMem / (1 shl 20)
-        if (mi.lowMemory || availMb < needMb) { FridayLog.w("ROUTER", "parser not loaded: ${availMb} MB free, need ${needMb} MB; using 1.5B path"); return }
+        if (mi.lowMemory || availMb < needMb) { FridayLog.w("ROUTER", "parser not loaded: ${availMb} MB free, need ${needMb} MB; using 1.5B path"); parserReady.complete(null); return }
         val e = LlamaEngine(ModelStore.file(this, m), nCtx = 1024)
         val t0 = System.currentTimeMillis()
         runCatching { e.warmUp(com.localagent.routing.IntentParser.prompt("hello")); parserRef = e }
-            .onSuccess { FridayLog.i("ROUTER", "parser loaded in ${System.currentTimeMillis() - t0} ms (${availMb} MB free before)") }
-            .onFailure { if (it is CancellationException) throw it; e.unload(); FridayLog.e("ROUTER", "parser load failed, falling back to 1.5B path", it) }
+            .onSuccess { parserReady.complete(e); FridayLog.i("ROUTER", "parser loaded in ${System.currentTimeMillis() - t0} ms (${availMb} MB free before)") }
+            .onFailure { parserReady.complete(null); if (it is CancellationException) throw it; e.unload(); FridayLog.e("ROUTER", "parser load failed, falling back to 1.5B path", it) }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -133,17 +135,17 @@ class AgentService : Service() {
         mainReject?.let { FridayLog.e("ROUTER", it) }
         val llm: LlmEngine =
             if (ModelStore.isReady(this) && LlamaEngine.cpuSupported() && mainReject == null) LlamaEngine(ModelStore.file(this)) else StubLlmEngine()
-        // 0.5.1 smart router: the 0.5B parser is a second llama.cpp context, loaded after the 1.5B only if memory allows.
+        // 0.5.1 smart router: the 0.5B parser is a second llama.cpp context, loaded FIRST at startup (0.6.2: it is the main brain) if memory allows.
         val journal = com.localagent.routing.TaskJournal(this)
         val dispatcher = com.localagent.routing.IntentDispatcher(this, journal)
-        val smart = com.localagent.routing.SmartRouter(parser = { parserRef },
+        val smart = com.localagent.routing.SmartRouter(parser = { parserReady.await() },
             dispatcher = dispatcher,
             enabled = { features.current.smartRouter })
         // 0.5.4 vision stage: screen eyes + Gemini planner (opt-in; needs the gemini_key vault secret).
         val vision = VisionRunner(core.providers, enabled = { features.current.geminiVision }, localLlm = llm.takeIf { it is LlamaEngine })
         val control = ControlPlane(
             llm = llm,
-            llmTimeoutMs = 10_000,
+            llmTimeoutMs = 30_000,
             validator = validator,
             executor = executor,
             security = speakerSecurity(),
@@ -175,10 +177,12 @@ class AgentService : Service() {
 
         controlRef = control
         if (llm is LlamaEngine) scope.launch {
-            // Load weights and cache the system prompt now, so the first command doesn't wait on it.
+            // 0.6.2: the 0.5B parser loads FIRST — it is the main routing brain for English/Hindi/
+            // Hinglish, so early commands must not bypass it to the 1.5B. Then warm the 1.5B.
+            // (loadParser keeps its own memory guard; SmartRouter awaits parserReady on cold starts.)
+            loadParser()
             runCatching { llm.warmUp(PromptBuilder().build(PromptBuilder.Ctx(transcripts = listOf("hello")))) }
                 .onFailure { VoiceStatus.message.value = "Language model failed to load: ${it.message}"; status(VoiceStatus.message.value) }
-            if (features.current.smartRouter) loadParser()
         }
         llmRef = llm
 

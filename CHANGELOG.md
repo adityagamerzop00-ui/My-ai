@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.2 — Routing fix from on-phone logs: 0.5B parser is the main brain (loaded first, awaited), instant local small-talk, sane 1.5B timeouts (versionCode 18)
+
+- **Root cause (0.6.1 phone logs):** the 0.5B parser loaded only *after* the 1.5B warm-up, so the first ~35 s of every service start bypassed it (`parser_not_loaded`) and fell to a cold 1.5B that timed out at 10 s — even "hello" failed twice.
+- **Parser first + awaited.** AgentService loads the 0.5B parser before the 1.5B warm-up (its memory guard still protects tight phones); SmartRouter awaits an in-progress cold load (bounded 20 s) instead of instantly bypassing, and runs the deterministic lexicon rescue even if the parser never comes up. Parse timeout 3 s → 6 s. Local commands keep routing to on-device execution (touches/apps) with no Python anywhere.
+- **Instant small-talk.** New pure `routing/SmallTalk`: greetings / how-are-you / thanks / bye / name questions / standalone "ok" in English, Hindi and Hinglish, answered locally with zero model load (whole-utterance only — "hello play music" still routes normally).
+- **1.5B timeouts fixed.** Completion budget 10 s → 30 s; the pre-call model load is bounded at 45 s with a clean "too slow" reply instead of an unbounded hang.
+- **Piper silence breaker.** After 3 consecutive silent renders (as seen on the test phone: 0 samples), Piper is skipped for the session and the system TTS speaks directly; any audible sentence resets the streak.
+
 ## 0.6.1 — Links + share-to-Friday: paste/share an Instagram reel (or any link), Friday opens it in its app (versionCode 17)
 
 - **open_link end-to-end (new `open_link` tool).** RuleRouter extracts the first http(s) URL or bare

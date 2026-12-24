@@ -12,3 +12,6 @@ app/src/main/assets/tts/
 app/src/main/cpp/llama.cpp/
 .cxx/
 app/.cxx/
+keystore.properties
+*.keystore
+*.jks

@@ -69,6 +69,17 @@ class Validator(
                     }
                 }
             }
+            "schedule_task" -> {
+                val atSec = inRange("at")
+                val cmd = s("command")?.takeIf { it.isNotBlank() }
+                if (atSec == null || cmd == null) Action.Clarify("What should I run, and when?", r.tool)
+                else {
+                    val at = atSec * 1000L
+                    if (at <= System.currentTimeMillis()) Action.Clarify("That time is already past. When should I run it?", r.tool)
+                    else Action.ScheduleTask(cmd, at, s("label")?.takeIf { it.isNotBlank() } ?: cmd.take(24))
+                }
+            }
+            "cancel_schedule" -> Action.CancelSchedule(s("label") ?: "")
             "navigate" -> Action.Navigate(s("destination")!!, enumOr(s("mode"), TravelMode.DRIVE))
             "web_search" -> Action.WebSearch(s("query")!!)
             "run_routine" -> habits.resolve(s("name")!!)?.let { Action.RunHabit(it.first, it.second) }

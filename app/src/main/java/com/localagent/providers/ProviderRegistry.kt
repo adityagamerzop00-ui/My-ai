@@ -49,7 +49,7 @@ class ProviderRegistry(
         val gemini = if (loaded.any { it.id == "gemini" }) emptyList() else listOf(
             Provider(id = "gemini", dialect = Dialect.GEMINI,
                 baseUrl = "https://generativelanguage.googleapis.com",
-                model = secret("gemini_model")?.takeIf { it.isNotBlank() } ?: "gemini-2.0-flash",
+                model = secret("gemini_model")?.takeIf { it.isNotBlank() } ?: "gemini-2.5-flash",
                 headers = mapOf("x-goog-api-key" to "{{vault:gemini_key}}"),
                 priority = 50, maxTokens = 512))
         all = (loaded + gemini).sortedBy { it.priority }

@@ -90,3 +90,34 @@ Also done: FeatureStore (module toggles), FridayCore (singletons), Action.RunSki
   and gemini_key/gemini_model hint in the Providers card. Version 0.5.4/15.
 - Verified locally: pure subset kotlinc 2.0.21/JDK17 = 84/84 tests. Android files parse-checked;
   full compile+tests via PR CI.
+
+## 0.6.0 (2026-12-23) — automatic worker (phases 1-4 except offline STT, skipped at user's request)
+- Verify+retry (#4): IntentDispatcher.executeSteps — verifyForeground (AppCatalog packages vs
+  foreground; one relaunch), tapLabelVerified (pre/post ScreenReader hash; Refused->re-find+tapAt
+  centre; Missing->settle 800ms+re-find; Done+unchanged logged only, never re-tapped). Planner-path
+  already verified via ActionExecutor/Verifier/RecoveryEngine.
+- Scheduler (#5): routing/ScheduleTimeParser (pure; EN/HI/Hinglish relative/day/daypart/clock;
+  alarm/timer guard) -> RuleRouter schedule-first (NegationGuard-checked) -> schedule_task/
+  cancel_schedule (ToolSpec+Validator+Planner INTERNAL ops) -> exec/ScheduleStore (prefs JSON +
+  WorkManager one-time) -> app/ScheduledTaskWorker (startForegroundService w/ EXTRA_RUN_COMMAND;
+  fallback tap-to-run AlertNotify) -> AgentService.runExternalCommand (waits controlRef, handle(),
+  tts.speak + alert). NOTIFICATION-triggered tasks NOT built (time-based only).
+- Resume (#7): routing/UiStepCodec + TaskJournal (prefs, 24h TTL); executeSteps saves tail each
+  step, clears on success; IntentDispatcher.resume(); ControlPlane 1c trigger via ResumePhrases
+  (short commands only) + taskResumer/hasPendingTask ctor hooks; AgentService wires journal/dispatcher.
+- Watchdog (#6): AgentService.watchdog(FeatureStore) 30s loop, instance==null twice -> AlertNotify
+  tap-to-Accessibility-settings (WATCHDOG_ID 9201), auto-clear on restore. Gated by autoTasks.
+- Speaker confirmations (#3): ControlPlane plain-yes branch: voiceMatchRequired -> verify(audio)
+  must pass when audio present, else tap-to-confirm pending (any level). 1b ConfirmPrompt path already enforced.
+- Trust tiers (#11): security/TrustTiers (keyFor+waive pure); HabitScheduler.totalFor/trusted;
+  AgentService records TrustTiers.keyFor (was class simpleName; old stats orphaned by key change);
+  ControlPlane.decide waives CONFIRM only, executes with Source.CONFIRMATION (executor guard),
+  trace reason trusted_habit. SENSITIVE never. Toggles: trustTiers/autoTasks (Features, default true).
+- Local eyes (#8): VisionRunner(localLlm) — providers unusable -> 1.5B complete(SYSTEM+prompt,"",256)
+  20s timeout, dump-only (no screenshot), trace Qwen 1.5B/local. AgentService passes llm.takeIf{LlamaEngine}.
+- Workflows default TRUE (was opt-in). Gemini default model gemini-2.5-flash (vault gemini_model overrides).
+- Signing prep (#1): build.gradle.kts FRIDAY_KEYSTORE[_PASSWORD|_ALIAS|_PASSWORD] env or keystorePath
+  props (gitignored keystore.properties/*.jks) -> release config; else debug (CI unchanged). Real
+  keystore + PR merge remain the user's steps. #9 offline STT skipped; #10 needs on-device test w/ key.
+- Tests: ScheduleTimeParserTest/TrustTiersTest/ResumePhrasesTest/UiStepCodecTest new; rebuilt pure
+  harness at /tmp/tools (jdk4py 17 + npm kotlinc 2.0.21 + stubs) = 48/48. Version 0.6.0/16.

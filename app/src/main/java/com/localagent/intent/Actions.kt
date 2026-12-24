@@ -22,6 +22,10 @@ sealed interface Action {
      * [command] is one of tap/scroll_down/scroll_up/back/home/recents/notifications; [target] is the tap label.
      */
     data class UiAction(val command: String, val target: String? = null, val appPackage: String? = null) : Action { override val risk = Risk.SAFE }
+    /** Run [command] (a voice command) at [atMillis] via WorkManager -> AgentService (0.6.0 scheduler). */
+    data class ScheduleTask(val command: String, val atMillis: Long, val label: String) : Action { override val risk = Risk.SAFE }
+    /** Cancel scheduled task(s) matching [label] (empty label = all). */
+    data class CancelSchedule(val label: String) : Action { override val risk = Risk.SAFE }
     data class WebSearch(val query: String) : Action { override val risk = Risk.SAFE }      // goes through Module E
     data class RunHabit(val habitId: Long, val name: String) : Action { override val risk = Risk.SAFE }
     /** A learned skill run (stage-1 router); its steps are planned by the skill executor, not the Planner. */

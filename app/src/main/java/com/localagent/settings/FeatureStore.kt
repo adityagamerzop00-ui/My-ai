@@ -19,7 +19,9 @@ data class Features(
     val autoBackup: Boolean = false,         // sync: daily encrypted backup
     val cloudLlm: Boolean = false,
     val geminiVision: Boolean = false,       // vision: see the screen and ask Gemini (user API key) how to tap/edit; off = screen never leaves the phone
-    val workflows: Boolean = false,          // workflow engine + manifest hot reload (experimental, off by default)           // providers: use a configured cloud provider when no local model
+    val trustTiers: Boolean = true,          // 0.6.0 autonomy: CONFIRM-level actions run without asking after 5+ successes (SENSITIVE never waived)
+    val autoTasks: Boolean = true,           // 0.6.0 autonomy: scheduled voice commands, interrupted-task resume, accessibility watchdog
+    val workflows: Boolean = true,           // workflow engine + manifest hot reload (on by default since 0.6.0; toggle in Settings)           // providers: use a configured cloud provider when no local model
     val driveAccount: String = ""            // sync: Google account for Drive appDataFolder upload (experimental)
 ) {
     fun sanitized() = copy(speakerThreshold = speakerThreshold.coerceIn(0.5f, 0.99f))
@@ -40,6 +42,7 @@ class FeatureStore private constructor(ctx: Context) {
             .putBoolean("memory", f.memory).putBoolean("habit_suggestions", f.habitSuggestions)
             .putBoolean("auto_backup", f.autoBackup).putBoolean("cloud_llm", f.cloudLlm)
             .putBoolean("gemini_vision", f.geminiVision)
+            .putBoolean("trust_tiers", f.trustTiers).putBoolean("auto_tasks", f.autoTasks)
             .putBoolean("workflows", f.workflows)
             .putString("drive_account", f.driveAccount)
             .apply()
@@ -61,6 +64,8 @@ class FeatureStore private constructor(ctx: Context) {
             autoBackup = prefs.getBoolean("auto_backup", d.autoBackup),
             cloudLlm = prefs.getBoolean("cloud_llm", d.cloudLlm),
             geminiVision = prefs.getBoolean("gemini_vision", d.geminiVision),
+            trustTiers = prefs.getBoolean("trust_tiers", d.trustTiers),
+            autoTasks = prefs.getBoolean("auto_tasks", d.autoTasks),
             workflows = prefs.getBoolean("workflows", d.workflows),
             driveAccount = prefs.getString("drive_account", d.driveAccount) ?: ""
         ).sanitized()

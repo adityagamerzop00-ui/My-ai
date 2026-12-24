@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.6.0 — Automatic worker: verify-and-retry taps, scheduled commands, task resume, keep-alive watchdog, trust tiers, local eyes (versionCode 16)
+
+- **Verify after every touch (Phase 2).** The touch-step runner now checks its work: after opening
+  an app it confirms the expected package reached the foreground (one relaunch retry); after a tap
+  it compares screen signatures (`VERIFY` logs); a refused tap retries once at the node's centre, a
+  missing label re-finds after a settle. Done-but-unchanged taps are logged, never re-tapped (no
+  double-flipped toggles).
+- **Scheduled commands.** "kal subah 8 baje WhatsApp kholo", "tomorrow at 8 am call mom",
+  "5 minute baad music chalao" → new pure `ScheduleTimeParser` (EN/HI/Hinglish) + `schedule_task` /
+  `cancel_schedule` tools → persisted `ScheduleStore` + one-time WorkManager jobs → at fire time the
+  command runs through the normal pipeline in AgentService and Friday speaks/posts the result
+  (tap-to-run alert fallback where Android 12+ refuses background service starts). Alarm/timer
+  phrases are left to their own rules; negated commands never schedule.
+- **Interrupted-task resume.** Touch sequences journal their remaining steps (`TaskJournal` +
+  `UiStepCodec`); on failure the tail is kept (24h) and "continue / aage badhao / आगे बढ़ाओ"
+  resumes at the failed step instead of starting over.
+- **Keep-alive watchdog.** Every 30s the service checks the accessibility service is alive; if OEM
+  battery savers killed it, one tap-to-fix alert (→ Accessibility settings) is posted, cleared when
+  it returns. Gated by the new **Auto tasks** toggle.
+- **Speaker-checked confirmations (fixed).** With a voiceprint enrolled, a plain spoken "yes" no
+  longer approves pending actions at ANY level: the utterance must voice-match (or the on-screen
+  tap is the second factor, as with Google STT text-only audio).
+- **Trust tiers.** A CONFIRM-level action proven 5+ times (`TrustTiers` over habit stats) runs
+  without asking, logged as `trusted_habit` on the ROUTER line; SENSITIVE (call/send/pay/delete…)
+  is never waived. Toggleable in Settings.
+- **Local eyes.** When no cloud provider is usable, the vision loop falls back to the on-phone 1.5B
+  model reading the screen dump (no API key, fully offline; `model=Qwen 1.5B route=local`). Default
+  Gemini model bumped to `gemini-2.5-flash` (override via `gemini_model` vault key as before).
+- **Workflows on by default** (engine was built but opt-in) and **release-signing prep**: set
+  `FRIDAY_KEYSTORE` (+ password/alias env vars, or a gitignored `keystore.properties`) and release
+  builds sign properly; without them CI/local keep the debug key. Skipped per request: offline
+  on-device STT (#9) — Google STT remains.
+- **Tests:** `ScheduleTimeParserTest`, `TrustTiersTest`, `ResumePhrasesTest`, `UiStepCodecTest`
+  (new pure cores) — local harness 48/48 incl. regressions; full Android build via CI.
+
 ## 0.5.4 — Eyes + Gemini: see the screen, ask Gemini how to tap/edit (versionCode 15)
 
 - **Give Friday eyes.** New `ScreenEyes` dumps the foreground screen two ways: the accessibility

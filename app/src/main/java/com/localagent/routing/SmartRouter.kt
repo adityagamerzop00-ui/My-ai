@@ -9,6 +9,7 @@ import android.view.KeyEvent
 import com.localagent.accessibility.Selector
 import com.localagent.accessibility.UiDriver
 import com.localagent.exec.AgentAccessibilityService
+import com.localagent.exec.ScreenReader
 import com.localagent.intent.AppCatalog
 import com.localagent.intent.FastResult
 import com.localagent.intent.LlmEngine
@@ -140,7 +141,7 @@ class SmartRouter(
 
 /** Stage B: maps action + params onto the existing local functions. Everything stays on-device:
  *  app launches via [AppCatalog] packages and physical touches in the foreground app. */
-class IntentDispatcher(private val ctx: Context) {
+class IntentDispatcher(private val ctx: Context, private val journal: TaskJournal? = null) {
     enum class Status { ok, failed, needs_confirm, fallback }
     data class Result(val status: Status, val result: FastResult?, val note: String? = null)
 
@@ -177,17 +178,22 @@ class IntentDispatcher(private val ctx: Context) {
         data class Gated(val label: String) : TapOutcome
     }
 
-    /** Runs touch steps in order on the foreground app; stops (and says so) at the first step that fails or needs a yes. */
+    /** Runs touch steps in order on the foreground app; stops (and says so) at the first step that fails or needs a yes.
+     *  0.6.0: every step is verified (foreground app after launch, screen signature after taps,
+     *  one coordinate retry for refused taps) and the remaining tail is journaled before each
+     *  step so an interrupted sequence resumes at the failed step via [resume]. */
     private suspend fun executeSteps(steps: List<UiStep>): Result {
         val svc = AgentAccessibilityService.instance ?: return Result(Status.failed, FastResult.Reply("Turn on screen control for Friday first."), "a11y off")
         fun global(a: Int) = svc.performGlobalAction(a)
+        journal?.save(steps, 0, steps.size)
         for ((idx, step) in steps.withIndex()) {
             when (step) {
                 is UiStep.OpenApp -> {
                     if (!openApp(step.spoken)) return Result(Status.failed, FastResult.Reply("I couldn't open ${step.spoken}."), "open failed")
                     delay(1_500)
+                    verifyForeground(step.spoken)
                 }
-                is UiStep.Tap -> when (val t = tapLabel(svc, step.label)) {
+                is UiStep.Tap -> when (val t = tapLabelVerified(svc, step.label)) {
                     TapOutcome.Done -> if (idx < steps.lastIndex) delay(900)
                     is TapOutcome.Gated -> return Result(Status.needs_confirm, FastResult.Reply("Should I tap \"${t.label}\"?"), "destructive tap")
                     TapOutcome.Missing -> return Result(Status.failed, FastResult.Reply("I can't see ${step.label} on the screen."), "no node")
@@ -200,8 +206,57 @@ class IntentDispatcher(private val ctx: Context) {
                 UiStep.Recents -> if (!global(AccessibilityService.GLOBAL_ACTION_RECENTS)) return Result(Status.failed, FastResult.Reply(null), "recents")
                 UiStep.Notifications -> if (!global(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)) return Result(Status.failed, FastResult.Reply(null), "notifications")
             }
+            journal?.save(steps.subList(idx + 1, steps.size), idx + 1, steps.size)
         }
+        journal?.clear()
         return Result(Status.ok, FastResult.Reply(null), "touch ${steps.size} step(s)")
+    }
+
+    /** After launching, confirm the expected app actually reached the foreground; retry the launch once if not. */
+    private suspend fun verifyForeground(spoken: String) {
+        val expected = AppCatalog.lookup(spoken)?.packages ?: return
+        if (expected.isEmpty()) return
+        val fg = AgentAccessibilityService.foreground.value
+        if (fg.isEmpty() || fg in expected) return
+        FridayLog.w("VERIFY", "open \"$spoken\": foreground is $fg, expected one of $expected — retrying launch")
+        if (openApp(spoken)) delay(1_200)
+        FridayLog.i("VERIFY", "open retry -> foreground ${AgentAccessibilityService.foreground.value}")
+    }
+
+    /** Verify+retry wrapper around [tapLabel]: a refused tap retries at the node's centre, a
+     *  missing label re-finds after a settle, and a Done tap whose screen didn't change is
+     *  logged (never re-tapped — a toggle would flip twice). Gated outcomes pass through untouched. */
+    private suspend fun tapLabelVerified(svc: AgentAccessibilityService, label: String): TapOutcome {
+        val pre = screenSig()
+        var t = tapLabel(svc, label)
+        if (t == TapOutcome.Refused) {
+            val node = UiDriver.find(svc, Selector(text = label, desc = label))
+            if (node != null) {
+                val r = android.graphics.Rect(); node.getBoundsInScreen(r)
+                if (!r.isEmpty && UiDriver.tapAt(svc, r.exactCenterX(), r.exactCenterY())) t = TapOutcome.Done
+            }
+            FridayLog.i("VERIFY", "tap \"$label\" refused -> coordinate retry -> $t")
+        } else if (t == TapOutcome.Missing) {
+            delay(800)
+            t = tapLabel(svc, label)
+            FridayLog.i("VERIFY", "tap \"$label\" missing -> re-find after settle -> $t")
+        }
+        if (t == TapOutcome.Done) {
+            delay(500)
+            val post = screenSig()
+            if (pre != null && post == pre) FridayLog.w("VERIFY", "tap \"$label\" reported Done but the screen is unchanged (focus/no-op tap?)")
+        }
+        return t
+    }
+
+    private suspend fun screenSig(): String? = runCatching { ScreenReader().read()?.hash }.getOrNull()
+
+    /** Resume the journaled tail of an interrupted touch sequence (0.6.0). */
+    suspend fun resume(): Result {
+        val j = journal ?: return Result(Status.fallback, null, "no journal")
+        val pending = j.load() ?: return Result(Status.fallback, null, "nothing to resume")
+        FridayLog.i("PARSE", "resuming touch sequence: ${pending.steps.size} step(s) left (${pending.done}/${pending.total} done)")
+        return executeSteps(pending.steps)
     }
 
     /** Bring the named app forward (AppCatalog packages in order, else the spoken name as a package). */

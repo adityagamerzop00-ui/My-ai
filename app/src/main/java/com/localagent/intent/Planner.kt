@@ -55,6 +55,10 @@ object Planner {
             expect = Expectation("com.google.android.apps.maps")))
         is Action.WebSearch -> listOf(Step(Step.Kind.INTERNAL, mapOf("op" to "research", "query" to a.query), null))
         is Action.RunHabit -> listOf(Step(Step.Kind.INTERNAL, mapOf("op" to "run_habit", "id" to a.habitId), null))
+        is Action.ScheduleTask -> listOf(Step(Step.Kind.INTERNAL,
+            mapOf("op" to "schedule", "at" to a.atMillis, "command" to a.command, "label" to a.label), null))
+        is Action.CancelSchedule -> listOf(Step(Step.Kind.INTERNAL,
+            mapOf("op" to "cancel_schedule", "label" to a.label), null))
         is Action.Reply, is Action.Clarify, is Action.Unsupported, is Action.RunSkill -> emptyList()
     }
 

@@ -1,5 +1,8 @@
 package com.localagent.intent
 
+import com.localagent.routing.NegationGuard
+import com.localagent.routing.ScheduleTimeParser
+
 /**
  * Fast path: deterministic patterns for the commands people say most. Handles them in ~1 ms
  * without waking the LLM. Returns raw tool args (same shape as the LLM output) or null.
@@ -43,6 +46,12 @@ class RuleRouter {
             if (ap.startsWith("a") && h == 12) h = 0
             Hit("set_alarm", mapOf("hour" to h, "minute" to min))
         },
+        Rule(Regex("^(?:cancel|remove|delete) (?:scheduled|schedule|reminder)(?: task)?(?: (.+))?$")) { m ->
+            Hit("cancel_schedule", mapOf("label" to m.groupValues[2]))
+        },
+        Rule(Regex("^scheduled (?:task|reminder) (?:hata do|cancel karo|band karo|hatao)$")) {
+            Hit("cancel_schedule", mapOf("label" to ""))
+        },
         Rule(Regex("^(?:turn |switch )?(on|off) (?:the )?(wifi|wi-fi|bluetooth|flashlight|torch|dnd|do not disturb|airplane mode)$")) { m ->
             setting(m.groupValues[2])?.let { Hit("toggle_setting", mapOf("setting" to it, "on" to (m.groupValues[1] == "on"))) }
         },
@@ -53,6 +62,13 @@ class RuleRouter {
 
     fun route(text: String): Hit? {
         val t = text.lowercase().trim().trimEnd('.', '!', '?').replace(Regex("^(?:please |hey |ok |okay )+"), "")
+        // 0.6.0 scheduler first: "kal 8 baje whatsapp kholo" must not be read as "open the app
+        // named 'kal 8 baje whatsapp'". Negated commands never schedule (deterministic guard).
+        if (!NegationGuard.isNegated(t)) {
+            ScheduleTimeParser.parse(t)?.let { p ->
+                return Hit("schedule_task", mapOf("command" to p.command, "at" to (p.atMillis / 1000).toInt(), "label" to p.command.take(24)))
+            }
+        }
         for (r in rules) r.re.matchEntire(t)?.let { m -> r.build(m)?.let { return it } }
         return null
     }

@@ -77,6 +77,10 @@ class AgentService : Service() {
         }
         ServiceCompat.startForeground(this, NOTIF_ID, notification("Starting…"),
             if (Build.VERSION.SDK_INT >= 30) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0)
+        intent?.getStringExtra(EXTRA_RUN_COMMAND)?.let { cmd ->
+            FridayLog.i("APP", "external command received: \"$cmd\"")
+            scope.launch { runExternalCommand(cmd, intent.getStringExtra("scheduled_label")) }
+        }
         if (loop == null) {
             VoiceStatus.mode.value = VoiceStatus.Mode.STARTING
             scope.launch { runCatching { build() }.onFailure { fail("Couldn't start: ${it.message}") } }
@@ -130,11 +134,13 @@ class AgentService : Service() {
         val llm: LlmEngine =
             if (ModelStore.isReady(this) && LlamaEngine.cpuSupported() && mainReject == null) LlamaEngine(ModelStore.file(this)) else StubLlmEngine()
         // 0.5.1 smart router: the 0.5B parser is a second llama.cpp context, loaded after the 1.5B only if memory allows.
+        val journal = com.localagent.routing.TaskJournal(this)
+        val dispatcher = com.localagent.routing.IntentDispatcher(this, journal)
         val smart = com.localagent.routing.SmartRouter(parser = { parserRef },
-            dispatcher = com.localagent.routing.IntentDispatcher(this),
+            dispatcher = dispatcher,
             enabled = { features.current.smartRouter })
         // 0.5.4 vision stage: screen eyes + Gemini planner (opt-in; needs the gemini_key vault secret).
-        val vision = VisionRunner(core.providers, enabled = { features.current.geminiVision })
+        val vision = VisionRunner(core.providers, enabled = { features.current.geminiVision }, localLlm = llm.takeIf { it is LlamaEngine })
         val control = ControlPlane(
             llm = llm,
             llmTimeoutMs = 10_000,
@@ -144,8 +150,21 @@ class AgentService : Service() {
             fastPath = router,
             smartRouter = smart,
             visionStage = vision,
+            trustedAction = { a -> features.current.trustTiers && core.habits.trusted(com.localagent.security.TrustTiers.keyFor(a)) },
+            taskResumer = {
+                if (!features.current.autoTasks || !journal.hasPending()) null else {
+                    val r = dispatcher.resume()
+                    when (r.status) {
+                        com.localagent.routing.IntentDispatcher.Status.ok -> "Done."
+                        com.localagent.routing.IntentDispatcher.Status.needs_confirm,
+                        com.localagent.routing.IntentDispatcher.Status.failed -> (r.result as? com.localagent.intent.FastResult.Reply)?.text
+                        else -> null
+                    }
+                }
+            },
+            hasPendingTask = { features.current.autoTasks && journal.hasPending() },
             onExecuted = { action, ok ->
-                if (ok && features.current.memory) core.habits.record(action::class.simpleName ?: "action", action.toString().take(60))
+                if (ok && features.current.memory) core.habits.record(com.localagent.security.TrustTiers.keyFor(action), action.toString().take(60))
             },
             context = {
                 PromptBuilder.Ctx(transcripts = emptyList(),
@@ -194,11 +213,58 @@ class AgentService : Service() {
         scope.launch { l.meter.collect { VoiceStatus.meter.value = it } }
         scope.launch { settings.flow.collect { s -> tts?.speed = s.ttsSpeed; status(readyText(llm is LlamaEngine)) } }
         l.start()
+        if (features.current.autoTasks) scope.launch { watchdog(features) }
         FridayLog.i("APP", "voice engine started (llm=${if (llm is LlamaEngine) "llama" else "stub"})")
         if (llm !is LlamaEngine) VoiceStatus.message.value = "Simple commands only until the AI brain is downloaded."
     }
 
     private var controlRef: ControlPlane? = null
+
+    /** Runs a command handed to the service from outside (scheduled task, 0.6.0): waits for the
+     *  pipeline to be built, runs it through the control plane, speaks the reply, posts it. */
+    private suspend fun runExternalCommand(command: String, label: String?) {
+        val deadline = System.currentTimeMillis() + 90_000
+        while (controlRef == null && System.currentTimeMillis() < deadline) delay(500)
+        val control = controlRef ?: run {
+            FridayLog.w("APP", "external command dropped (pipeline not ready): \"$command\"")
+            AlertNotify.post(this, SCHEDULED_ID, "Scheduled task missed", "Friday wasn't ready to run: $command", null)
+            return
+        }
+        val reply = runCatching {
+            control.handle(listOf(ContextReranker.Candidate(command, 1f, listOf(command))), SpeechLanguage.of(command), null)
+        }.getOrElse {
+            if (it is CancellationException) throw it
+            FridayLog.e("APP", "external command failed: \"$command\"", it); null
+        }
+        FridayLog.i("APP", "external command \"$command\" -> ${reply ?: "(silent)"}")
+        if (!reply.isNullOrBlank()) {
+            tts?.speak(reply)
+            AlertNotify.post(this, SCHEDULED_ID, "Scheduled: ${label ?: command}", reply, null)
+        }
+    }
+
+    /** 0.6.0 keep-alive watchdog: OEM battery savers love killing accessibility services; if ours
+     *  dies, say so (once, after ~1 min) with a tap-to-fix alert instead of silently losing the
+     *  ability to tap. Clears itself when the service is back. */
+    private suspend fun watchdog(f: com.localagent.settings.FeatureStore) {
+        var notified = false; var deadChecks = 0
+        while (true) {
+            delay(30_000)
+            if (!f.current.autoTasks) { notified = false; deadChecks = 0; continue }
+            if (AgentAccessibilityService.instance != null) {
+                if (notified) { AlertNotify.cancel(this, WATCHDOG_ID); FridayLog.i("APP", "screen control restored") }
+                notified = false; deadChecks = 0
+            } else if (++deadChecks >= 2 && !notified) {
+                notified = true
+                FridayLog.w("APP", "screen control (accessibility service) is down — alerting user")
+                val fix = android.app.PendingIntent.getActivity(this, 9201,
+                    Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS),
+                    android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
+                AlertNotify.post(this, WATCHDOG_ID, "Friday screen control stopped",
+                    "Tap to re-enable Accessibility so Friday can tap the screen for you.", fix)
+            }
+        }
+    }
 
     /** Module 1: voice match + tap confirmation for sensitive actions. */
     private fun speakerSecurity() = object : ControlPlane.Security {
@@ -320,5 +386,5 @@ class AgentService : Service() {
         }
     }
 
-    private companion object { const val NOTIF_ID = 1; const val CHANNEL = "agent" }
+    private companion object { const val NOTIF_ID = 1; const val CHANNEL = "agent"; const val WATCHDOG_ID = 9201; const val SCHEDULED_ID = 9202 }
 }

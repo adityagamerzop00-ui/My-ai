@@ -8,6 +8,7 @@ import com.localagent.exec.AgentAccessibilityService
 import com.localagent.exec.AgentDispatchers
 import com.localagent.intent.AppCatalog
 import com.localagent.intent.FastResult
+import com.localagent.intent.LlmEngine
 import com.localagent.log.FridayLog
 import com.localagent.providers.ProviderRegistry
 import com.localagent.routing.NegationGuard
@@ -21,6 +22,7 @@ import com.localagent.security.PiiRedactor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The eyes-plus-Gemini loop (0.5.4, opt-in): look at the screen, ask the configured cloud model
@@ -32,7 +34,10 @@ import kotlinx.coroutines.withContext
 class VisionRunner(
     private val providers: ProviderRegistry,
     private val enabled: () -> Boolean,
-    private val maxSteps: Int = 5
+    private val maxSteps: Int = 5,
+    /** 0.6.0 local eyes: when no cloud provider is usable, the on-phone 1.5B picks the taps
+     *  from the screen dump instead (offline, no API key; slower and less sharp than Gemini). */
+    private val localLlm: LlmEngine? = null
 ) : VisionStage {
 
     private sealed interface Outcome {
@@ -45,10 +50,13 @@ class VisionRunner(
         // Deterministic negation guard first: a negated command never reaches the cloud planner.
         if (NegationGuard.isNegated(task)) { FridayLog.i("VISION", "negated command -> local chain"); return null }
         if (!VisionSteps.looksLikeTouchTask(task) && !inEditorApp()) return null
-        if (providers.usable().isEmpty()) {
-            FridayLog.i("VISION", "enabled but no usable provider (save a gemini_key first) -> local chain")
+        val useLocal = providers.usable().isEmpty()
+        if (useLocal && localLlm == null) {
+            FridayLog.i("VISION", "no usable cloud provider and no local model (save a gemini_key or load the 1.5B) -> local chain")
             return null
         }
+        val planModel = if (useLocal) RouterLog.Model.QWEN_15B else RouterLog.Model.GEMINI
+        val planRoute = if (useLocal) "local" else "cloud_gemini"
         val svc = AgentAccessibilityService.instance ?: run {
             FridayLog.i("VISION", "screen control off -> local chain"); return null
         }
@@ -59,20 +67,24 @@ class VisionRunner(
             for (stepNo in 1..maxSteps) {
                 val dump = withContext(AgentDispatchers.ui) { ScreenEyes.dump(svc) } ?: return null
                 val hash = dump.text.hashCode()
-                if (hash == lastHash) { if (++unchanged >= 2) return terminal(trace, "fail", "The screen isn't changing, so I stopped instead of tapping blindly.") }
+                if (hash == lastHash) { if (++unchanged >= 2) return terminal(trace, "fail", "The screen isn't changing, so I stopped instead of tapping blindly.", planModel, planRoute) }
                 else unchanged = 0
                 lastHash = hash
-                val image = runCatching { ScreenEyes.screenshotBase64(svc) }.getOrNull()
+                val image = if (useLocal) null else runCatching { ScreenEyes.screenshotBase64(svc) }.getOrNull()
                 val prompt = VisionSteps.buildPrompt(safeTask, PiiRedactor.redact(dump.text), history, image != null)
-                FridayLog.i("VISION", "step $stepNo ask (${if (image != null) "photo+dump" else "dump only"}, ${dump.pkg})")
-                val raw = providers.complete(prompt, VisionSteps.SYSTEM, imageBase64 = image)
+                FridayLog.i("VISION", "step $stepNo ask (${if (useLocal) "local 1.5B, dump only" else if (image != null) "photo+dump" else "dump only"}, ${dump.pkg})")
+                val raw = if (useLocal) {
+                    withTimeoutOrNull(20_000) { localLlm!!.complete(VisionSteps.SYSTEM + "\n\n" + prompt, "", 256) }
+                        ?.takeIf { it.isNotBlank() }
+                        ?: run { FridayLog.w("VISION", "local model gave nothing -> local chain"); return null }
+                } else providers.complete(prompt, VisionSteps.SYSTEM, imageBase64 = image)
                     .getOrElse { FridayLog.w("VISION", "provider failed: ${it.message}"); return null }.second
                 val step = VisionSteps.parseStep(raw) ?: run {
                     FridayLog.w("VISION", "undecodable step: ${raw.take(160)}")
-                    return terminal(trace, "fail", "I looked at the screen but couldn't decide the next tap.")
+                    return terminal(trace, "fail", "I looked at the screen but couldn't decide the next tap.", planModel, planRoute)
                 }
                 FridayLog.i("VISION", "step $stepNo -> ${step.action} label=${step.label} at=${step.x},${step.y}")
-                trace?.apply { model = RouterLog.Model.GEMINI; route = "cloud_gemini"; action = step.action; reason("vision") }
+                trace?.apply { model = planModel; route = planRoute; action = step.action; reason("vision") }
                 when (step.action) {
                     "done" -> return FastResult.Reply(step.say ?: "Done.")
                     "fail" -> return FastResult.Reply(step.say ?: "I couldn't work that out from the screen.")
@@ -88,11 +100,12 @@ class VisionRunner(
         } catch (e: CancellationException) { throw e } catch (t: Throwable) {
             FridayLog.e("VISION", "runner failed", t); return null
         }
-        return terminal(trace, "fail", "I looked at the screen several times but couldn't finish that. Say it again and I'll keep trying from here.")
+        return terminal(trace, "fail", "I looked at the screen several times but couldn't finish that. Say it again and I'll keep trying from here.", planModel, planRoute)
     }
 
-    private fun terminal(trace: RouterTrace?, action: String, say: String): FastResult {
-        trace?.apply { model = RouterLog.Model.GEMINI; route = "cloud_gemini"; this.action = action; reason("vision") }
+    private fun terminal(trace: RouterTrace?, action: String, say: String,
+                         model: String = RouterLog.Model.GEMINI, route: String = "cloud_gemini"): FastResult {
+        trace?.apply { this.model = model; this.route = route; this.action = action; reason("vision") }
         return FastResult.Reply(say)
     }
 

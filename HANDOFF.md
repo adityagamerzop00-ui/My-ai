@@ -144,3 +144,11 @@ Also done: FeatureStore (module toggles), FridayCore (singletons), Action.RunSki
 - NOTE: sandbox restores can leave HEAD at the branch point with all prior work as working-tree
   changes. Before committing: `git fetch`, verify `git diff origin/<branch>` shows only the new
   delta, patch-reset-apply, re-run harness, then commit+push.
+
+## Release process (0.6.1+)
+
+- Push a tag `v<versionName>` (e.g. `v0.6.1`) on the branch tip → CI (`.github/workflows/build.yml`,
+  `on.push.tags: v*`) builds `assembleRelease` and publishes a GitHub Release with the APK attached
+  (`Publish GitHub release` step, `contents: write`). No manual artifact downloads needed — sandbox
+  cannot fetch Actions artifacts (Azure blob EOF), so releases must be published by CI itself.
+- APK is debug-signed unless `FRIDAY_KEYSTORE*` secrets are configured in the repo.

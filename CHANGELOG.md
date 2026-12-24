@@ -32,6 +32,12 @@
   `FRIDAY_KEYSTORE` (+ password/alias env vars, or a gitignored `keystore.properties`) and release
   builds sign properly; without them CI/local keep the debug key. Skipped per request: offline
   on-device STT (#9) — Google STT remains.
+- **Think-and-do fallback (same release):** whatever the deterministic layers cannot handle now
+  reaches the eyes loop (Gemini with your key, or the local 1.5B) — it can tap/type/scroll *or simply
+  answer* (new `reply` step). Only clear pure information questions skip the screen look and go to
+  the 1.5B chat/web-search path (`looksLikePureQuestion`, EN/HI/Hinglish, conservative). A vision
+  `fail` before any tap falls through to the 1.5B tools/chat instead of giving up. The 1.5B prompt
+  also carries a visible-screen summary (local-only) so its tool picks are screen-grounded.
 - **Tests:** `ScheduleTimeParserTest`, `TrustTiersTest`, `ResumePhrasesTest`, `UiStepCodecTest`
   (new pure cores) — local harness 48/48 incl. regressions; full Android build via CI.
 

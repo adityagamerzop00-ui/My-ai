@@ -64,4 +64,32 @@ class VisionStepsTest {
         assertFalse(VisionSteps.looksLikeTouchTask("kal ka mausam kaisa rahega"))
         assertFalse(VisionSteps.looksLikeTouchTask("what is the capital of france"))
     }
+
+    @Test fun parsesReplyAction() {
+        val s = VisionSteps.parseStep("""{"action":"reply","say":"The capital is Paris."}""")!!
+        assertEquals("reply", s.action); assertEquals("The capital is Paris.", s.say)
+    }
+
+    @Test fun promptOffersReplyForQuestions() {
+        val p = VisionSteps.buildPrompt("france ki rajdhani kya hai?", "App package: x", emptyList(), hasImage = false)
+        assertTrue(p.contains("\"reply\""))
+    }
+
+    @Test fun pureQuestionsSkipVision() {
+        assertTrue(VisionSteps.looksLikePureQuestion("what is the capital of france"))
+        assertTrue(VisionSteps.looksLikePureQuestion("kal ka mausam kaisa rahega"))
+        assertTrue(VisionSteps.looksLikePureQuestion("how tall is mount everest"))
+        assertTrue(VisionSteps.looksLikePureQuestion("france ki rajdhani kya hai"))
+        assertTrue(VisionSteps.looksLikePureQuestion("aaj ki date kya hai"))
+    }
+
+    @Test fun actionCommandsAreNotPureQuestions() {
+        assertFalse(VisionSteps.looksLikePureQuestion("whatsapp kholo"))
+        assertFalse(VisionSteps.looksLikePureQuestion("capcut mein text add karo"))
+        assertFalse(VisionSteps.looksLikePureQuestion("yeh photo delete karo"))
+        assertFalse(VisionSteps.looksLikePureQuestion("screen pe jo dikh raha hai wo bhejo"))
+        assertFalse(VisionSteps.looksLikePureQuestion("can you open whatsapp"))
+        assertFalse(VisionSteps.looksLikePureQuestion("how to delete this photo"))
+        assertFalse(VisionSteps.looksLikePureQuestion("is video ko slow motion banao"))
+    }
 }

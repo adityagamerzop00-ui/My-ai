@@ -169,6 +169,7 @@ class AgentService : Service() {
             context = {
                 PromptBuilder.Ctx(transcripts = emptyList(),
                     foregroundApp = AgentAccessibilityService.foreground.value.ifEmpty { null },
+                    screenSummary = runCatching { com.localagent.exec.ScreenReader().read()?.summary() }.getOrNull(),
                     timeOfDay = SimpleDateFormat("HH:mm", Locale.US).format(Date()))
             })
 

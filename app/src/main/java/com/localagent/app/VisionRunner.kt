@@ -49,7 +49,10 @@ class VisionRunner(
         if (!enabled()) return null
         // Deterministic negation guard first: a negated command never reaches the cloud planner.
         if (NegationGuard.isNegated(task)) { FridayLog.i("VISION", "negated command -> local chain"); return null }
-        if (!VisionSteps.looksLikeTouchTask(task) && !inEditorApp()) return null
+        // 0.6.1: the eyes are the general think-and-do fallback — every command the deterministic
+        // layers could not handle reaches this stage. Only a clear pure information question
+        // (no action, no on-screen reference) skips vision for the 1.5B chat/web-search path.
+        if (VisionSteps.looksLikePureQuestion(task) && !VisionSteps.looksLikeTouchTask(task) && !inEditorApp()) return null
         val useLocal = providers.usable().isEmpty()
         if (useLocal && localLlm == null) {
             FridayLog.i("VISION", "no usable cloud provider and no local model (save a gemini_key or load the 1.5B) -> local chain")
@@ -62,6 +65,7 @@ class VisionRunner(
         }
         val safeTask = PiiRedactor.redact(task)
         val history = mutableListOf<String>()
+        var tappedAny = false   // a fail before the first executed step falls through to the 1.5B path
         var lastHash = 0; var unchanged = 0
         try {
             for (stepNo in 1..maxSteps) {
@@ -81,16 +85,18 @@ class VisionRunner(
                     .getOrElse { FridayLog.w("VISION", "provider failed: ${it.message}"); return null }.second
                 val step = VisionSteps.parseStep(raw) ?: run {
                     FridayLog.w("VISION", "undecodable step: ${raw.take(160)}")
+                    if (stepNo == 1 && !tappedAny) return null   // nothing done yet: let the 1.5B tools/chat try
                     return terminal(trace, "fail", "I looked at the screen but couldn't decide the next tap.", planModel, planRoute)
                 }
                 FridayLog.i("VISION", "step $stepNo -> ${step.action} label=${step.label} at=${step.x},${step.y}")
                 trace?.apply { model = planModel; route = planRoute; action = step.action; reason("vision") }
                 when (step.action) {
-                    "done" -> return FastResult.Reply(step.say ?: "Done.")
-                    "fail" -> return FastResult.Reply(step.say ?: "I couldn't work that out from the screen.")
+                    "done", "reply" -> return FastResult.Reply(step.say ?: "Done.")
+                    "fail" -> if (!tappedAny) return null   // model's verdict before touching anything: escalate to the 1.5B path
+                              else return FastResult.Reply(step.say ?: "I couldn't work that out from the screen.")
                 }
                 when (val out = execute(svc, step, dump)) {
-                    is Outcome.Continued -> { history += out.history; delay(900) }
+                    is Outcome.Continued -> { tappedAny = true; history += out.history; delay(900) }
                     is Outcome.Terminal -> {
                         if (trace != null && out.reply?.contains("Should I") == true) trace.needsConfirm()
                         return FastResult.Reply(out.reply)

@@ -25,7 +25,7 @@ object VisionSteps {
         val say: String? = null           // done/fail: what Friday should say
     )
 
-    private val ACTIONS = setOf("tap", "type", "scroll", "back", "home", "done", "fail")
+    private val ACTIONS = setOf("tap", "type", "scroll", "back", "home", "done", "fail", "reply")
 
     /** A screen dump: package, the formatted element list Friday (and Gemini) can read, and its size. */
     data class ScreenDump(val pkg: String, val text: String, val width: Int, val height: Int)
@@ -61,11 +61,13 @@ object VisionSteps {
         if (history.isNotEmpty()) { appendLine(); appendLine("Already done:"); history.forEach { appendLine("- $it") } }
         appendLine()
         appendLine("For CapCut-style editors: start with \"New project\", use the bottom toolbar (Text, Audio, Stickers, Effects, Filters, Canvas), trim/split on the timeline, and Export at the top-right to finish.")
+        appendLine("If the task is a question or an information request rather than a device action, answer it with \"reply\" and tap nothing.")
         appendLine("Reply with exactly one JSON object, no other text:")
         appendLine("""{"action":"tap","label":"<visible label>","x":500,"y":500}""")
         appendLine("""{"action":"type","text":"<text for the focused field>"}""")
         appendLine("""{"action":"scroll","direction":"down"}  or {"action":"back"} / {"action":"home"}""")
-        appendLine("""{"action":"done","say":"<short reply>"}  or {"action":"fail","say":"<why>"}""")
+        appendLine("""{"action":"reply","say":"<the answer, when the user asked a question or wants information>"}""")
+        appendLine("""{"action":"done","say":"<short confirmation>"}  or {"action":"fail","say":"<why>"}""")
         append("Prefer \"label\" when the element is listed above; otherwise give x,y (0..1000). Choose only the NEXT single step.")
     }
 
@@ -103,6 +105,33 @@ object VisionSteps {
         if (UiCommands.isLocalActionable(text) || UiCommands.appMention(text) != null) return true
         val toks = UiCommands.normText(text).split(' ').filter { it.isNotEmpty() }
         return toks.any { it in TOUCH_HINTS }
+    }
+
+    private val QUESTION_WORDS = setOf(
+        "what", "why", "how", "when", "where", "who", "which", "whose", "whom", "what's", "whats", "how's", "hows",
+        "kya", "kyun", "kaise", "kaisa", "kaisi", "kab", "kahan", "kaun", "kitna", "kitni", "kitne", "kis",
+        "क्या", "क्यों", "कैसे", "कैसा", "कैसी", "कब", "कहाँ", "कौन", "कितना", "कितनी", "कितने")
+    private val DEICTIC_WORDS = setOf(
+        "yeh", "ye", "this", "that", "screen", "button", "option", "dikh", "wale", "wala", "wali",
+        "यह", "वह", "स्क्रीन", "बटन")
+    private val DEICTIC_PHRASES = listOf("jo dikh", "on screen", "on the screen", "is wale", "us wale", "screen pe", "screen par")
+
+    /**
+     * True only for a likely pure information question: a question word among the first few tokens,
+     * no action hints ([looksLikeTouchTask] false) and no reference to what is on the screen.
+     * Conservative by design — when in doubt it returns false and the vision loop engages (it can
+     * still simply answer with "reply"). Pure questions skip vision so the 1.5B chat / web-search
+     * path handles them instead of spending a screen look.
+     */
+    fun looksLikePureQuestion(text: String): Boolean {
+        val t = UiCommands.normText(text).trim()
+        if (t.length < 3) return false
+        val toks = t.split(' ').filter { it.isNotEmpty() }
+        if (toks.take(4).none { it in QUESTION_WORDS }) return false
+        if (looksLikeTouchTask(text)) return false
+        if (toks.any { it in DEICTIC_WORDS }) return false
+        if (DEICTIC_PHRASES.any { t.contains(it) }) return false
+        return true
     }
 }
 

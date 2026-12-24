@@ -121,3 +121,10 @@ Also done: FeatureStore (module toggles), FridayCore (singletons), Action.RunSki
   keystore + PR merge remain the user's steps. #9 offline STT skipped; #10 needs on-device test w/ key.
 - Tests: ScheduleTimeParserTest/TrustTiersTest/ResumePhrasesTest/UiStepCodecTest new; rebuilt pure
   harness at /tmp/tools (jdk4py 17 + npm kotlinc 2.0.21 + stubs) = 48/48. Version 0.6.0/16.
+- Think-and-do fallback (folded into 0.6.0 pre-release): VisionSteps +reply action;
+  looksLikePureQuestion (question word in first 4 tokens + !looksLikeTouchTask + no deictics);
+  VisionRunner gate now pure-question-only skip (was touch-task-only engagement), reply->spoken,
+  fail/undecodable at step1 with no taps -> null fallthrough to 1.5B. PromptBuilder.Ctx.screenSummary
+  (AgentService fills from ScreenReader.summary(), local model only) + grounding rule line.
+  Tests: VisionStepsTest +4, PromptBuilderTest new; harness moved to workspace .harness/ (gitignored,
+  survives /tmp wipes; toolchain still /tmp via jdk4py+npm) = 54/54.

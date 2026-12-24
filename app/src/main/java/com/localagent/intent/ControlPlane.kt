@@ -168,9 +168,10 @@ class ControlPlane(
         }
 
         // 1c. Resume an interrupted touch sequence ("aage badhao" / "continue") — only when one is actually pending.
-        if (pendingClarify == null && taskResumer != null && hasPendingTask() && ResumePhrases.matches(texts[0])) {
+        val resumer = taskResumer
+        if (pendingClarify == null && resumer != null && hasPendingTask() && ResumePhrases.matches(texts[0])) {
             confirmTrace()
-            val spoken = runCatching { taskResumer.invoke() }.getOrElse {
+            val spoken = runCatching { resumer.invoke() }.getOrElse {
                 if (it is kotlinx.coroutines.CancellationException) throw it
                 FridayLog.e("ROUTE", "task resume failed", it); null
             }
@@ -286,8 +287,9 @@ class ControlPlane(
                 if (level == ConfirmationGate.Level.NONE) return execute(action, d)
                 // 0.6.0 trust tiers: a CONFIRM action proven 5+ times runs without asking again
                 // (SENSITIVE never waived). CONFIRMATION source satisfies the executor's own guard.
-                if (level == ConfirmationGate.Level.CONFIRM && trustedAction != null &&
-                    runCatching { trustedAction.invoke(action) }.getOrDefault(false)) {
+                val trustedFn = trustedAction
+                if (level == ConfirmationGate.Level.CONFIRM && trustedFn != null &&
+                    runCatching { trustedFn.invoke(action) }.getOrDefault(false)) {
                     FridayLog.i("SEC", "trust tier: CONFIRM waived for ${TrustTiers.keyFor(action)} (proven habit)")
                     trace?.reason("trusted_habit")
                     return execute(action, d.copy(source = Decision.Source.CONFIRMATION))

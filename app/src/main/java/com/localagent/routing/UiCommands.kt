@@ -113,9 +113,21 @@ object UiCommands {
     fun textSteps(text: String): List<UiStep> {
         val norm = normText(text)
         val lex = lexiconSteps(norm)
-        val app = appMention(text)
-        val open = app != null && (lex.isNotEmpty() || hasOpenVerb(norm))
+        // 0.6.3: bare "edit video on/in X" (0.5B timeout rescue): open X if it resolves,
+        // else the default editor — an STT-garbled name ("kepard") must not dissolve to chat.
+        val editVideo = EDIT_VIDEO.containsMatchIn(norm)
+        val app = appMention(text) ?: if (editVideo) editVideoApp(norm) else null
+        val open = app != null && (lex.isNotEmpty() || hasOpenVerb(norm) || editVideo)
         return ((if (open) listOf(UiStep.OpenApp(app!!)) else emptyList()) + lex).take(MAX_TEXT_STEPS)
+    }
+
+    private val EDIT_VIDEO = Regex("\\b(?:edit|make|create|banao|banau)\\s+(?:a\\s+)?(?:video|reel)\\b|\\b(?:video|reel)\\s+(?:edit|banao|banau)\\b|\\b(?:वीडियो|रील)\\s+(?:बनाओ|एडिट)\\b|\\bएडिट\\s+(?:करो\\s+)?(?:वीडियो|रील)\\b")
+
+    /** App for a bare edit-video request: the trailing in/on word if it resolves in the catalog, else CapCut. */
+    private fun editVideoApp(norm: String): String {
+        val cand = Regex("\\b(?:in|on)\\s+([\\p{L}]+)$").find(norm)?.groupValues?.get(1)
+            ?: norm.split(' ').lastOrNull()
+        return if (cand != null && AppCatalog.lookup(cand) != null) cand else "capcut"
     }
 
     /**
@@ -183,6 +195,8 @@ object UiCommands {
         if (steps.isEmpty()) return null
         val params = LinkedHashMap<String, Any?>()
         appMention(text)?.let { params["app"] = it }
+        // 0.6.3: appMention misses STT-garbled editor names; take the app from the steps instead.
+        if (params["app"] == null) (steps.firstOrNull { it is UiStep.OpenApp } as? UiStep.OpenApp)?.let { params["app"] = it.spoken }
         val first = steps.first()
         return if (steps.size == 1 && first is UiStep.OpenApp) {
             ParsedIntent("launch_app", params, "local", false, RESCUE_CONFIDENCE)

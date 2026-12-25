@@ -15,6 +15,13 @@ class PiiScrubber(private val personalTerms: () -> Map<String, Kind>) {
         fun restore(s: String) = placeholders.entries.fold(s) { acc, (k, v) -> acc.replace(k, v) }
     }
 
+    /** Common function words that double as rare first names ("Can", "Will"): never mask these in
+     *  commands/logs, or a plain request reads as masked gibberish (0.6.3 phone-log fix). */
+    private val COMMON_WORDS = setOf(
+        "can", "will", "may", "must", "shall", "should", "could", "would", "you", "your", "yours",
+        "aur", "hai", "hain", "kya", "tum", "aap", "yeh", "woh", "kab", "kyun", "kaise", "kahan",
+        "mera", "meri", "mujhe", "tera", "teri", "tujhe", "bhai", "yaar", "sir", "madam", "the", "and")
+
     private val patterns: List<Pair<Kind, Regex>> = listOf(
         Kind.EMAIL to Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"),
         Kind.UPI to Regex("\\b[A-Za-z0-9._-]{2,}@(?:ok)?[a-z]{2,}\\b"),                    // after email, so a@b.com isn't UPI
@@ -44,7 +51,7 @@ class PiiScrubber(private val personalTerms: () -> Map<String, Kind>) {
             }
         }
         // Longest terms first so "Rahul Sharma" wins over "Rahul".
-        personalTerms().entries.filter { it.key.length >= 3 }.sortedByDescending { it.key.length }.forEach { (term, kind) ->
+        personalTerms().entries.filter { it.key.length >= 3 && it.key.lowercase() !in COMMON_WORDS }.sortedByDescending { it.key.length }.forEach { (term, kind) ->
             text = Regex("(?i)\\b${Regex.escape(term)}\\b").replace(text) { tag(kind, it.value) }
         }
         return Result(text, map)

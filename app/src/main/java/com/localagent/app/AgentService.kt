@@ -177,12 +177,11 @@ class AgentService : Service() {
 
         controlRef = control
         if (llm is LlamaEngine) scope.launch {
-            // 0.6.2: the 0.5B parser loads FIRST — it is the main routing brain for English/Hindi/
-            // Hinglish, so early commands must not bypass it to the 1.5B. Then warm the 1.5B.
-            // (loadParser keeps its own memory guard; SmartRouter awaits parserReady on cold starts.)
+            // 0.6.2/0.6.3: the 0.5B parser loads FIRST and alone — it is the main routing brain for
+            // English/Hindi/Hinglish, and the 1.5B warm-up used to starve it on early commands
+            // (phone logs: 6 s parse timeout during warm-up). The 1.5B now loads lazily on first
+            // genuine need through ControlPlane's bounded load; SmartRouter awaits parserReady.
             loadParser()
-            runCatching { llm.warmUp(PromptBuilder().build(PromptBuilder.Ctx(transcripts = listOf("hello")))) }
-                .onFailure { VoiceStatus.message.value = "Language model failed to load: ${it.message}"; status(VoiceStatus.message.value) }
         }
         llmRef = llm
 

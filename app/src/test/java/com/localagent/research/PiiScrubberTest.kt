@@ -28,6 +28,15 @@ class PiiScrubberTest {
         val q = "read my messages"
         assertTrue(EgressPolicy.check(q, s.scrub(q)) is EgressPolicy.Verdict.Block)
     }
+    @Test fun commonWordsAreNotMaskedAsNames() {
+        // 0.6.3 phone-log fix: a contact named "Can" must not turn "you can edit..." into
+        // "you [PERSON_1] edit..." in logs. Real names still mask.
+        val c = PiiScrubber { mapOf("Can" to Kind.PERSON, "Rahul" to Kind.PERSON) }
+        val out = c.scrub("you can call rahul").text
+        assertTrue(out.contains("can"))
+        assertTrue(out.contains("[PERSON_1]"))
+        assertFalse(out.contains("rahul"))
+    }
     @Test fun policyAllowsPublic() {
         val q = "who won the 2011 cricket world cup"
         assertEquals(EgressPolicy.Verdict.Allow, EgressPolicy.check(q, s.scrub(q)))

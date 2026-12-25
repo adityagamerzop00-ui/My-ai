@@ -289,6 +289,12 @@ class ControlPlane(
     }
 
     private suspend fun decide(action: Action, transcript: String, src: Decision.Source, t0: Long): String? {
+        // 0.6.3: an open_app resolving to Friday itself (the 1.5B once answered app="com.localagent"
+        // for "edit video on CapCut") must never launch — ask which app instead.
+        if (action is Action.OpenApp && action.packageName == com.localagent.BuildConfig.APPLICATION_ID) {
+            FridayLog.w("DECIDE", "refused self-open (package=${action.packageName}) on \"$transcript\"")
+            return decide(Action.Clarify("Which app should I open?", "open_app"), transcript, src, t0)
+        }
         val d = Decision(action, transcript, src, ms(t0))
         FridayLog.i("DECIDE", "$src in ${d.latencyMs} ms on \"$transcript\": $action")
         pendingClarify = null

@@ -33,7 +33,7 @@ class SmartRouter(
     private val parser: suspend () -> LlmEngine?,
     private val dispatcher: IntentDispatcher,
     private val enabled: () -> Boolean,
-    private val timeoutMs: Long = 6_000,
+    private val timeoutMs: Long = 10_000,
     private val parserWaitMs: Long = 20_000
 ) {
     /** Fills [trace] (which model, action, timings, why it fell back); ControlPlane emits the single ROUTER line. */

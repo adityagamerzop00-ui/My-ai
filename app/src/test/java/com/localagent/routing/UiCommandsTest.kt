@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.localagent.intent.AppCatalog
 
 class UiCommandsTest {
     @Test fun englishCapCutFlow() {
@@ -75,5 +76,21 @@ class UiCommandsTest {
         assertTrue(UiCommands.isLocalActionable("CapCut mein sticker lagao"))
         assertFalse(UiCommands.isLocalActionable("kal ka mausam kaisa rahega"))
         assertFalse(UiCommands.isLocalActionable("volume badhao"))
+    }
+
+    @Test fun editVideoOnGarbleOpensCapCut() {
+        // The 0.6.2 phone log: "you can edit video on kepard" (CapCut misheard) dissolved to the
+        // 1.5B, which opened Friday itself. The lexicon now opens the default video editor.
+        assertEquals(listOf(UiStep.OpenApp("capcut")), UiCommands.textSteps("you can edit video on kepard"))
+        val i = UiCommands.rescueIntent("you can edit video on kepard")!!
+        assertEquals("launch_app", i.action)
+        assertEquals("capcut", i.params["app"])
+    }
+
+    @Test fun editVideoNamedEditorWins() {
+        val named = UiCommands.textSteps("edit video in kinemaster")
+        assertEquals("kinemaster", AppCatalog.lookup((named.first() as UiStep.OpenApp).spoken)?.key)
+        assertEquals(UiStep.OpenApp("capcut"), UiCommands.textSteps("make a video").first())
+        assertTrue(UiCommands.isLocalActionable("video edit karo"))
     }
 }

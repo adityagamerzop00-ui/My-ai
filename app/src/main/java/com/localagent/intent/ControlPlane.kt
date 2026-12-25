@@ -291,7 +291,7 @@ class ControlPlane(
     private suspend fun decide(action: Action, transcript: String, src: Decision.Source, t0: Long): String? {
         // 0.6.3: an open_app resolving to Friday itself (the 1.5B once answered app="com.localagent"
         // for "edit video on CapCut") must never launch — ask which app instead.
-        if (action is Action.OpenApp && action.packageName == "com.localagent" // applicationId (BuildConfig generation is off in this build)) {
+        if (action is Action.OpenApp && action.packageName == "com.localagent") { // applicationId (BuildConfig generation is off in this build)
             FridayLog.w("DECIDE", "refused self-open (package=${action.packageName}) on \"$transcript\"")
             return decide(Action.Clarify("Which app should I open?", "open_app"), transcript, src, t0)
         }

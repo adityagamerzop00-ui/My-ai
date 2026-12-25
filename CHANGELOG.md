@@ -6,7 +6,7 @@
 - **No 1.5B warm-up at startup.** The 0.5B parser now loads first *alone* (it is the routing brain for English/Hindi/Hinglish); the 1.5B loads lazily on first genuine need via the bounded path. Parser timeout 6 s → 10 s as insurance. Local commands keep going to on-device execution — physical touches, zero scripts.
 - **Edit-video rescue.** `UiCommands.textSteps` recognises "edit/make/create (a) video/reel (in/on X)" (EN/Hinglish/Hindi): X when it resolves to a known app, otherwise the default editor CapCut — so even an STT-garbled editor name opens the right app locally instead of dissolving into chat or the 1.5B.
 - **Never open yourself.** ControlPlane refuses any open_app resolving to Friday's own package and asks which app instead; the 1.5B prompt now states explicitly: never open com.localagent/friday, open_app takes an app name from the App map, unresolved editor → CapCut.
-- **Log readability + Piper.** The log scrubber no longer masks common function words that are rare names ("can" read as [PERSON_1]); Piper gets a one-shot startup probe (`piper probe en: N samples`) and trips to the system voice after 2 silent sentences — it renders 0-sample silence on the test phone while the fallback speaks fine.
+- **Log readability + Piper.** The log scrubber no longer masks common function words that are rare names ("can" read as [PERSON_1]); Piper trips to the system voice after 2 silent sentences — it renders 0-sample silence on the test phone while the fallback speaks fine (a startup probe was tried and dropped during the release fix; the breaker alone handles the symptom).
 
 ## 0.6.2 — Routing fix from on-phone logs: 0.5B parser is the main brain (loaded first, awaited), instant local small-talk, sane 1.5B timeouts (versionCode 18)
 

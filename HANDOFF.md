@@ -157,7 +157,7 @@ Also done: FeatureStore (module toggles), FridayCore (singletons), Action.RunSki
 
 - 0.6.2 phone log: "you can edit video on kepard" → parser timeout 6009 ms (1.5B warmUp still running) → lexicon rescue null (no edit-video rule; appMention fuzzy ratio kepard/capcut ~0.17, hopeless) → 1.5B answered open_app com.localagent (self!) → silent no-op launch. Vision never ran (geminiVision feature off by default).
 - Fixes: AgentService startup = loadParser() only (1.5B lazy via ControlPlane bounded load); SmartRouter parse timeout 10 s; UiCommands EDIT_VIDEO regex + editVideoApp() (trailing in/on word via AppCatalog.lookup else "capcut") wired into textSteps; ControlPlane.decide self-open guard (BuildConfig.APPLICATION_ID → Clarify); PromptBuilder static line "never open yourself… unresolved editor → CapCut".
-- PiperTts: one-shot probe on first speak (generate("test") → piperBroken if silent/failed); silentStreak threshold 3→2. Root cause of device silence still unknown — probe log line will pin it (samples @ rate).
+- PiperTts: silentStreak threshold 3→2 (a one-shot generate() probe was added then dropped during CI bisect — sampleRate is a property on GeneratedAudio; breaker alone suffices). Root cause of device silence still unknown.
 - PiiScrubber COMMON_WORDS stoplist (can/will/may/aur/hai…): contact named "Can" no longer masks the word "can" in logs. Routing text was never scrubbed — log-display only.
 - Tests: UiCommandsTest +2 (editVideoOnGarbleOpensCapCut, editVideoNamedEditorWins), new PiiScrubberTest (2) in harness.
 

@@ -51,7 +51,9 @@ class PiiScrubber(private val personalTerms: () -> Map<String, Kind>) {
             }
         }
         // Longest terms first so "Rahul Sharma" wins over "Rahul".
-        personalTerms().entries.filter { it.key.length >= 3 && it.key.lowercase() !in COMMON_WORDS }.sortedByDescending { it.key.length }.forEach { (term, kind) ->
+        personalTerms().entries.map { it.key.trim() to it.value }
+            .filter { it.first.length >= 3 && it.first.lowercase() !in COMMON_WORDS }
+            .sortedByDescending { it.first.length }.forEach { (term, kind) ->
             text = Regex("(?i)\\b${Regex.escape(term)}\\b").replace(text) { tag(kind, it.value) }
         }
         return Result(text, map)

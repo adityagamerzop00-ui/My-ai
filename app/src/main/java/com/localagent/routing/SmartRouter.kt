@@ -55,6 +55,11 @@ class SmartRouter(
             val (hit, code) = routeOne(llm, text, trace)
             if (hit != null) return hit
             if (code == CODE_ABORT) return null
+            if (code == CODE_CLOUD) {
+                // Confident cloud/chat parse: don't burn seconds parsing more alternatives.
+                for (t in attempts.drop(idx + 1)) rescue(t, trace, "cloud_rescue")?.let { return it }
+                return null
+            }
             if (code == CODE_TIMEOUT && idx < attempts.lastIndex) {
                 // The parser just burned a full timeout: don't make the user wait through a second
                 // one for the next alternative — rescue those from their words alone.
@@ -67,7 +72,7 @@ class SmartRouter(
     }
 
     // routeOne outcome codes: 0 = try next candidate, 1 = abort (negation), 2 = parser timed out.
-    private companion object { const val CODE_NEXT = 0; const val CODE_ABORT = 1; const val CODE_TIMEOUT = 2 }
+    private companion object { const val CODE_NEXT = 0; const val CODE_ABORT = 1; const val CODE_TIMEOUT = 2; const val CODE_CLOUD = 3 }
 
     /** Returns the result (or null to try the next candidate / fall through) and an outcome code. */
     private suspend fun routeOne(llm: LlmEngine, text: String, trace: RouterTrace?): Pair<FastResult?, Int> {
@@ -103,7 +108,8 @@ class SmartRouter(
                 FridayLog.i("PARSE", "cloud route for a local command -> lexicon rescue")
                 rescue(text, trace, "local_override")?.let { return it to CODE_NEXT }
             }
-            FridayLog.i("PARSE", "cloud question -> 1.5B chat (no cloud engine wired)"); trace?.fallback("cloud_unwired"); return null to CODE_NEXT
+            FridayLog.i("PARSE", "cloud question -> 1.5B chat (no cloud engine wired)"); trace?.fallback("cloud_unwired")
+            return null to if (intent.confidence >= 0.85f) CODE_CLOUD else CODE_NEXT
         }
         val t1 = SystemClock.elapsedRealtime()
         val r = dispatcher.dispatch(intent, text)

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.4 — Workable, learnable, free to talk: import-video flow, teach hint on failure, "one moment" filler + faster parser fall-through (versionCode 20)
+
+- **From the 0.6.3 phone log:** "edit video on CapCut" now opens CapCut via the lexicon rescue (verified in log: `local_override`, status ok). The follow-up "import the video on it" still failed: the parser burned ~9 s on two cloud parses, then the 1.5B timed out at 30 s — 46 s to a failure reply.
+- **Import/add video (workable).** New lexicon: "import (the/a) video", "add video", "video import karo" → Tap("New project") in the foreground editor, so the CapCut flow continues locally by touch after the editor opens; parser cloud routes for it now local-override into the rescue instead of chat.
+- **Learnable.** When everything falls through and the 1.5B output can't be parsed, Friday now adds its teach hint: say "start teaching", do the task once (Friday records your taps), then "save skill as \<name\>" — the skill then runs by voice trigger. (Teach mode existed; it was undiscoverable.)
+- **Free to talk.** (1) If routing takes over 5 s, Friday speaks "One moment… / Ek pal…" instead of silence (barge-in still cancels). (2) A confident cloud/chat parse no longer burns ~4 s parsing the second speech alternative — remaining alternatives go straight to the cheap lexicon rescue. (3) The log scrubber trims contact names before its common-word stoplist, so stray-space names ("Can ") no longer mask the word "can".
+
 ## 0.6.3 — "Edit video on CapCut" really opens CapCut: editor rescue, no 1.5B warm-up starving the parser, never-open-yourself guard (versionCode 19)
 
 - **From the 0.6.2 phone log:** "you can edit video on kepard" (CapCut misheard) hit a 6 s 0.5B parse timeout — the 1.5B warm-up was still hogging the CPU — the lexicon had no "edit video" rule, and the 1.5B finally answered `open_app com.localagent`: it opened Friday itself, silently. Three fixes:

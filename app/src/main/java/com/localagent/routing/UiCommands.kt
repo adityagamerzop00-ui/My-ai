@@ -61,6 +61,9 @@ object UiCommands {
     private val LEXICON: List<Lex> = listOf(
         Lex(listOf("new project", "naya project", "new video banao", "naya video", "नया प्रोजेक्ट", "नया वीडियो"),
             listOf(UiStep.Tap("New project"))),
+        Lex(listOf("import video", "import the video", "import a video", "add video", "add a video",
+            "video import karo", "video add karo", "वीडियो इंपोर्ट करो", "वीडियो डालो"),
+            listOf(UiStep.Tap("New project"))),
         Lex(listOf("add text", "text add", "text lagao", "text jodo", "text daalo", "text likho",
             "caption add", "caption lagao", "subtitle add", "upar likho",
             "टेक्स्ट जोड़ो", "टेक्स्ट लगाओ", "टेक्स्ट ऐड करो", "टेक्स्ट डालो", "कैप्शन जोड़ो", "ऊपर लिखो"),

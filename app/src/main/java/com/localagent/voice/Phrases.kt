@@ -23,6 +23,16 @@ object Phrases {
         SpeechLanguage.HINGLISH -> "Sorry, samajh nahi aaya."
         else -> "Sorry, I didn't get that."
     }
+    fun oneMoment(l: SpeechLanguage) = when (l) {
+        SpeechLanguage.HINDI -> "एक पल…"
+        SpeechLanguage.HINGLISH -> "Ek pal…"
+        else -> "One moment…"
+    }
+    fun hintTeach(l: SpeechLanguage) = when (l) {
+        SpeechLanguage.HINDI -> "अगर आप करके दिखाएँ तो मैं सीख लूँगा — 'start teaching' बोलिए, एक बार करके दिखाइए, फिर 'save skill as' और एक नाम बोलिए।"
+        SpeechLanguage.HINGLISH -> "Agar aap karke dikhao to main seekh lunga — 'start teaching' bolo, ek baar karke dikhao, phir 'save skill as' aur ek naam bolo."
+        else -> "If you show me how, I can learn it — say 'start teaching', do it once, then say 'save skill as' and a name."
+    }
     fun cantYet(l: SpeechLanguage) = when (l) {
         SpeechLanguage.HINDI -> "यह मैं अभी नहीं कर सकती।"
         SpeechLanguage.HINGLISH -> "Yeh main abhi nahi kar sakti."

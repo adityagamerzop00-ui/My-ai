@@ -161,6 +161,12 @@ Also done: FeatureStore (module toggles), FridayCore (singletons), Action.RunSki
 - PiiScrubber COMMON_WORDS stoplist (can/will/may/aur/hai…): contact named "Can" no longer masks the word "can" in logs. Routing text was never scrubbed — log-display only.
 - Tests: UiCommandsTest +2 (editVideoOnGarbleOpensCapCut, editVideoNamedEditorWins), new PiiScrubberTest (2) in harness.
 
+## 0.6.4 — workable / learnable / free-to-talk
+
+- 0.6.3 log proof: edit-video rescue opened CapCut (`local_override`, status ok) ✓; Piper breaker tripped ✓. Follow-up "import the video on it" failed: 2 parser cloud parses (9 s) + 1.5B 30 s timeout = 46 s to failure.
+- UiCommands: import/add-video Lex → Tap("New project") (foreground editor). SmartRouter CODE_CLOUD: confident (≥0.85) cloud parse skips remaining alt parses (rescue-only). GoogleVoiceLoop: 5 s filler (`Phrases.oneMoment`, checks `thinkJob.isActive`). ControlPlane `llm_unparsed` → didntGet + `Phrases.hintTeach` (TeachMode already in FastPathRouter: start teaching → records taps → "save skill as \<name\>" → TriggerMatcher runs it). PiiScrubber trims term keys pre-stoplist.
+- [PERSON_1] first-candidate-only masking in logs remains unexplained after source audit (whole-line scrub + stoplist verified in scratch; reranker/WakeWord cannot emit it; routing text itself is clean — WAKE line proves it). Trim fix applied defensively; watch next log.
+
 ## Release process (0.6.1+)
 
 - Push a tag `v<versionName>` (e.g. `v0.6.1`) on the branch tip → CI (`.github/workflows/build.yml`,

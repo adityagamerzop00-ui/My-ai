@@ -37,6 +37,13 @@ class PiiScrubberTest {
         assertTrue(out.contains("[PERSON_1]"))
         assertFalse(out.contains("rahul"))
     }
+    @Test fun namesWithStraySpacesStillProtected() {
+        // Contacts DB names can carry stray spaces ("Can "): trim before the stoplist check.
+        val c = PiiScrubber { mapOf("Can " to Kind.PERSON, "Rahul" to Kind.PERSON) }
+        val out = c.scrub("you can call rahul").text
+        assertTrue(out.contains("can"))
+        assertFalse(out.contains("rahul"))
+    }
     @Test fun policyAllowsPublic() {
         val q = "who won the 2011 cricket world cup"
         assertEquals(EgressPolicy.Verdict.Allow, EgressPolicy.check(q, s.scrub(q)))

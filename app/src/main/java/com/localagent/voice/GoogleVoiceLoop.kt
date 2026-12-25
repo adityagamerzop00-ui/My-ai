@@ -15,6 +15,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -245,10 +246,20 @@ class GoogleVoiceLoop(
         _state.value = VoiceEngine.State.THINKING
         thinkJob = scope.launch {
             val t0 = clock()
+            // 0.6.4 free-to-talk: if routing runs long (slow parse / cold model load), say so after
+            // 5 s instead of sitting silent. Barge-in cancels queued speech as usual.
+            val filler = scope.launch {
+                delay(5_000)
+                if (thinkJob?.isActive == true) {
+                    FridayLog.i("ROUTE", "still thinking at 5 s, speaking filler")
+                    say(Phrases.oneMoment(lang), lang)
+                }
+            }
             val reply = runCatching { sink.handle(cands, lang) }.getOrElse {
                 if (it is kotlinx.coroutines.CancellationException) throw it
                 FridayLog.e("ROUTE", "handler failed", it); Phrases.failed(lang)
             }
+            filler.cancel()
             FridayLog.i("ROUTE", "handled in ${clock() - t0} ms, reply=${reply?.let { "\"$it\"" } ?: "none"}")
             if (!isActive) return@launch
             main.post {

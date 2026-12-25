@@ -72,6 +72,15 @@ class UiCommandsTest {
         assertEquals(listOf(UiStep.Back), UiCommands.stepsFor(back, "back karo"))
     }
 
+    @Test fun importVideoOpensNewProject() {
+        // 0.6.3 phone log follow-up inside CapCut: "import the video on it" must start a project locally.
+        assertEquals(listOf(UiStep.Tap("New project")), UiCommands.textSteps("import the video on it"))
+        assertTrue(UiCommands.isLocalActionable("import the video on it"))
+        val i = UiCommands.rescueIntent("Friday import video karo")!!
+        assertEquals("ui_action", i.action)
+        assertEquals("New project", i.params["text"])
+    }
+
     @Test fun onlyAppCommandsAreLocalActionable() {
         assertTrue(UiCommands.isLocalActionable("CapCut mein sticker lagao"))
         assertFalse(UiCommands.isLocalActionable("kal ka mausam kaisa rahega"))

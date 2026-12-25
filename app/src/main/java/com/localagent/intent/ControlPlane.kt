@@ -281,7 +281,9 @@ class ControlPlane(
         if (out == null) { tr?.failed("llm_timeout"); FridayLog.w("LLM", "timed out after ${System.currentTimeMillis() - tLlm} ms"); return Phrases.tooSlow(lang) }
         FridayLog.i("LLM", "${System.currentTimeMillis() - tLlm} ms, raw: $out")
         val raw = validator.parse(out)
-        if (raw == null) { tr?.failed("llm_unparsed"); FridayLog.w("LLM", "could not parse output"); return Phrases.didntGet(lang) }
+        if (raw == null) { tr?.failed("llm_unparsed"); FridayLog.w("LLM", "could not parse output")
+            // Learnable (0.6.4): a totally unparsed command is the moment to offer teach mode.
+            return Phrases.didntGet(lang) + " " + Phrases.hintTeach(lang) }
         FridayLog.i("LLM", "parsed: pick=${raw.pick} tool=${raw.tool} args=${raw.args}")
         tr?.action = raw.tool
         val transcript = texts.getOrElse(raw.pick) { texts[0] }

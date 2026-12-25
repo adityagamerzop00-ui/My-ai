@@ -48,7 +48,6 @@ class PiperTts(context: Context, assets: AssetManager, voices: Map<SpeechLanguag
     private val fallback = SystemTts(context, attrs)
     private var silentStreak = 0                  // consecutive sentences Piper rendered as silence (single worker thread)
     @Volatile private var piperBroken = false     // after repeated silence: go straight to the system TTS
-    private var probed = false                    // one-shot engine probe done (worker thread)
     private val worker = Executors.newSingleThreadExecutor()
     private val generation = AtomicInteger(0)          // bumping it cancels everything queued or playing
     @Volatile private var track: AudioTrack? = null
@@ -65,22 +64,6 @@ class PiperTts(context: Context, assets: AssetManager, voices: Map<SpeechLanguag
                 FridayLog.i("TTS", "piper skipped (repeated silence), using system TTS")
                 fallback.speak(text, language) { speaking = false; onDone() }
                 return@execute
-            }
-            if (!probed) {
-                // 0.6.3: one-shot diagnostic — a healthy engine renders this immediately; an empty
-                // result pins the phone-log silence (0 samples) to engine setup, not per-reply luck.
-                probed = true
-                val probeBroken = runCatching {
-                    val probe = engines.getValue(SpeechLanguage.ENGLISH).generate("test", 0, 1f)
-                    FridayLog.i("TTS", "piper probe en: ${probe.samples.size} samples @${probe.sampleRate} Hz")
-                    probe.samples.isEmpty()
-                }.getOrElse { FridayLog.w("TTS", "piper probe failed: ${it.message}"); true }
-                if (probeBroken) {
-                    piperBroken = true
-                    FridayLog.w("TTS", "piper probe silent; using system TTS for the rest of this session")
-                    fallback.speak(text, language) { speaking = false; onDone() }
-                    return@execute
-                }
             }
             var t: AudioTrack? = null
             var played = false

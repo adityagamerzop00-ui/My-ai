@@ -72,7 +72,7 @@ class PiperTts(context: Context, assets: AssetManager, voices: Map<SpeechLanguag
                 probed = true
                 val probeBroken = runCatching {
                     val probe = engines.getValue(SpeechLanguage.ENGLISH).generate("test", 0, 1f)
-                    FridayLog.i("TTS", "piper probe en: ${probe.samples.size} samples @${probe.sampleRate()} Hz")
+                    FridayLog.i("TTS", "piper probe en: ${probe.samples.size} samples @${probe.sampleRate} Hz")
                     probe.samples.isEmpty()
                 }.getOrElse { FridayLog.w("TTS", "piper probe failed: ${it.message}"); true }
                 if (probeBroken) {

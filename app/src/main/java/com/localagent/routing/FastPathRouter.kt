@@ -41,7 +41,7 @@ class FastPathRouter(
     private data class Cmd(val re: Regex, val run: suspend (MatchResult, String) -> FastResult?)
 
     private val commands: List<Cmd> = listOf(
-        Cmd(Regex("^(?:start )?(?:teach(?:ing)?(?: mode)?|learn this|watch me|sikho|seekho)$")) { _, _ ->
+        Cmd(Regex("^(?:start )?(?:teach(?:ing)?(?: mode)?|learn(?:ing)?(?: mode)?|learn this|watch me|sikho|seekho|seekhna(?: hai| shuru karo)?)$")) { _, _ ->
             TeachMode.start()
             FastResult.Reply("Teach mode is on. Do the task, then say: save skill as, and a name.")
         },

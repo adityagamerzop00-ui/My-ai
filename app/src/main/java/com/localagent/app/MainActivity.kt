@@ -51,6 +51,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (handleShare(intent)) { finish(); return }   // shared in from another app (e.g. an Instagram reel link)
         store = SettingsStore.get(this)
         paletteId = store.current.palette
         val p = Palette.of(paletteId)
@@ -143,6 +144,23 @@ class MainActivity : Activity() {
     }
 
     override fun onStop() { scope?.cancel(); scope = null; super.onStop() }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (handleShare(intent)) finish()
+    }
+
+    /** Share sheet -> Friday (0.6.1): the shared text (usually a reel/video link) runs as a
+     *  command through the normal pipeline, so the link rule opens it in its app. */
+    private fun handleShare(intent: Intent?): Boolean {
+        if (intent?.action != Intent.ACTION_SEND) return false
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() } ?: return false
+        val svc = Intent(this, AgentService::class.java).putExtra(EXTRA_RUN_COMMAND, text)
+        runCatching { startForegroundService(svc) }
+            .onFailure { com.localagent.log.FridayLog.w("APP", "share-to-Friday start failed: ${it.message}") }
+        return true
+    }
 
     override fun onResume() { super.onResume(); refreshSetup() }
 

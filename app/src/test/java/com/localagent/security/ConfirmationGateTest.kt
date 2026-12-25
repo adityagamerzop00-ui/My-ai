@@ -45,6 +45,17 @@ class ConfirmationGateTest {
         assertFalse(c.matches("mango 42"))
     }
 
+    @Test fun uiTapsJudgedByLabelAndTranscript() {
+        assertEquals(Level.SENSITIVE, ConfirmationGate.classify(Action.UiAction("tap", "Delete"), "video delete karo"))
+        assertEquals(Level.SENSITIVE, ConfirmationGate.classify(Action.UiAction("tap", "Delete"), "clip delete karo"))
+        assertEquals(Level.CONFIRM, ConfirmationGate.classify(Action.UiAction("tap", "Share")))
+        assertEquals(Level.CONFIRM, ConfirmationGate.classify(Action.UiAction("tap", "Send")))
+        assertEquals(Level.NONE, ConfirmationGate.classify(Action.UiAction("tap", "Text"), "CapCut mein text add karo"))
+        assertEquals(Level.NONE, ConfirmationGate.classify(Action.UiAction("tap", "Export"), "export karo"))
+        assertEquals(Level.NONE, ConfirmationGate.classify(Action.UiAction("scroll_down"), "scroll down"))
+        assertEquals(Level.NONE, ConfirmationGate.classify(Action.UiAction("back"), "back karo"))
+    }
+
     @Test fun challengesAreRandom() {
         val r = Random(7)
         val set = (1..20).map { ConfirmationGate.newChallenge(r).phrase }.toSet()

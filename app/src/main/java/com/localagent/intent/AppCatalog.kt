@@ -124,7 +124,12 @@ object AppCatalog {
         KnownApp("excel", listOf("com.microsoft.office.excel")),
         KnownApp("adobe acrobat", listOf("com.adobe.reader"), listOf("pdf reader", "acrobat")),
         KnownApp("canva", listOf("com.canva.editor")),
-        KnownApp("capcut", listOf("com.lemon.lvoverseas")),
+        // Video editors: spoken names (incl. STT splits and Devanagari) -> editor package. Editing runs
+        // as physical touches inside the foreground editor app (ui_action), never as a script.
+        KnownApp("capcut", listOf("com.lemon.lvoverseas"),
+            listOf("cap cut", "cap-cut", "capcut editor", "कैपकट", "कैप कट")),
+        KnownApp("inshot", listOf("com.camerasideas.instashot"), listOf("in shot", "इंस्टाशॉट")),
+        KnownApp("kinemaster", listOf("com.nexstreaming.app.kinemasterfree"), listOf("kine master", "kinemaster pro")),
         KnownApp("github", listOf("com.github.android")),
         KnownApp("duolingo", listOf("com.duolingo")),
         KnownApp("pw", listOf("xyz.penpencil.physicswala"), listOf("physics wallah")),
@@ -146,7 +151,31 @@ object AppCatalog {
     fun lookup(spoken: String): KnownApp? {
         val s = norm(spoken)
         byPhrase[s]?.let { return it }
-        return ALL.firstOrNull { s in it.packages }
+        ALL.firstOrNull { s in it.packages }?.let { return it }
+        // Fuzzy fallback for STT mishearings ("cup cut" / "capcutt" for CapCut): one edit away from a
+        // known phrase (spaces ignored), on names of 6+ letters only, so short names never fuzzy-match.
+        val flat = s.replace(" ", "")
+        if (flat.length < 6) return null
+        var best: Pair<KnownApp, Float>? = null
+        for (a in ALL) for (phrase in a.aliases + a.key) {
+            val p = norm(phrase).replace(" ", "")
+            if (p.length < 6) continue
+            val r = ratio(flat, p)
+            if (r >= 0.83f && (best == null || r > best.second)) best = a to r
+        }
+        return best?.first
+    }
+
+    private fun ratio(a: String, b: String): Float {
+        if (a.isEmpty() || b.isEmpty()) return 0f
+        val dp = IntArray(b.length + 1) { it }
+        for (i in 1..a.length) {
+            var prev = dp[0]; dp[0] = i
+            for (j in 1..b.length) {
+                val t = dp[j]; dp[j] = minOf(dp[j] + 1, dp[j - 1] + 1, prev + if (a[i - 1] == b[j - 1]) 0 else 1); prev = t
+            }
+        }
+        return 1f - dp[b.length].toFloat() / maxOf(a.length, b.length)
     }
 
     /**
@@ -162,6 +191,6 @@ object AppCatalog {
         "phone", "contacts", "messages", "calendar", "calculator", "files", "settings", "drive", "keep", "google pay",
         "whatsapp", "instagram", "facebook", "telegram", "snapchat", "x", "spotify", "jiosaavn", "netflix",
         "prime video", "jiohotstar", "amazon", "flipkart", "zomato", "swiggy", "blinkit", "uber", "ola",
-        "phonepe", "paytm", "chatgpt", "bgmi", "free fire"
+        "phonepe", "paytm", "chatgpt", "bgmi", "free fire", "capcut", "inshot", "kinemaster"
     )
 }

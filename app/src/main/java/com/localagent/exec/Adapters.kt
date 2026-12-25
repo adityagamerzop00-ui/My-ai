@@ -72,7 +72,7 @@ class AccessibilityAdapter(private val waitForNodeMs: Long = 3000) : StepAdapter
         when (p["op"]) {
             "global" -> {
                 val g = when (p["action"]) { "back" -> AccessibilityService.GLOBAL_ACTION_BACK; "home" -> AccessibilityService.GLOBAL_ACTION_HOME
-                                             "recents" -> AccessibilityService.GLOBAL_ACTION_RECENTS; else -> return@withContext AdapterResult.Failed("bad global", false) }
+                                             "recents" -> AccessibilityService.GLOBAL_ACTION_RECENTS; "notifications" -> AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS; else -> return@withContext AdapterResult.Failed("bad global", false) }
                 if (svc.performGlobalAction(g)) AdapterResult.Done else AdapterResult.Failed("global action refused")
             }
             "click" -> {
@@ -108,6 +108,18 @@ class InternalAdapter(
             "toggle" -> toggle(p["setting"] as String, p["on"] as Boolean)
             "research" -> { speakResult(research(p["query"] as String)); AdapterResult.Done }
             "run_habit" -> if (runHabit(p["id"] as Long)) AdapterResult.Done else AdapterResult.Failed("routine failed")
+            "schedule" -> {
+                val at = p["at"] as Long; val cmd = p["command"] as String; val label = p["label"] as String
+                ScheduleStore.schedule(ctx, at, cmd, label)
+                val whenStr = java.text.SimpleDateFormat("EEE HH:mm", java.util.Locale.US).format(java.util.Date(at))
+                speakResult("Scheduled for $whenStr: $cmd")
+                AdapterResult.Done
+            }
+            "cancel_schedule" -> {
+                val n = ScheduleStore.cancel(ctx, p["label"] as String)
+                speakResult(if (n == 0) "No matching scheduled task." else if (n == 1) "Cancelled that scheduled task." else "Cancelled $n scheduled tasks.")
+                AdapterResult.Done
+            }
             else -> AdapterResult.Failed("unknown op", retryable = false)
         }
     }

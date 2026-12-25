@@ -12,8 +12,8 @@ android {
         applicationId = "com.localagent"
         minSdk = 26
         targetSdk = 34
-        versionCode = 13
-        versionName = "0.5.2"
+        versionCode = 21
+        versionName = "0.6.5"
         // arm64 only: the language model needs a 64-bit phone anyway.
         ndk { abiFilters += listOf("arm64-v8a") }
         externalNativeBuild { cmake { arguments += listOf("-DCMAKE_BUILD_TYPE=Release") } }
@@ -21,11 +21,26 @@ android {
     ndkVersion = "27.2.12479018"
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
 
+    // 0.6.0 release-signing prep: set FRIDAY_KEYSTORE (and FRIDAY_KEYSTORE_PASSWORD / FRIDAY_KEY_ALIAS /
+    // FRIDAY_KEY_PASSWORD), or keystorePath etc. in a gitignored keystore.properties, and release builds
+    // sign with your key. Without them the debug key is used, so CI/local APKs install exactly as before.
+    val releaseKeystorePath = System.getenv("FRIDAY_KEYSTORE") ?: project.findProperty("keystorePath")?.toString() ?: ""
+    val hasReleaseKeystore = releaseKeystorePath.isNotBlank() && file(releaseKeystorePath).exists()
+    signingConfigs {
+        create("release") {
+            if (hasReleaseKeystore) {
+                storeFile = file(releaseKeystorePath)
+                storePassword = System.getenv("FRIDAY_KEYSTORE_PASSWORD") ?: project.findProperty("keystorePassword")?.toString()
+                keyAlias = System.getenv("FRIDAY_KEY_ALIAS") ?: project.findProperty("keyAlias")?.toString() ?: "friday"
+                keyPassword = System.getenv("FRIDAY_KEY_PASSWORD") ?: project.findProperty("keyPassword")?.toString()
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Signed with the debug key so the CI APK installs directly. Use your own keystore before publishing.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (hasReleaseKeystore) "release" else "debug")
         }
     }
 

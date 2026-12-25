@@ -1,5 +1,147 @@
 # Changelog
 
+## 0.6.5 — Intent over keywords: "start learning" starts teach mode, confident 0.5B action parses execute locally, keyword app-launch only for resolvable apps (versionCode 21)
+
+- **From the 0.6.3 phone log:** "Friday start learning" (asking for teach mode) was parsed by the 0.5B as a cloud-labelled ui_action, discarded as a "cloud question", then hijacked by a keyword rule into `open_app "learning"` → "I couldn't find an app called learning. Which app?" — the opposite of understanding intent. Three fixes:
+- **Teach triggers expanded:** "start learning", "learning", "learn", "seekhna hai" start teach mode alongside "start teaching" (stage-1, before any parser/rule).
+- **0.5B action parses execute locally.** SmartRouter no longer discards a parse for its route label: launch/call/message/setting/media/ui/close actions dispatch on-device even when labelled cloud_gemini; only genuine questions (query_gemini) take the chat path. The 0.5B parses it, locals execute it — the 1.5B stays last resort for chat/knowledge.
+- **Keyword app-launch guard.** RuleRouter's open/start/kholo rules only fire when the named app resolves in the catalog (or is a package name); unresolvable words fall through to the 0.5B instead of launching nonsense or clarifying about fake apps.
+
+## 0.6.4 — Workable, learnable, free to talk: import-video flow, teach hint on failure, "one moment" filler + faster parser fall-through (versionCode 20)
+
+- **From the 0.6.3 phone log:** "edit video on CapCut" now opens CapCut via the lexicon rescue (verified in log: `local_override`, status ok). The follow-up "import the video on it" still failed: the parser burned ~9 s on two cloud parses, then the 1.5B timed out at 30 s — 46 s to a failure reply.
+- **Import/add video (workable).** New lexicon: "import (the/a) video", "add video", "video import karo" → Tap("New project") in the foreground editor, so the CapCut flow continues locally by touch after the editor opens; parser cloud routes for it now local-override into the rescue instead of chat.
+- **Learnable.** When everything falls through and the 1.5B output can't be parsed, Friday now adds its teach hint: say "start teaching", do the task once (Friday records your taps), then "save skill as \<name\>" — the skill then runs by voice trigger. (Teach mode existed; it was undiscoverable.)
+- **Free to talk.** (1) If routing takes over 5 s, Friday speaks "One moment… / Ek pal…" instead of silence (barge-in still cancels). (2) A confident cloud/chat parse no longer burns ~4 s parsing the second speech alternative — remaining alternatives go straight to the cheap lexicon rescue. (3) The log scrubber trims contact names before its common-word stoplist, so stray-space names ("Can ") no longer mask the word "can".
+
+## 0.6.3 — "Edit video on CapCut" really opens CapCut: editor rescue, no 1.5B warm-up starving the parser, never-open-yourself guard (versionCode 19)
+
+- **From the 0.6.2 phone log:** "you can edit video on kepard" (CapCut misheard) hit a 6 s 0.5B parse timeout — the 1.5B warm-up was still hogging the CPU — the lexicon had no "edit video" rule, and the 1.5B finally answered `open_app com.localagent`: it opened Friday itself, silently. Three fixes:
+- **No 1.5B warm-up at startup.** The 0.5B parser now loads first *alone* (it is the routing brain for English/Hindi/Hinglish); the 1.5B loads lazily on first genuine need via the bounded path. Parser timeout 6 s → 10 s as insurance. Local commands keep going to on-device execution — physical touches, zero scripts.
+- **Edit-video rescue.** `UiCommands.textSteps` recognises "edit/make/create (a) video/reel (in/on X)" (EN/Hinglish/Hindi): X when it resolves to a known app, otherwise the default editor CapCut — so even an STT-garbled editor name opens the right app locally instead of dissolving into chat or the 1.5B.
+- **Never open yourself.** ControlPlane refuses any open_app resolving to Friday's own package and asks which app instead; the 1.5B prompt now states explicitly: never open com.localagent/friday, open_app takes an app name from the App map, unresolved editor → CapCut.
+- **Log readability + Piper.** The log scrubber no longer masks common function words that are rare names ("can" read as [PERSON_1]); Piper trips to the system voice after 2 silent sentences — it renders 0-sample silence on the test phone while the fallback speaks fine (a startup probe was tried and dropped during the release fix; the breaker alone handles the symptom).
+
+## 0.6.2 — Routing fix from on-phone logs: 0.5B parser is the main brain (loaded first, awaited), instant local small-talk, sane 1.5B timeouts (versionCode 18)
+
+- **Root cause (0.6.1 phone logs):** the 0.5B parser loaded only *after* the 1.5B warm-up, so the first ~35 s of every service start bypassed it (`parser_not_loaded`) and fell to a cold 1.5B that timed out at 10 s — even "hello" failed twice.
+- **Parser first + awaited.** AgentService loads the 0.5B parser before the 1.5B warm-up (its memory guard still protects tight phones); SmartRouter awaits an in-progress cold load (bounded 20 s) instead of instantly bypassing, and runs the deterministic lexicon rescue even if the parser never comes up. Parse timeout 3 s → 6 s. Local commands keep routing to on-device execution (touches/apps) with no Python anywhere.
+- **Instant small-talk.** New pure `routing/SmallTalk`: greetings / how-are-you / thanks / bye / name questions / standalone "ok" in English, Hindi and Hinglish, answered locally with zero model load (whole-utterance only — "hello play music" still routes normally).
+- **1.5B timeouts fixed.** Completion budget 10 s → 30 s; the pre-call model load is bounded at 45 s with a clean "too slow" reply instead of an unbounded hang.
+- **Piper silence breaker.** After 3 consecutive silent renders (as seen on the test phone: 0 samples), Piper is skipped for the session and the system TTS speaks directly; any audible sentence resets the streak.
+
+## 0.6.1 — Links + share-to-Friday: paste/share an Instagram reel (or any link), Friday opens it in its app (versionCode 17)
+
+- **open_link end-to-end (new `open_link` tool).** RuleRouter extracts the first http(s) URL or bare
+  domain from the ORIGINAL command text (reel/video ids are case-sensitive; the matcher copy is
+  lowercased), trims sentence punctuation, https-prefixes bare domains, and requires a real domain
+  (bare filenames like "photo.png" are not links; negated commands never open). Validator re-checks;
+  Planner emits ACTION_VIEW — an Instagram reel/post opens in Instagram and plays, a YouTube link in
+  YouTube, anything else in the browser. The 1.5B model can call it too, with a reel example in the
+  tool spec.
+- **Share-to-Friday.** MainActivity gains an ACTION_SEND text/plain filter: share any text/link from
+  any app (Instagram reel → Share → Friday) and it runs as a normal command through the pipeline —
+  including when Friday is already open (onNewIntent). The home screen closes so the video keeps the
+  foreground; failures are logged, never crash.
+
+## 0.6.0 — Automatic worker: verify-and-retry taps, scheduled commands, task resume, keep-alive watchdog, trust tiers, local eyes (versionCode 16)
+
+- **Verify after every touch (Phase 2).** The touch-step runner now checks its work: after opening
+  an app it confirms the expected package reached the foreground (one relaunch retry); after a tap
+  it compares screen signatures (`VERIFY` logs); a refused tap retries once at the node's centre, a
+  missing label re-finds after a settle. Done-but-unchanged taps are logged, never re-tapped (no
+  double-flipped toggles).
+- **Scheduled commands.** "kal subah 8 baje WhatsApp kholo", "tomorrow at 8 am call mom",
+  "5 minute baad music chalao" → new pure `ScheduleTimeParser` (EN/HI/Hinglish) + `schedule_task` /
+  `cancel_schedule` tools → persisted `ScheduleStore` + one-time WorkManager jobs → at fire time the
+  command runs through the normal pipeline in AgentService and Friday speaks/posts the result
+  (tap-to-run alert fallback where Android 12+ refuses background service starts). Alarm/timer
+  phrases are left to their own rules; negated commands never schedule.
+- **Interrupted-task resume.** Touch sequences journal their remaining steps (`TaskJournal` +
+  `UiStepCodec`); on failure the tail is kept (24h) and "continue / aage badhao / आगे बढ़ाओ"
+  resumes at the failed step instead of starting over.
+- **Keep-alive watchdog.** Every 30s the service checks the accessibility service is alive; if OEM
+  battery savers killed it, one tap-to-fix alert (→ Accessibility settings) is posted, cleared when
+  it returns. Gated by the new **Auto tasks** toggle.
+- **Speaker-checked confirmations (fixed).** With a voiceprint enrolled, a plain spoken "yes" no
+  longer approves pending actions at ANY level: the utterance must voice-match (or the on-screen
+  tap is the second factor, as with Google STT text-only audio).
+- **Trust tiers.** A CONFIRM-level action proven 5+ times (`TrustTiers` over habit stats) runs
+  without asking, logged as `trusted_habit` on the ROUTER line; SENSITIVE (call/send/pay/delete…)
+  is never waived. Toggleable in Settings.
+- **Local eyes.** When no cloud provider is usable, the vision loop falls back to the on-phone 1.5B
+  model reading the screen dump (no API key, fully offline; `model=Qwen 1.5B route=local`). Default
+  Gemini model bumped to `gemini-2.5-flash` (override via `gemini_model` vault key as before).
+- **Workflows on by default** (engine was built but opt-in) and **release-signing prep**: set
+  `FRIDAY_KEYSTORE` (+ password/alias env vars, or a gitignored `keystore.properties`) and release
+  builds sign properly; without them CI/local keep the debug key. Skipped per request: offline
+  on-device STT (#9) — Google STT remains.
+- **Think-and-do fallback (same release):** whatever the deterministic layers cannot handle now
+  reaches the eyes loop (Gemini with your key, or the local 1.5B) — it can tap/type/scroll *or simply
+  answer* (new `reply` step). Only clear pure information questions skip the screen look and go to
+  the 1.5B chat/web-search path (`looksLikePureQuestion`, EN/HI/Hinglish, conservative). A vision
+  `fail` before any tap falls through to the 1.5B tools/chat instead of giving up. The 1.5B prompt
+  also carries a visible-screen summary (local-only) so its tool picks are screen-grounded.
+- **Tests:** `ScheduleTimeParserTest`, `TrustTiersTest`, `ResumePhrasesTest`, `UiStepCodecTest`
+  (new pure cores) — local harness 48/48 incl. regressions; full Android build via CI.
+
+## 0.5.4 — Eyes + Gemini: see the screen, ask Gemini how to tap/edit (versionCode 15)
+
+- **Give Friday eyes.** New `ScreenEyes` dumps the foreground screen two ways: the accessibility
+  element list (labels, clickable/editable/scrollable flags, 0..1000-relative tap points) on every
+  Android version, and — on API 30+ — a real screenshot photo (scaled to 800px) when a task needs it.
+- **Ask Gemini with your API key.** Save a Gemini (AI Studio) key in Settings › Provider API keys
+  with the name **`gemini_key`** and Friday gains a built-in Gemini provider (`gemini-2.0-flash`,
+  override with a `gemini_model` vault key) through the existing guarded provider dispatcher
+  (SSRF guard, circuit breaker, vault-resolved `x-goog-api-key` header, never logged). Vision
+  requests send text + image parts via the Gemini dialect's new `buildVision`.
+- **See → ask → tap loop.** New opt-in stage in the control plane (after rules, before the 1.5B chat;
+  Settings › Provider API keys › "Gemini screen vision", **off by default**): dump/photo the screen →
+  ask Gemini for the single next touch (label preferred, coordinates fallback; CapCut flow hints in
+  the prompt) → execute it as a physical touch on this phone → re-dump and repeat (max 5 steps, stops
+  if the screen stops changing). ROUTER lines show `model=Gemini route=cloud_gemini`.
+- **Safety unchanged.** Off/no-key/no-screen-control/not-a-touch-task/provider-failure all fall
+  through silently to the previous local chain. Negated commands never reach the planner; destructive
+  tap labels and sensitive typing still ask first (ConfirmPrompt); outbound task/screen text is
+  PII-redacted; the photo is only captured/sent with the feature on.
+- **Tests:** `VisionStepsTest` (step parsing/clamping, dump formatting, prompt, touch-task heuristic),
+  `GeminiVisionTest` (vision wire format + text fallback). Local pure-Kotlin run: 84/84 pass; full
+  Android build via CI.
+
+## 0.5.3 — Local foreground touch execution (CapCut-class editors), EN/HI/Hinglish reliability (versionCode 14)
+
+- **Strictly local, physical-touch execution.** Video editing and other in-app work runs only as real
+  touches in the foreground app through the Stage B Kotlin dispatcher (`ui_action`): launch the editor
+  by its AppCatalog package, then tap/scroll/navigate on screen. Friday never generates or runs a
+  script (no Python/FFmpeg/MoviePy/OpenCV anywhere in the path), and editing commands are never
+  handed to web search or answered with how-to text. `routing/UiCommands.kt` maps the parser's params
+  and the user's words to an ordered touch sequence (OpenApp → taps/scrolls), preserving every step
+  of a multi-part request ("CapCut mein text add karo aur export karo" taps Text, Add text, Export).
+- **CapCut-class editors first-class.** `AppCatalog`: CapCut gains spoken aliases (cap cut, cap-cut,
+  कैपकट, कैप कट) and joins the prompt package map; InShot and KineMaster added. Catalog lookup now
+  has a conservative fuzzy fallback (one edit on 6+ letter names) so STT mishearings ("cup cut",
+  "capcutt") still resolve. The 0.5B parser prompt carries CapCut/Hinglish/Devanagari examples and
+  forces those commands local; the 1.5B prompt says in-app steps are `ui_action` device actions.
+- **Multi-language reliability (EN/HI/Hinglish).** The smart router now tries up to two speech
+  alternatives (previously only the top transcript), Google STT language follows the re-ranked
+  candidate actually acted on, and the re-ranker knows catalog aliases so en-IN/hi-IN alternatives
+  snap to the intended app in any script. Replies gain a Hinglish (Roman Hindi) voice line set
+  (`SpeechLanguage.HINGLISH`, English Piper voice) alongside English and Devanagari Hindi.
+- **No dropped tasks at the confidence border.** Parser timeout/error, unknown or < 0.5 confidence,
+  a `cloud_gemini` route for plainly local work, and unsupported dispatches first take the
+  deterministic lexicon rescue (Stage B, logged as `model=rules …_rescue` in the ROUTER line);
+  only then the existing chain runs: cloud_gemini → rules → 1.5B chat. A new `ui_action` tool
+  (ToolSpec → Validator → `Action.UiAction` → Planner → accessibility adapter) gives rules and the
+  1.5B the same touch capability, so the fallback path can still act.
+- **Safety unchanged and applied everywhere.** Validator (unknown app/command → clarify/unsupported),
+  confirmation gate (destructive taps — Delete/Send/Post/Share… by label or transcript — need a yes;
+  the executor still refuses unconfirmed sensitive actions) and the deterministic negation guard
+  (don't/never/mat/नहीं… blocks destructive intents; negated text is never lexicon-rescued) all stay
+  in force on every path, direct dispatcher taps included (ConfirmPrompt).
+- **Tests:** CapCut/EN/HI/Hinglish `UiCommands` sequences and rescues, catalog fuzzy/alias lookup,
+  RuleRouter touch patterns, `ui_action` validator/planner/gate mapping, grammar coverage, Hinglish
+  detection and phrases. (`UiCommands` is pure Kotlin, unit-tested without Android.)
+
 ## 0.5.2 — Router log line (versionCode 13)
 
 - **One ROUTER line per voice command** saying which model handled it, in logcat, the log file and the in-app Logs screen:

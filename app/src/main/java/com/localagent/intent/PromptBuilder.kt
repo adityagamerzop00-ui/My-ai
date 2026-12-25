@@ -16,6 +16,9 @@ class PromptBuilder(tools: List<ToolSpec> = Tools.ALL) {
         appendLine("- If a device action is asked but a required detail is missing, use clarify.")
         appendLine("- App map (phrase -> Android package): " + AppCatalog.promptJson())
         appendLine("- Before web_search or any fallback, check the App map. If the user names or implies an app there (\"timer\"/\"alarm\" -> clock), use open_app with its package name, or search_media with that app. Use web_search only for information, never to open an app.")
+        appendLine("- Video editing and other in-app steps are device actions done by physical touches in the foreground app: use open_app for the editor (e.g. CapCut), then ui_action taps (\"New project\", \"Text\", \"Export\"...). Never reply with how-to editing instructions, and never use web_search, when the user asked you to do it. You are Friday (package com.localagent), already running: never open_app yourself or the app named friday; open_app takes an app name from the App map, and if the user asks to edit a video with no resolvable editor, open CapCut.")
+        appendLine("- Commands may be English, Hindi (Devanagari) or Hinglish (Roman Hindi, e.g. \"capcut mein text add karo\"). Treat all three the same and keep the full request: an explicit device action must become its tool call, not a conversational reply.")
+        appendLine("- If a visible-screen list is given below, choose ui_action tap labels exactly as they appear there, and prefer the tool that matches what is actually on screen.")
         appendLine("Tools:")
         tools.forEach { t ->
             val ps = t.params.joinToString(", ") { p -> p.name + (if (p.required) "" else "?") + typeHint(p.type) }
@@ -27,6 +30,7 @@ class PromptBuilder(tools: List<ToolSpec> = Tools.ALL) {
     data class Ctx(
         val transcripts: List<String>,
         val foregroundApp: String? = null,
+        val screenSummary: String? = null,       // visible on-screen labels/content (local model only), null when screen control is off
         val timeOfDay: String? = null,
         val pendingClarify: String? = null,      // the question we asked last turn, if any
         val prefs: Map<String, String> = emptyMap(), // e.g. "music_app" -> "spotify", from Module A
@@ -37,6 +41,7 @@ class PromptBuilder(tools: List<ToolSpec> = Tools.ALL) {
         append(static)
         append("<|im_start|>user\n")
         if (c.foregroundApp != null) appendLine("Screen: ${c.foregroundApp}")
+        if (!c.screenSummary.isNullOrBlank()) appendLine("Visible on screen:\n" + c.screenSummary!!.take(1200))
         if (c.timeOfDay != null) appendLine("Time: ${c.timeOfDay}")
         if (c.prefs.isNotEmpty()) appendLine("Prefs: " + c.prefs.entries.joinToString("; ") { "${it.key}=${it.value}" })
         if (c.pendingClarify != null) appendLine("You asked: ${c.pendingClarify}")

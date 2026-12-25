@@ -46,6 +46,8 @@ class PiperTts(context: Context, assets: AssetManager, voices: Map<SpeechLanguag
         AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
             .setAudioAttributes(attrs).setOnAudioFocusChangeListener { }.build() else null
     private val fallback = SystemTts(context, attrs)
+    private var silentStreak = 0                  // consecutive sentences Piper rendered as silence (single worker thread)
+    @Volatile private var piperBroken = false     // after repeated silence: go straight to the system TTS
     private val worker = Executors.newSingleThreadExecutor()
     private val generation = AtomicInteger(0)          // bumping it cancels everything queued or playing
     @Volatile private var track: AudioTrack? = null
@@ -58,12 +60,19 @@ class PiperTts(context: Context, assets: AssetManager, voices: Map<SpeechLanguag
         val gen = generation.get()
         worker.execute {
             speaking = true
+            if (piperBroken) {
+                FridayLog.i("TTS", "piper skipped (repeated silence), using system TTS")
+                fallback.speak(text, language) { speaking = false; onDone() }
+                return@execute
+            }
             var t: AudioTrack? = null
             var played = false
             var reason: String? = null                     // why we fall back to the system TTS
             try {
                 // Devanagari text always gets the Hindi voice; a Hindi turn keeps it even for a reply like "OK".
-                val lang = if (SpeechLanguage.of(text) == SpeechLanguage.HINDI) SpeechLanguage.HINDI else language ?: SpeechLanguage.ENGLISH
+                // Hinglish (Roman Hindi) uses the English voice, which reads Latin script correctly.
+                val rawLang = if (SpeechLanguage.of(text) == SpeechLanguage.HINDI) SpeechLanguage.HINDI else language ?: SpeechLanguage.ENGLISH
+                val lang = if (rawLang == SpeechLanguage.HINGLISH) SpeechLanguage.ENGLISH else rawLang
                 val tts = engines.getValue(lang)
                 if (!prepareRoute()) reason = "audio focus not granted"
                 else {
@@ -78,10 +87,17 @@ class PiperTts(context: Context, assets: AssetManager, voices: Map<SpeechLanguag
                         val pcm = tts.generate(sentence, 0, speed.coerceIn(0.5f, 2f))
                         val peak = pcm.samples.fold(0f) { m, x -> maxOf(m, kotlin.math.abs(x)) }
                         FridayLog.i("TTS", "piper $lang ${pcm.samples.size} samples @${pcm.sampleRate} Hz, peak=${"%.3f".format(peak)}, ${System.currentTimeMillis() - g0} ms")
-                        if (pcm.samples.isEmpty() || peak < 1e-4f) { FridayLog.w("TTS", "piper produced silence for \"$sentence\""); continue }
+                        if (pcm.samples.isEmpty() || peak < 1e-4f) {
+                            FridayLog.w("TTS", "piper produced silence for \"$sentence\"")
+                            if (++silentStreak >= 2 && !piperBroken) {
+                                piperBroken = true
+                                FridayLog.w("TTS", "piper silent repeatedly; using system TTS for the rest of this session")
+                            }
+                            continue
+                        }
                         if (gen != generation.get()) break
                         when (writeWatched(t, pcm.samples, gen, watch)) {
-                            Write.OK -> frames += pcm.samples.size
+                            Write.OK -> { frames += pcm.samples.size; silentStreak = 0 }
                             Write.CANCELLED -> break
                             Write.ERROR -> { reason = "AudioTrack write error"; break }
                             Write.STALLED -> { reason = "AudioTrack head stuck at 0 for ${watch.limitMs} ms"; break }

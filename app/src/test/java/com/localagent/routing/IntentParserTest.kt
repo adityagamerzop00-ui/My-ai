@@ -49,6 +49,28 @@ class IntentParserTest {
         assertTrue(IntentParser.GRAMMAR.startsWith("root"))
         IntentParser.ACTIONS.forEach { assertTrue(it, IntentParser.GRAMMAR.contains("\\\"$it\\\"")) }
     }
+
+    @Test fun promptForcesVideoEditingLocal() {
+        assertTrue(IntentParser.SYSTEM_PROMPT.contains("CapCut"))
+        assertTrue(IntentParser.SYSTEM_PROMPT.contains("ui_action"))
+        assertTrue(IntentParser.SYSTEM_PROMPT.contains("never cloud_gemini"))
+    }
+
+    @Test fun parsesCapCutHinglishUiAction() {
+        val p = IntentParser.parse("{\"action\":\"ui_action\",\"params\":{\"app\":\"CapCut\",\"command\":\"add_text\",\"text\":\"Text\"},\"route\":\"local\",\"negated\":false,\"confidence\":0.9}")
+        assertEquals("ui_action", p.action)
+        assertEquals("CapCut", p.params["app"])
+        assertEquals("add_text", p.params["command"])
+        assertEquals("local", p.route)
+        assertFalse(p.isUnknown)
+    }
+
+    @Test fun parsesHindiLaunchApp() {
+        val p = IntentParser.parse("{\"action\":\"launch_app\",\"params\":{\"app\":\"कैपकट\"},\"route\":\"local\",\"negated\":false,\"confidence\":0.9}")
+        assertEquals("launch_app", p.action)
+        assertEquals("कैपकट", p.params["app"])
+        assertFalse(p.isUnknown)
+    }
 }
 
 class NegationGuardTest {
@@ -72,6 +94,12 @@ class NegationGuardTest {
         assertFalse(NegationGuard.blocks("YouTube band mat karo, volume badhao", intent("media_control", "volume_up", negated = true)))
         assertFalse(NegationGuard.blocks("close YouTube", intent("close_app")))
         assertFalse(NegationGuard.blocks("don't forget to open maps", intent("launch_app")))
+    }
+
+    @Test fun capCutNegativesBlock() {
+        assertTrue(NegationGuard.isNegated("CapCut band mat karo"))
+        assertTrue(NegationGuard.blocks("कैपकट बंद मत करो", intent("close_app")))
+        assertFalse(NegationGuard.blocks("CapCut mein text add karo", intent("ui_action", "add_text")))
     }
 
     @Test fun modelGuardOnlyAcceptsInstruct() {

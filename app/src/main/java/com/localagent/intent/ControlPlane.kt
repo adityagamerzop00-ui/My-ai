@@ -3,8 +3,12 @@ package com.localagent.intent
 import com.localagent.log.FridayLog
 import com.localagent.routing.RouterLog
 import com.localagent.routing.RouterTrace
+import com.localagent.routing.VisionStage
+import com.localagent.routing.ResumePhrases
+import com.localagent.routing.SmallTalk
 import com.localagent.security.ConfirmationGate
 import com.localagent.security.ConfirmPrompt
+import com.localagent.security.TrustTiers
 import com.localagent.voice.ContextReranker
 import com.localagent.voice.IntentSink
 import com.localagent.voice.Phrases
@@ -31,7 +35,14 @@ class ControlPlane(
     /** Called after each executed device action (habit counting). */
     private val onExecuted: suspend (Action, Boolean) -> Unit = { _, _ -> },
     /** 0.5.1 two-stage router (Qwen 0.5B parser + Kotlin dispatcher); null or a null result = rules + 1.5B. */
-    private val smartRouter: com.localagent.routing.SmartRouter? = null
+    private val smartRouter: com.localagent.routing.SmartRouter? = null,
+    /** 0.5.4 vision stage (screen eyes + Gemini planner); null result = rules + 1.5B as before. */
+    private val visionStage: VisionStage? = null,
+    /** 0.6.0 trust tiers: true when this exact action has succeeded enough times to skip its CONFIRM prompt. */
+    private val trustedAction: (suspend (Action) -> Boolean)? = null,
+    /** 0.6.0: resume an interrupted touch sequence ("continue"); returns what to say, null = nothing resumed. */
+    private val taskResumer: (suspend () -> String?)? = null,
+    private val hasPendingTask: () -> Boolean = { false }
 ) : IntentSink {
 
     /**
@@ -111,13 +122,25 @@ class ControlPlane(
                 if (security?.verify(audio) != true) { trace?.failed("voice_mismatch"); return Phrases.voiceMismatch(lang) }
                 return execute(p.action, Decision(p.action, said, Decision.Source.CONFIRMATION, ms(t0)))
             }
-            if (p.level == ConfirmationGate.Level.SENSITIVE && security?.voiceMatchRequired() == true) {
-                // Waiting for a tap; a spoken "no" still cancels.
-                if (yesNo(texts[0]) == false) return Phrases.cancelled(lang)
-                pending = p; security.requestTap(confirmPrompt(p.action)); trace?.needsConfirm(); return Phrases.tapToConfirm(lang)
-            }
             val answer = yesNo(texts[0])
             FridayLog.i("ROUTE", "confirmation answer \"${texts[0]}\" -> ${answer ?: "new command"}")
+            val sec = security
+            if (sec != null && sec.voiceMatchRequired()) {
+                // 0.6.0: with a voiceprint enrolled, a plain spoken "yes" is never enough on its
+                // own — at ANY level. The utterance itself must match the voice (when the engine
+                // provides audio), or the on-screen tap becomes the second factor (Google STT is
+                // text-only). A spoken "no" still cancels; a new command moves on.
+                return when (answer) {
+                    false -> Phrases.cancelled(lang)
+                    null -> route(texts, t0)
+                    true -> if (audio != null) {
+                        if (sec.verify(audio)) execute(p.action, Decision(p.action, texts[0], Decision.Source.CONFIRMATION, ms(t0)))
+                        else { trace?.failed("voice_mismatch"); Phrases.voiceMismatch(lang) }
+                    } else {
+                        pending = p; sec.requestTap(confirmPrompt(p.action)); trace?.needsConfirm(); Phrases.tapToConfirm(lang)
+                    }
+                }
+            }
             return when (answer) {
                 true -> execute(p.action, Decision(p.action, texts[0], Decision.Source.CONFIRMATION, ms(t0)))
                 false -> Phrases.cancelled(lang)
@@ -143,6 +166,17 @@ class ControlPlane(
                 false -> { ConfirmPrompt.cancel("voice"); Phrases.cancelled(lang) }
                 null -> { ConfirmPrompt.cancel("new command"); route(texts, t0) }
             }
+        }
+
+        // 1c. Resume an interrupted touch sequence ("aage badhao" / "continue") — only when one is actually pending.
+        val resumer = taskResumer
+        if (pendingClarify == null && resumer != null && hasPendingTask() && ResumePhrases.matches(texts[0])) {
+            confirmTrace()
+            val spoken = runCatching { resumer.invoke() }.getOrElse {
+                if (it is kotlinx.coroutines.CancellationException) throw it
+                FridayLog.e("ROUTE", "task resume failed", it); null
+            }
+            if (spoken != null) { FridayLog.i("ROUTE", "resumed pending task on \"${texts[0]}\""); return spoken }
         }
         return route(texts, t0)
     }
@@ -179,12 +213,21 @@ class ControlPlane(
                 }
             }
         }
+        // 2a. Small talk: greetings / thanks / bye (EN/HI/Hinglish) answered locally and instantly —
+        //     no model load, so a cold-start "hello" can never fall through to a 1.5B timeout.
+        if (pendingClarify == null) {
+            for (t in texts.take(2)) {
+                val reply = SmallTalk.replyFor(t, lang) ?: continue
+                tr?.apply { model = RouterLog.Model.RULES; action = "chat"; route = "local" }
+                FridayLog.i("DECIDE", "SMALLTALK in ${ms(t0)} ms on \"$t\""); return reply
+            }
+        }
         // 2b. Smart router: 0.5B intent parser -> deterministic dispatcher. Unknown / low confidence falls through.
         val sr = smartRouter
         if (pendingClarify != null) tr?.fallback("clarify_pending")
         else if (sr == null) tr?.fallback("parser_not_loaded")
         else {
-            val hit = runCatching { sr.route(texts[0], tr) }.getOrElse {
+            val hit = runCatching { sr.route(texts, tr) }.getOrElse {
                 if (it is kotlinx.coroutines.CancellationException) throw it
                 FridayLog.e("PARSE", "smart router failed", it); tr?.fallback("router_error"); null
             }
@@ -207,18 +250,40 @@ class ControlPlane(
                 return decide(action, t, Decision.Source.RULE, t0)
             }
         }
+        // 2c. Vision stage (0.5.4): see the screen, ask Gemini (user's API key) how to tap/edit, tap locally.
+        //     Opt-in and silent when unconfigured; a null result keeps the chain below intact.
+        if (pendingClarify == null) {
+            val vs = visionStage
+            if (vs != null) {
+                val hit = runCatching { vs.run(texts[0], tr) }.getOrElse {
+                    if (it is kotlinx.coroutines.CancellationException) throw it
+                    FridayLog.e("VISION", "vision stage failed", it); null
+                }
+                when (hit) {
+                    is FastResult.Reply -> { FridayLog.i("DECIDE", "VISION in ${ms(t0)} ms on \"${texts[0]}\""); return hit.text }
+                    is FastResult.Tool -> return decide(validator.toAction(Validator.Raw(0, hit.tool, hit.args)), texts[0], Decision.Source.RULE, t0)
+                    null -> {}
+                }
+            }
+        }
         // 3. Model path.
         tr?.apply { model = RouterLog.Model.QWEN_15B; action = "chat"; route = if (parsedRoute == "cloud_gemini") "cloud_gemini" else "local" }
         FridayLog.i("RULE", "no rule matched, asking the LLM (${llm.javaClass.simpleName})")
         val tLoad = System.currentTimeMillis()
-        if (!llm.isLoaded) { llm.load(); FridayLog.i("LLM", "loaded in ${System.currentTimeMillis() - tLoad} ms") }
+        if (!llm.isLoaded) {
+            withTimeoutOrNull(45_000) { llm.load() }
+            FridayLog.i("LLM", "loaded in ${System.currentTimeMillis() - tLoad} ms (ready=${llm.isLoaded})")
+        }
+        if (!llm.isLoaded) { tr?.failed("llm_not_loaded"); FridayLog.w("LLM", "model still not loaded after the 45 s wait"); return Phrases.tooSlow(lang) }
         val ctx = context().copy(transcripts = texts, pendingClarify = pendingClarify, hindi = lang == SpeechLanguage.HINDI)
         val tLlm = System.currentTimeMillis()
         val out = withTimeoutOrNull(llmTimeoutMs) { llm.complete(prompts.build(ctx), grammar) }
         if (out == null) { tr?.failed("llm_timeout"); FridayLog.w("LLM", "timed out after ${System.currentTimeMillis() - tLlm} ms"); return Phrases.tooSlow(lang) }
         FridayLog.i("LLM", "${System.currentTimeMillis() - tLlm} ms, raw: $out")
         val raw = validator.parse(out)
-        if (raw == null) { tr?.failed("llm_unparsed"); FridayLog.w("LLM", "could not parse output"); return Phrases.didntGet(lang) }
+        if (raw == null) { tr?.failed("llm_unparsed"); FridayLog.w("LLM", "could not parse output")
+            // Learnable (0.6.4): a totally unparsed command is the moment to offer teach mode.
+            return Phrases.didntGet(lang) + " " + Phrases.hintTeach(lang) }
         FridayLog.i("LLM", "parsed: pick=${raw.pick} tool=${raw.tool} args=${raw.args}")
         tr?.action = raw.tool
         val transcript = texts.getOrElse(raw.pick) { texts[0] }
@@ -226,6 +291,12 @@ class ControlPlane(
     }
 
     private suspend fun decide(action: Action, transcript: String, src: Decision.Source, t0: Long): String? {
+        // 0.6.3: an open_app resolving to Friday itself (the 1.5B once answered app="com.localagent"
+        // for "edit video on CapCut") must never launch — ask which app instead.
+        if (action is Action.OpenApp && action.packageName == "com.localagent") { // applicationId (BuildConfig generation is off in this build)
+            FridayLog.w("DECIDE", "refused self-open (package=${action.packageName}) on \"$transcript\"")
+            return decide(Action.Clarify("Which app should I open?", "open_app"), transcript, src, t0)
+        }
         val d = Decision(action, transcript, src, ms(t0))
         FridayLog.i("DECIDE", "$src in ${d.latencyMs} ms on \"$transcript\": $action")
         pendingClarify = null
@@ -236,6 +307,15 @@ class ControlPlane(
             else -> {
                 val level = ConfirmationGate.classify(action, transcript)
                 if (level == ConfirmationGate.Level.NONE) return execute(action, d)
+                // 0.6.0 trust tiers: a CONFIRM action proven 5+ times runs without asking again
+                // (SENSITIVE never waived). CONFIRMATION source satisfies the executor's own guard.
+                val trustedFn = trustedAction
+                if (level == ConfirmationGate.Level.CONFIRM && trustedFn != null &&
+                    runCatching { trustedFn.invoke(action) }.getOrDefault(false)) {
+                    FridayLog.i("SEC", "trust tier: CONFIRM waived for ${TrustTiers.keyFor(action)} (proven habit)")
+                    trace?.reason("trusted_habit")
+                    return execute(action, d.copy(source = Decision.Source.CONFIRMATION))
+                }
                 log(d)
                 val strong = level == ConfirmationGate.Level.SENSITIVE && security?.voiceMatchRequired() == true
                 val ch = if (strong) ConfirmationGate.newChallenge() else null

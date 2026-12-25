@@ -25,13 +25,20 @@ object IntentParser {
 Rules:
 1. Check negatives first (don't, mat, band mat karo, stay, rehne do). If present, never output a close, remove or delete action.
 2. Pick one action: launch_app, close_app, media_control, call, message, setting, ui_action, query_gemini, unknown.
-3. Use route "local" for phone actions. Use route "cloud_gemini" only for questions needing reasoning or web data.
-4. If unsure, use action "unknown" and confidence below 0.5. Never guess an app name.
+3. Use route "local" for phone actions. Use route "cloud_gemini" only for questions needing reasoning or web data. Video editing and in-app steps (CapCut etc.) are always local ui_action or launch_app, never cloud_gemini.
+4. If unsure, use action "unknown" and confidence below 0.5. Never guess an app name. But if a known app name or a clear on-screen target is present, use confidence 0.7 or higher, in any language.
+5. Keep the user's app name in params.app and the exact on-screen label to tap in params.text.
 Format:
 {"action": "", "params": {}, "route": "local", "negated": false, "confidence": 0.0}
 Example:
 User: YouTube band mat karo, volume badhao
-{"action": "media_control", "params": {"app": "YouTube", "command": "volume_up"}, "route": "local", "negated": true, "confidence": 0.9}"""
+{"action": "media_control", "params": {"app": "YouTube", "command": "volume_up"}, "route": "local", "negated": true, "confidence": 0.9}
+User: CapCut mein text add karo aur export karo
+{"action": "ui_action", "params": {"app": "CapCut", "command": "add_text", "text": "Text"}, "route": "local", "negated": false, "confidence": 0.9}
+User: कैपकट खोलो
+{"action": "launch_app", "params": {"app": "CapCut"}, "route": "local", "negated": false, "confidence": 0.9}
+User: water cycle samjhao
+{"action": "query_gemini", "params": {"query": "water cycle samjhao"}, "route": "cloud_gemini", "negated": false, "confidence": 0.9}"""
 
     /** GBNF for llama.cpp: exactly the format above, flat string/number/bool params. */
     val GRAMMAR: String = """

@@ -62,6 +62,10 @@ object UiDriver {
         return gesture(svc, Path().apply { moveTo(r.exactCenterX(), r.exactCenterY()) }, 60)
     }
 
+    /** Physical touch at raw screen coordinates (the vision planner's label-less fallback). */
+    suspend fun tapAt(svc: AgentAccessibilityService, x: Float, y: Float): Boolean =
+        gesture(svc, Path().apply { moveTo(x, y) }, 60)
+
     fun type(node: AccessibilityNodeInfo, text: String): Boolean {
         val args = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text) }
         return node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)

@@ -55,6 +55,40 @@ class Validator(
                 val st = enumOrNull<Setting>(s("setting")) ?: return Action.Unsupported("unknown setting")
                 Action.ToggleSetting(st, r.args["on"] == true || s("on") == "true")
             }
+            "ui_action" -> {
+                val cmd = s("command")!!.lowercase().replace(' ', '_')
+                if (cmd !in UI_COMMANDS) Action.Unsupported("ui command $cmd")
+                else {
+                    val target = s("text")?.takeIf { cmd == "tap" }
+                    if (cmd == "tap" && target == null) Action.Clarify("What should I tap?", r.tool)
+                    else {
+                        val appArg = s("app")
+                        val resolved = appArg?.let { apps.resolve(it) }
+                        if (appArg != null && resolved == null) Action.Clarify("I couldn't find an app called $appArg. Which app?", r.tool)
+                        else Action.UiAction(cmd, target, resolved?.first)
+                    }
+                }
+            }
+            "open_link" -> {
+                val u = s("url")?.trim()?.trimEnd('.', ',', '!', '?')
+                if (u.isNullOrEmpty()) Action.Clarify("Which link should I open?", r.tool)
+                else {
+                    val full = if (u.contains("://")) u else "https://$u"
+                    if (full.substringAfter("://").contains('.')) Action.OpenLink(full)
+                    else Action.Clarify("That doesn't look like a link I can open.", r.tool)
+                }
+            }
+            "schedule_task" -> {
+                val atSec = inRange("at")
+                val cmd = s("command")?.takeIf { it.isNotBlank() }
+                if (atSec == null || cmd == null) Action.Clarify("What should I run, and when?", r.tool)
+                else {
+                    val at = atSec * 1000L
+                    if (at <= System.currentTimeMillis()) Action.Clarify("That time is already past. When should I run it?", r.tool)
+                    else Action.ScheduleTask(cmd, at, s("label")?.takeIf { it.isNotBlank() } ?: cmd.take(24))
+                }
+            }
+            "cancel_schedule" -> Action.CancelSchedule(s("label") ?: "")
             "navigate" -> Action.Navigate(s("destination")!!, enumOr(s("mode"), TravelMode.DRIVE))
             "web_search" -> Action.WebSearch(s("query")!!)
             "run_routine" -> habits.resolve(s("name")!!)?.let { Action.RunHabit(it.first, it.second) }
@@ -86,5 +120,10 @@ class Validator(
         "set_timer.seconds" -> "How long should the timer be?"
         "navigate.destination" -> "Where to?"
         else -> "What $param do you want?"
+    }
+
+    companion object {
+        /** Commands the ui_action tool (and Action.UiAction) accepts; one source for validator + planner. */
+        val UI_COMMANDS = setOf("tap", "scroll_down", "scroll_up", "back", "home", "recents", "notifications")
     }
 }

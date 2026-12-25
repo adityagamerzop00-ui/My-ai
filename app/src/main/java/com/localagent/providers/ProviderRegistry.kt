@@ -43,8 +43,16 @@ class ProviderRegistry(
         .build()
 
     fun reload(): List<Provider> {
-        all = manifests.load(KIND).mapNotNull { Provider.decode(it) ?: run { FridayLog.w("PROV", "invalid provider ${it.optString("id")}"); null } }
-            .sortedBy { it.priority }
+        val loaded = manifests.load(KIND).mapNotNull { Provider.decode(it) ?: run { FridayLog.w("PROV", "invalid provider ${it.optString("id")}"); null } }
+        // Built-in Gemini (vision + chat) so saving one vault key — gemini_key — is enough; it only
+        // becomes usable once that key exists (see usable()). Model overridable via vault gemini_model.
+        val gemini = if (loaded.any { it.id == "gemini" }) emptyList() else listOf(
+            Provider(id = "gemini", dialect = Dialect.GEMINI,
+                baseUrl = "https://generativelanguage.googleapis.com",
+                model = secret("gemini_model")?.takeIf { it.isNotBlank() } ?: "gemini-2.5-flash",
+                headers = mapOf("x-goog-api-key" to "{{vault:gemini_key}}"),
+                priority = 50, maxTokens = 512))
+        all = (loaded + gemini).sortedBy { it.priority }
         FridayLog.i("PROV", "loaded ${all.size} provider(s): ${all.joinToString { "${it.id}(${it.dialect.name.lowercase()})" }}")
         return all
     }
@@ -54,16 +62,19 @@ class ProviderRegistry(
 
     fun breaker(id: String) = breakers.getOrPut(id) { CircuitBreaker() }
 
-    /** Complete with failover. [onDelta] gets streamed text when given (SSE / NDJSON). */
-    suspend fun complete(prompt: String, system: String? = null, onDelta: ((String) -> Unit)? = null): Result<Pair<String, String>> {
-        val candidates = usable()
+    /** Complete with failover. [onDelta] gets streamed text when given (SSE / NDJSON).
+     *  With [imageBase64] (Gemini vision), Gemini providers are tried first and get the image part;
+     *  other providers still receive the (text) prompt, which carries the screen dump. */
+    suspend fun complete(prompt: String, system: String? = null, onDelta: ((String) -> Unit)? = null, imageBase64: String? = null): Result<Pair<String, String>> {
+        val usableNow = usable()
+        val candidates = if (imageBase64 != null) usableNow.filter { it.dialect == Dialect.GEMINI } + usableNow.filter { it.dialect != Dialect.GEMINI } else usableNow
         if (candidates.isEmpty()) return Result.failure(IllegalStateException("no usable provider (check providers.json and API keys)"))
         var last: Throwable? = null
         for (p in candidates) {
             val b = breaker(p.id)
             if (!b.allow()) { FridayLog.i("PROV", "${p.id}: circuit open, skipped"); continue }
             val t0 = System.currentTimeMillis()
-            val r = runCatching { call(p, prompt, system, onDelta) }
+            val r = runCatching { call(p, prompt, system, onDelta, imageBase64) }
             if (r.isSuccess) {
                 b.onSuccess(); FridayLog.i("PROV", "${p.id}: ok in ${System.currentTimeMillis() - t0} ms")
                 return Result.success(p.id to r.getOrThrow())
@@ -74,8 +85,9 @@ class ProviderRegistry(
         return Result.failure(last ?: IllegalStateException("all providers unavailable"))
     }
 
-    private suspend fun call(p: Provider, prompt: String, system: String?, onDelta: ((String) -> Unit)?): String = withContext(Dispatchers.IO) {
-        val wire = Dialects.build(p, prompt, stream = onDelta != null, system = system)
+    private suspend fun call(p: Provider, prompt: String, system: String?, onDelta: ((String) -> Unit)?, imageBase64: String? = null): String = withContext(Dispatchers.IO) {
+        val wire = if (imageBase64 != null && p.dialect == Dialect.GEMINI) Dialects.buildVision(p, prompt, system, imageBase64)
+            else Dialects.build(p, prompt, stream = onDelta != null, system = system)
         when (val v = UrlGuard.check(wire.url, allowLan())) {
             is UrlGuard.Verdict.Block -> throw IOException("blocked: ${v.reason}")
             UrlGuard.Verdict.Allow -> {}

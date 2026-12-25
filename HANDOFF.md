@@ -167,6 +167,12 @@ Also done: FeatureStore (module toggles), FridayCore (singletons), Action.RunSki
 - UiCommands: import/add-video Lex → Tap("New project") (foreground editor). SmartRouter CODE_CLOUD: confident (≥0.85) cloud parse skips remaining alt parses (rescue-only). GoogleVoiceLoop: 5 s filler (`Phrases.oneMoment`, checks `thinkJob.isActive`). ControlPlane `llm_unparsed` → didntGet + `Phrases.hintTeach` (TeachMode already in FastPathRouter: start teaching → records taps → "save skill as \<name\>" → TriggerMatcher runs it). PiiScrubber trims term keys pre-stoplist.
 - [PERSON_1] first-candidate-only masking in logs remains unexplained after source audit (whole-line scrub + stoplist verified in scratch; reranker/WakeWord cannot emit it; routing text itself is clean — WAKE line proves it). Trim fix applied defensively; watch next log.
 
+## 0.6.5 — intent over keywords (from "start learning" log)
+
+- Failure chain (0.6.3 log): "start learning" → 0.5B ui_action{app=start_learning} route=cloud_gemini conf 0.9 → SmartRouter cloud branch discarded (rescue null) → RuleRouter `start X` keyword regex → open_app{learning} → Validator Clarify(fake app). Service stop in log was manual (no crash); TTS fallback was the pre-existing Piper breaker, unrelated.
+- Fixes: FastPathRouter teach Cmd regex gains learn/learning/seekhna variants (stage-1 anchored). SmartRouter: cloud branch now gated to NON-dispatchable actions (DISPATCHABLE set); confident action parses dispatch locally regardless of route label (trace route forced "local" + reason cloud_label_local_dispatch). RuleRouter openAppHit guard: AppCatalog.lookup==null && no dot → rule misses (fallthrough to 0.5B/vision/1.5B) instead of fake-app Clarify.
+- PR #3 merged after this commit; v0.6.5 tagged on main.
+
 ## Release process (0.6.1+)
 
 - Push a tag `v<versionName>` (e.g. `v0.6.1`) on the branch tip → CI (`.github/workflows/build.yml`,

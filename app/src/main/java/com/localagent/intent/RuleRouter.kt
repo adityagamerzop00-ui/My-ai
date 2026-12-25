@@ -18,8 +18,8 @@ class RuleRouter {
     private data class Rule(val re: Regex, val build: (MatchResult) -> Hit?)
 
     private val rules = listOf(
-        Rule(Regex("^(?:open|launch|start|kholo|khol do|खोलो|खोल दो|शुरू करो) (?:the )?(.+?)(?: app)?$")) { Hit("open_app", mapOf("app" to it.groupValues[1])) },
-        Rule(Regex("^(.+?) (?:kholo|khol do|open karo|खोलो|खोल दो)$")) { Hit("open_app", mapOf("app" to it.groupValues[1])) },
+        Rule(Regex("^(?:open|launch|start|kholo|khol do|खोलो|खोल दो|शुरू करो) (?:the )?(.+?)(?: app)?$")) { m -> openAppHit(m.groupValues[1]) },
+        Rule(Regex("^(.+?) (?:kholo|khol do|open karo|खोलो|खोल दो)$")) { m -> openAppHit(m.groupValues[1]) },
         // Physical-touch UI commands (EN/HI/Hinglish): tap/scroll/navigate inside the foreground app,
         // e.g. CapCut editing steps. Validator + confirmation gate judge every tap like any tool call.
         Rule(Regex("^(?:tap|click|press) (?:on )?(?:the )?(.+)$")) { Hit("ui_action", mapOf("command" to "tap", "text" to it.groupValues[1])) },
@@ -59,6 +59,13 @@ class RuleRouter {
             setting(m.groupValues[1])?.let { Hit("toggle_setting", mapOf("setting" to it, "on" to (m.groupValues[2] == "on"))) }
         },
     )
+
+    /** Keyword app-launch only when the name actually resolves (catalog/fuzzy or a package);
+     *  otherwise the words likely carry an intent ("start learning") — fall through to the 0.5B. */
+    private fun openAppHit(app: String): Hit? {
+        val a = app.trim()
+        return if (AppCatalog.lookup(a) != null || a.contains('.')) Hit("open_app", mapOf("app" to a)) else null
+    }
 
     fun route(text: String): Hit? {
         val t = text.lowercase().trim().trimEnd('.', '!', '?').replace(Regex("^(?:please |hey |ok |okay )+"), "")

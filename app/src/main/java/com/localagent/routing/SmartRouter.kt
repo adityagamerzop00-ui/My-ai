@@ -72,7 +72,10 @@ class SmartRouter(
     }
 
     // routeOne outcome codes: 0 = try next candidate, 1 = abort (negation), 2 = parser timed out.
-    private companion object { const val CODE_NEXT = 0; const val CODE_ABORT = 1; const val CODE_TIMEOUT = 2; const val CODE_CLOUD = 3 }
+    private companion object {
+        const val CODE_NEXT = 0; const val CODE_ABORT = 1; const val CODE_TIMEOUT = 2; const val CODE_CLOUD = 3
+        val DISPATCHABLE = setOf("launch_app", "close_app", "media_control", "call", "message", "setting", "ui_action")
+    }
 
     /** Returns the result (or null to try the next candidate / fall through) and an outcome code. */
     private suspend fun routeOne(llm: LlmEngine, text: String, trace: RouterTrace?): Pair<FastResult?, Int> {
@@ -103,7 +106,10 @@ class SmartRouter(
             rescue(text, trace, "low_conf_rescue")?.let { return it to CODE_NEXT }
             trace?.fallback(if (intent.action == IntentParser.UNKNOWN) "unknown" else "low_conf"); return null to CODE_NEXT
         }
-        if (intent.route == "cloud_gemini" || intent.action == "query_gemini") {
+        // 0.6.5 intent-first: a confident ACTION parse executes locally even if the parser lazily
+        // labelled it cloud_gemini — the verb beats the route label. Only genuine questions
+        // (query_gemini and other non-dispatchable intents) take the cloud-question path.
+        if ((intent.route == "cloud_gemini" || intent.action == "query_gemini") && intent.action !in DISPATCHABLE) {
             if (UiCommands.isLocalActionable(text)) {
                 FridayLog.i("PARSE", "cloud route for a local command -> lexicon rescue")
                 rescue(text, trace, "local_override")?.let { return it to CODE_NEXT }
@@ -122,7 +128,8 @@ class SmartRouter(
         trace?.apply {
             model = RouterLog.Model.QWEN_05B
             action = intent.action
-            route = intent.route
+            route = if (intent.route == "cloud_gemini") "local" else intent.route
+            if (intent.route == "cloud_gemini") reason("cloud_label_local_dispatch")
             execMs += tExec
             status(RouterLog.Status.valueOf(r.status.name))
             if (r.status == IntentDispatcher.Status.failed) r.note?.let { reason(it) }

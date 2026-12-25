@@ -14,6 +14,8 @@ class RuleRouterTest {
     @Test fun toggle() { val h = r.route("turn on the torch")!!; assertEquals("flashlight", h.args["setting"]); assertEquals(true, h.args["on"]) }
     @Test fun callHinglish() { assertEquals("mummy", r.route("mummy ko call karo")!!.args["contact"]) }
     @Test fun fallsThroughToLlm() { assertNull(r.route("play something chill for studying")) }
+    @Test fun startLearningIsNotAnAppLaunch() { assertNull(r.route("start learning")) }
+    @Test fun unknownAppNameDoesNotKeywordLaunch() { assertNull(r.route("open xyzzyapp")) }
     @Test fun instagramLinkOpensPreservingCase() {
         val h = r.route("yeh instagram video chalao https://www.instagram.com/reel/C8xYzAbC123/")!!
         assertEquals("open_link", h.tool)

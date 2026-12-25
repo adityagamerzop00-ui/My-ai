@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.5 — Intent over keywords: "start learning" starts teach mode, confident 0.5B action parses execute locally, keyword app-launch only for resolvable apps (versionCode 21)
+
+- **From the 0.6.3 phone log:** "Friday start learning" (asking for teach mode) was parsed by the 0.5B as a cloud-labelled ui_action, discarded as a "cloud question", then hijacked by a keyword rule into `open_app "learning"` → "I couldn't find an app called learning. Which app?" — the opposite of understanding intent. Three fixes:
+- **Teach triggers expanded:** "start learning", "learning", "learn", "seekhna hai" start teach mode alongside "start teaching" (stage-1, before any parser/rule).
+- **0.5B action parses execute locally.** SmartRouter no longer discards a parse for its route label: launch/call/message/setting/media/ui/close actions dispatch on-device even when labelled cloud_gemini; only genuine questions (query_gemini) take the chat path. The 0.5B parses it, locals execute it — the 1.5B stays last resort for chat/knowledge.
+- **Keyword app-launch guard.** RuleRouter's open/start/kholo rules only fire when the named app resolves in the catalog (or is a package name); unresolvable words fall through to the 0.5B instead of launching nonsense or clarifying about fake apps.
+
 ## 0.6.4 — Workable, learnable, free to talk: import-video flow, teach hint on failure, "one moment" filler + faster parser fall-through (versionCode 20)
 
 - **From the 0.6.3 phone log:** "edit video on CapCut" now opens CapCut via the lexicon rescue (verified in log: `local_override`, status ok). The follow-up "import the video on it" still failed: the parser burned ~9 s on two cloud parses, then the 1.5B timed out at 30 s — 46 s to a failure reply.
